@@ -334,8 +334,18 @@ def _tag_labels(data: dict[str, Any], mapping: Mapping[str, str]) -> list[str]:
 
 
 def _recipe_json_ld(
-    recipe: Recipe, canonical_url: str, image_url: str | None, cuisine: str | None = None
+    recipe: Recipe,
+    canonical_url: str,
+    image_url: str | None,
+    cuisine: str | None = None,
+    aggregate_rating: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    """The page's Recipe JSON-LD.
+
+    ``cuisine`` is the stored decision for ``recipeCuisine`` (KAN-423), None
+    while there is none. ``aggregate_rating`` is the cooks' feedback block
+    (KAN-356), added as built when there is one.
+    """
     data = recipe.data or {}
     prep_minutes = _safe_minutes(data.get("prepTime"))
     cook_minutes = _safe_minutes(data.get("cookTime"))
@@ -389,6 +399,8 @@ def _recipe_json_ld(
         "suitableForDiet": "https://schema.org/VeganDiet",
     }
     cleaned: dict[str, Any] = _clean_json(json_ld)
+    if aggregate_rating:
+        cleaned["aggregateRating"] = aggregate_rating
     return cleaned
 
 

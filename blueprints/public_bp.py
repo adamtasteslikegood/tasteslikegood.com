@@ -17,16 +17,7 @@ from datetime import datetime
 from math import ceil
 from typing import Any
 
-from flask import (
-    Blueprint,
-    Response,
-    abort,
-    jsonify,
-    redirect,
-    render_template,
-    request,
-    url_for,
-)
+from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
@@ -223,16 +214,13 @@ def show_public_recipe(slug):
     # KAN-388: the title and description the metadata engine wrote, when it has
     # a version for this content; plain truncation until then.
     metadata = metadata_for_page(recipe)
+    # KAN-423: the cuisine stored on that version, None until one is decided.
+    cuisine = metadata.cuisine if metadata else None
     # KAN-356: cooks' feedback. One query feeds the section, the toolbar line
     # and aggregateRating, so they agree; None (query failed) renders the link
     # line only and leaves the rest of the page as it was.
     feedback = public_feedback_summary(recipe)
-    recipe_json_ld = _recipe_json_ld(
-        recipe, canonical_url, image_url, cuisine=metadata.cuisine if metadata else None
-    )
-    aggregate_rating = aggregate_rating_json_ld(feedback)
-    if aggregate_rating:
-        recipe_json_ld["aggregateRating"] = aggregate_rating
+    rating = aggregate_rating_json_ld(feedback)
 
     return render_template(
         "public/recipe.html",
@@ -256,7 +244,7 @@ def show_public_recipe(slug):
         ingredient_groups=_recipe_ingredient_groups(data),
         instructions=instructions,
         tags=tags,
-        recipe_json_ld=recipe_json_ld,
+        recipe_json_ld=_recipe_json_ld(recipe, canonical_url, image_url, cuisine, rating),
         feedback=feedback,
         spa_feedback_url=f"{_public_base_url()}/?feedback={recipe.slug}",
         pinterest_share_url=(
