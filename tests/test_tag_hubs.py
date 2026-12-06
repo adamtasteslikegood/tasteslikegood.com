@@ -272,8 +272,10 @@ def _recipe_hub_navs(client, slug):
 
 
 def test_recipe_links_each_of_its_indexable_hubs_top_and_bottom(app, client):
-    """KAN-349: a recipe in k curated hubs links those k, twice. KAN-389: a
-    hub of one recipe counts, and a tag no curated hub takes is not a category."""
+    """KAN-349: a recipe in k curated hubs links those k under its title and
+    again at its foot. KAN-389: a hub of one recipe counts, a tag no curated
+    hub takes is not a category, and at the foot the linked tag chips are
+    those links, so the hub row is not repeated beside them."""
     with app.app_context():
         _add("two-hub-recipe", ["dinner", "Tofu", "brunch", "weeknight"])
         for index in range(2):
@@ -287,14 +289,21 @@ def test_recipe_links_each_of_its_indexable_hubs_top_and_bottom(app, client):
         "http://localhost/browse/tag/dinner",
         "http://localhost/browse/tag/tofu",
     ]
-    assert navs == [expected, expected]
+    assert navs == [expected]
 
     body = client.get("/r/two-hub-recipe").get_data(as_text=True)
     assert "http://localhost/browse/tag/weeknight" not in body
-    top, bottom = (match.start() for match in RECIPE_HUBS_NAV.finditer(body))
-    assert top < body.index('<section class="public-recipe-tags">') < bottom
+    (top,) = (match.start() for match in RECIPE_HUBS_NAV.finditer(body))
+    foot = body.index('<section class="public-recipe-tags">')
+    assert top < foot
     assert 'aria-label="Recipe categories"' in body
-    assert 'aria-label="Recipe categories, bottom"' in body
+    chips = re.findall(r'<a class="public-tag" href="([^"]+)"', body[foot:])
+    assert chips[:4] == [
+        "/browse/tag/dinner",
+        "/browse/tag/tofu",
+        "/browse/tag/breakfast",
+        "/browse/tag/weeknight",
+    ]
 
 
 def test_recipe_in_no_curated_hub_has_no_hub_block(app, client):
@@ -305,7 +314,7 @@ def test_recipe_in_no_curated_hub_has_no_hub_block(app, client):
     assert _recipe_hub_navs(client, "untagged") == []
     # KAN-389: one recipe is a hub, so its own recipe links it.
     lonely = ["http://localhost/browse/tag/breakfast"]
-    assert _recipe_hub_navs(client, "lonely-breakfast") == [lonely, lonely]
+    assert _recipe_hub_navs(client, "lonely-breakfast") == [lonely]
 
 
 def test_unknown_hub_is_404(client):

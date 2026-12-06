@@ -191,8 +191,8 @@ img {
   color: var(--fg-inverted);
 }
 
-/* KAN-349: on a recipe the hub links sit beside the plain tag chips, so they
-   are underlined to read as links. */
+/* KAN-349: on a recipe the hub links under the title are underlined to read
+   as links. */
 .public-recipe-hubs a {
   text-decoration: underline;
 }
@@ -271,6 +271,9 @@ img {
 .public-browse-header {
   display: grid;
   gap: var(--space-3);
+  /* KAN-389: a hub is headed by its tag, and a one-word tag longer than a
+     phone is wide must wrap rather than widen the page. */
+  overflow-wrap: anywhere;
 }
 
 .public-browse-header h1,

@@ -489,7 +489,8 @@ def show_tag_hub(hub_slug):
     if page is None:
         abort(404)
     slug = hub_slug_for_tag(hub_slug)
-    if not _hub_rows(slug):
+    rows = _hub_rows(slug)
+    if not rows:
         return _no_hub_response(slug)
     if slug != hub_slug or (page == 1 and "page" in request.args):
         carried = _carried_redirect_params(keep_save=False)
@@ -498,10 +499,11 @@ def show_tag_hub(hub_slug):
             code=301,
         )
 
-    listing = _hub_listing(slug, page)
-    if listing is None:
+    hub = _hub_for(slug, rows)
+    recipes, total, total_pages = _hub_listing(hub, rows, page)
+    if not total:
+        # The hub's last recipe was unpublished or retagged since the scan.
         return _no_hub_response(slug)
-    hub, recipes, total, total_pages = listing
     if not recipes:
         # Past the last page, or a later page whose recipes are all gone.
         abort(404)

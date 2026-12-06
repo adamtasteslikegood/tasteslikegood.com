@@ -72,7 +72,7 @@ _CATALOG_CACHE_KEY = "public_catalog_tag_rows"
 _CATALOG_STALE = "public_catalog_stale"
 
 
-def _catalog_tag_rows() -> list[Any]:
+def _catalog_tag_rows(*, fresh: bool = False) -> list[Any]:
     """``(id, created_at, updated_at, tags)`` for every public recipe.
 
     The one catalog scan the related-recipes block and the tag hubs share. It
@@ -81,11 +81,12 @@ def _catalog_tag_rows() -> list[Any]:
 
     The rows may be up to ``CATALOG_CACHE_SECONDS`` old. Nothing is rendered
     from them alone: every block loads its recipes again with the public
-    predicates, and a hub the rows do not know is looked up afresh (``_hub_rows``).
+    predicates, and a hub page reads the catalog afresh (``_hub_rows``).
+    ``fresh`` scans now and replaces the kept rows.
     """
     cache = _catalog_cache()
     kept = cache["kept"]
-    if kept is not None and time.monotonic() < kept[0]:
+    if not fresh and kept is not None and time.monotonic() < kept[0]:
         kept_rows: list[Any] = kept[1]
         return kept_rows
     writes = cache["writes"]
@@ -214,26 +215,21 @@ def _hub_members(catalog: list[Any]) -> dict[str, list[Any]]:
     return members
 
 
-def _hub_rows(slug: str, *, fresh: bool = False) -> list[Any]:
-    """Catalog rows of the hub at ``slug``; empty when no public recipe carries the tag.
+def _hub_rows(slug: str) -> list[Any]:
+    """Catalog rows of the hub at ``slug``, read afresh; empty when no public recipe has the tag.
 
-    A kept catalog scan can predate the publish that created the hub, so a
-    miss on one is checked against a fresh scan before the hub is reported
-    missing: a recipe's tag links work from the moment it is published.
-    ``fresh`` reads a new scan outright.
+    A kept catalog scan can be older than a publish or an unpublish in another
+    process. Whether a hub exists, how many recipes it counts and how they
+    page is never decided on one: a hub request scans the catalog itself (and
+    leaves that scan for the pages that follow), so a recipe's tag links work
+    from the moment it is published.
     """
     if not slug:
         return []
-    if fresh:
-        _drop_catalog_cache()
     catalog_fn = _bp_attr("_catalog_tag_rows", _catalog_tag_rows)
-    kept = _catalog_cache()["kept"]
-    rows = _hub_members(catalog_fn()).get(slug)
-    if not rows and kept is not None and _catalog_cache()["kept"] is kept:
-        # The answer came from the kept scan, not from one made just now.
-        _drop_catalog_cache()
-        rows = _hub_members(catalog_fn()).get(slug)
-    return rows or []
+    # A test's stand-in snapshot takes no arguments and is its own "scan".
+    catalog = catalog_fn(fresh=True) if catalog_fn is _catalog_tag_rows else catalog_fn()
+    return _hub_members(catalog).get(slug) or []
 
 
 def _no_hub_response(slug: str) -> ResponseReturnValue:
@@ -537,35 +533,23 @@ def _hydrate_hub_page(hub: TagHub, members: list[Any], page: int) -> list[Recipe
     return recipes
 
 
-def _hub_listing(
-    slug: str, page: int, *, fresh: bool = False
-) -> tuple[TagHub, list[Recipe], int, int] | None:
-    """One page of the hub at ``slug``: the hub, the page's recipes, recipe count, page count.
+def _hub_listing(hub: TagHub, rows: list[Any], page: int) -> tuple[list[Recipe], int, int]:
+    """One page of ``hub`` from its catalog ``rows``: the page's recipes, recipe count, page count.
 
-    ``None`` when no public recipe carries the tag. The recipes are empty when
-    ``page`` is past the last. A kept catalog scan can be older than a publish
-    or an unpublish elsewhere, so a page it leaves with nothing to show is
-    decided again on a fresh scan: a stale scan never hides a hub or a page
-    that has recipes, and never produces an empty one.
+    The recipes are empty when ``page`` is past the last. The count is what
+    the catalog holds less what hydration dropped, so it is 0 when the hub's
+    last recipe went between the scan and the load, and a one-recipe hub never
+    claims a recipe it does not show.
     """
-    rows = _hub_rows(slug, fresh=fresh)
-    if not rows:
-        return None
-    hub = _hub_for(slug, rows)
     # ``row.id`` breaks ties so recipes created in the same second stay in a
     # stable order across requests: ``_catalog_tag_rows`` has no ``ORDER BY``,
     # so heap order alone would let the top cards and CollectionPage positions
-    # drift between cache misses.
+    # drift between requests.
     members = sorted(rows, key=lambda row: (row.created_at or datetime.min, row.id), reverse=True)
     total_pages = max(1, ceil(len(members) / HUB_PAGE_SIZE))
     on_page = len(members[(page - 1) * HUB_PAGE_SIZE : page * HUB_PAGE_SIZE])
     recipes = _hydrate_hub_page(hub, members, page) if on_page else []
-    if not recipes and not fresh:
-        return _hub_listing(slug, page, fresh=True)
-    # The count the page states is what the catalog holds less what hydration
-    # just dropped, so a one-recipe hub never claims a recipe it does not show.
-    total = len(members) - (on_page - len(recipes))
-    return (hub, recipes, total, total_pages) if total else None
+    return recipes, len(members) - (on_page - len(recipes)), total_pages
 
 
 def _sitemap_hub_entries(recipes: list[Any]) -> list[dict[str, Any]]:

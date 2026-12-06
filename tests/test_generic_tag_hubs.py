@@ -42,6 +42,7 @@ from blueprints.public_bp import HUB_PAGE_SIZE  # noqa: E402
 from extensions import db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
 import services.public_hubs as hubs_module  # noqa: E402
+import services.tag_hubs as tag_hubs_module  # noqa: E402
 from services.tag_hubs import (  # noqa: E402
     MAX_VOCABULARY_TAGS,
     TAG_HUBS,
@@ -345,6 +346,62 @@ def test_tag_hub_with_two_recipes_lists_both_newest_first(app, client):
     assert '<meta name="robots" content="index,follow">' in body
     assert "Private Tempeh" not in body
     _assert_no_placeholders(body)
+
+
+def test_tag_hub_lists_only_its_own_tag(app, client):
+    """Two tags outside the curated groups: each hub holds its own recipe only."""
+    with app.app_context():
+        _add("jollof-rice", ["West African"], minutes=1)
+        _add("okonomiyaki", ["Osaka Street Food"], minutes=2)
+
+    assert hub_slug_for_tag("West African") not in public_module.HUBS_BY_SLUG
+    assert hub_slug_for_tag("Osaka Street Food") not in public_module.HUBS_BY_SLUG
+
+    west_african = client.get("/browse/tag/west-african")
+    assert west_african.status_code == 200
+    body = west_african.get_data(as_text=True)
+    assert CARD.findall(body) == ["jollof-rice"]
+    assert '<span class="public-hub-count">(1)</span>' in body
+    assert _json_ld(body, "CollectionPage")["mainEntity"]["numberOfItems"] == 1
+
+    osaka = client.get("/browse/tag/osaka-street-food")
+    assert osaka.status_code == 200
+    body = osaka.get_data(as_text=True)
+    assert CARD.findall(body) == ["okonomiyaki"]
+    assert '<span class="public-hub-count">(1)</span>' in body
+    assert _json_ld(body, "CollectionPage")["mainEntity"]["numberOfItems"] == 1
+
+    assert _sitemap_hub_paths(client) == [
+        "/browse/tag/osaka-street-food",
+        "/browse/tag/west-african",
+    ]
+
+
+def test_curated_grouping_of_tags_lives_in_one_table(app, client, monkeypatch):
+    """A tag a curated hub takes joins that hub; without the entry it is its own hub."""
+    with app.app_context():
+        _add("tofu-scramble", ["breakfast"], minutes=1)
+        _add("chickpea-frittata", ["brunch"], minutes=2)
+
+    assert CARD.findall(client.get("/browse/tag/breakfast").get_data(as_text=True)) == [
+        "chickpea-frittata",
+        "tofu-scramble",
+    ]
+    grouped = client.get("/browse/tag/brunch")
+    assert grouped.status_code == 301
+    assert grouped.headers["Location"].endswith("/browse/tag/breakfast")
+
+    monkeypatch.setattr(
+        tag_hubs_module,
+        "_CURATED_SLUG_BY_TAG_SLUG",
+        {hub.slug: hub.slug for hub in TAG_HUBS},
+    )
+    assert CARD.findall(client.get("/browse/tag/breakfast").get_data(as_text=True)) == [
+        "tofu-scramble"
+    ]
+    own = client.get("/browse/tag/brunch")
+    assert own.status_code == 200
+    assert CARD.findall(own.get_data(as_text=True)) == ["chickpea-frittata"]
 
 
 def test_tag_hub_with_many_recipes_paginates_with_self_canonical_pages(app, client):
@@ -789,47 +846,70 @@ def _set_public(slug: str, public: bool) -> None:
     db.session.commit()
 
 
+DESSERT_CATEGORY_LINK = 'href="http://localhost/browse/tag/dessert"'
+
+
 def test_catalog_scan_is_kept_for_sixty_seconds(app, client, clock):
+    """/browse names its categories from the kept scan, not from a scan of its own."""
     with app.app_context():
         _add("first-dinner", ["dinner"])
-        _add("second-dinner", ["dinner"], public=False)
+        _add("only-cake", ["dessert"], public=False)
     assert hubs_module.CATALOG_CACHE_SECONDS == 60
-
-    first = client.get("/browse/tag/dinner").get_data(as_text=True)
-    assert '<span class="public-hub-count">(1)</span>' in first
+    assert DESSERT_CATEGORY_LINK not in client.get("/browse").get_data(as_text=True)
 
     with app.app_context():
-        _set_public("second-dinner", True)
+        _set_public("only-cake", True)
     clock[0] += 59
-    assert '<span class="public-hub-count">(1)</span>' in client.get("/browse/tag/dinner").get_data(
-        as_text=True
-    )
+    assert DESSERT_CATEGORY_LINK not in client.get("/browse").get_data(as_text=True)
 
     clock[0] += 2
-    later = client.get("/browse/tag/dinner").get_data(as_text=True)
-    assert '<span class="public-hub-count">(2)</span>' in later
+    assert DESSERT_CATEGORY_LINK in client.get("/browse").get_data(as_text=True)
 
 
 def test_recipe_write_in_this_process_drops_the_kept_scan_at_once(app, client, clock):
     with app.app_context():
         _add("first-dinner", ["dinner"])
-    client.get("/browse/tag/dinner")
+    assert DESSERT_CATEGORY_LINK not in client.get("/browse").get_data(as_text=True)
 
     with app.app_context():
-        second = _add("second-dinner", ["dinner"], minutes=1)
-    body = client.get("/browse/tag/dinner").get_data(as_text=True)
-    assert CARD.findall(body) == ["second-dinner", "first-dinner"]
+        cake = _add("only-cake", ["dessert"], minutes=1)
+    assert DESSERT_CATEGORY_LINK in client.get("/browse").get_data(as_text=True)
 
     with app.app_context():
-        recipe = db.session.get(Recipe, second)
+        recipe = db.session.get(Recipe, cake)
+        recipe.data = {**recipe.data, "tags": ["dinner"]}
+        db.session.commit()
+    assert DESSERT_CATEGORY_LINK not in client.get("/browse").get_data(as_text=True)
+
+    with app.app_context():
+        recipe = db.session.get(Recipe, cake)
         recipe.data = {**recipe.data, "tags": ["dessert"]}
         db.session.commit()
-    assert CARD.findall(client.get("/browse/tag/dinner").get_data(as_text=True)) == ["first-dinner"]
+    assert DESSERT_CATEGORY_LINK in client.get("/browse").get_data(as_text=True)
 
     with app.app_context():
-        db.session.delete(db.session.get(Recipe, second))
+        db.session.delete(db.session.get(Recipe, cake))
         db.session.commit()
-    assert client.get("/browse/tag/dessert").status_code == 302
+    assert DESSERT_CATEGORY_LINK not in client.get("/browse").get_data(as_text=True)
+
+
+def test_hub_page_counts_and_pages_from_a_fresh_scan_not_the_kept_one(app, client, clock):
+    """A hub's count, pagination and existence are never read from the kept scan."""
+    with app.app_context():
+        _seed(HUB_PAGE_SIZE + 1, "noodle", ["noodles"])
+    first = client.get("/browse/tag/noodles").get_data(as_text=True)
+    assert f'<span class="public-hub-count">({HUB_PAGE_SIZE + 1})</span>' in first
+    assert 'href="/browse/tag/noodles?page=2"' in first
+    client.get("/browse")  # leaves a kept scan that lists all of them
+
+    with app.app_context():
+        _set_public(f"noodle-{HUB_PAGE_SIZE}", False)  # the newest, on page 1
+    body = client.get("/browse/tag/noodles").get_data(as_text=True)
+    assert CARD.findall(body) == [f"noodle-{index}" for index in reversed(range(HUB_PAGE_SIZE))]
+    assert f'<span class="public-hub-count">({HUB_PAGE_SIZE})</span>' in body
+    assert "?page=2" not in body
+    assert _json_ld(body, "CollectionPage")["mainEntity"]["numberOfItems"] == HUB_PAGE_SIZE
+    assert client.get("/browse/tag/noodles?page=2").status_code == 404
 
 
 def test_hub_published_by_another_process_is_found_despite_the_kept_scan(app, client, clock):
@@ -838,6 +918,7 @@ def test_hub_published_by_another_process_is_found_despite_the_kept_scan(app, cl
         _add("public-rice", ["rice"])
         _add("fresh-farro", ["farro"], public=False)
     assert client.get("/browse/tag/farro").status_code == 404
+    client.get("/browse")  # leaves a kept scan without the farro recipe
 
     with app.app_context():
         _set_public("fresh-farro", True)
@@ -847,9 +928,7 @@ def test_hub_published_by_another_process_is_found_despite_the_kept_scan(app, cl
     assert client.get("/browse/tag/farro/").status_code == 301
 
 
-def test_hub_emptied_by_another_process_renders_no_empty_page_from_the_kept_scan(
-    app, client, clock
-):
+def test_hub_emptied_by_another_process_renders_no_empty_page(app, client, clock):
     with app.app_context():
         _add("only-farro", ["farro"])
         _add("only-cake", ["dessert"])
@@ -859,7 +938,6 @@ def test_hub_emptied_by_another_process_renders_no_empty_page_from_the_kept_scan
     with app.app_context():
         _set_public("only-farro", False)
         _set_public("only-cake", False)
-    # The kept scan still lists both; hydration finds neither.
     assert client.get("/browse/tag/farro").status_code == 404
     resp = client.get("/browse/tag/dessert")
     assert resp.status_code == 302
