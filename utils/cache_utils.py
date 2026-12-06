@@ -253,6 +253,20 @@ def recipe_image_pin_key(recipe_id, version):
 # ── Invalidation helpers ──────────────────────────────────────────────────────
 
 
+def recipe_step_image_key(recipe_id, version):
+    """One step sketch's bytes (KAN-472). ``version`` names the bytes, so nothing invalidates it."""
+    return f"vgc:img:{recipe_id}:step:{version}"
+
+
+def recipe_step_images_building_key(recipe_id):
+    return f"vgc:steps:building:{recipe_id}"
+
+
+def recipe_step_images_queued_key(recipe_id, owed_hash):
+    """Marks a sketch build as queued for this recipe and set of owed steps (KAN-472)."""
+    return f"vgc:steps:queued:{recipe_id}:{owed_hash}"
+
+
 def recipe_metadata_building_key(recipe_id, inputs_hash):
     return f"vgc:meta:building:{recipe_id}:{inputs_hash}"
 

@@ -92,6 +92,29 @@ Cloud SQL Studio, since production's database is reachable only from inside
 the VPC. `site <url>` reads a live site's sitemap and recipe pages from
 outside, which also makes the site queue the fill for the undecided recipes.
 
+### ✏️ Step sketch backfill (KAN-472)
+
+`backfill_step_images.py` draws the step sketches that published recipes still
+lack and ends with a report: one `MISSING <slug> step <n>: <reason>` line for
+each step without one. New publications get their sketches from the queue; this
+is for recipes that were public before the feature shipped and for anything the
+queue missed. It calls the model itself (`GEMINI_STEP_IMAGE_MODEL`), so it needs
+the Gemini key and, in production, the image bucket. A step gets three tries in
+all, then stays text and stays in the report. Re-running is safe: steps that
+have a sketch are skipped.
+
+```bash
+python scripts/backfill_step_images.py --dry-run             # report only
+python scripts/backfill_step_images.py --limit 3             # a trial on 3 recipes
+python scripts/backfill_step_images.py                       # everything missing
+python scripts/backfill_step_images.py --redraw <slug>:<n>   # replace one sketch
+```
+
+`--redraw` removes the stored sketch first, so it is also how a sketch that
+shows something it should not is taken down. `--retry-failed` gives steps that
+used their three tries a fresh set. Exit 0 means the run finished (read the
+report for what is missing); exit 1 means it stopped: key, model name or quota.
+
 ## Adding New Scripts
 
 When adding utility scripts to this directory:
