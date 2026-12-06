@@ -60,7 +60,11 @@ _APOSTROPHES = str.maketrans("", "", "'’‘`")
 _SLUG_WORD = re.compile(r"[^\W_]+")
 
 
-@lru_cache(maxsize=4096)
+# Tags repeat across the catalog and every public page slugs all of them.
+# Only tag-sized strings are remembered: a slug also comes from a request path.
+_MAX_CACHED_TAG_LENGTH = 80
+
+
 def tag_slug(tag: str) -> str:
     """A tag's URL slug: ``"Gluten-Free"`` and ``"GLUTEN_FREE"`` → ``"gluten-free"``.
 
@@ -69,9 +73,18 @@ def tag_slug(tag: str) -> str:
     hyphen. Letters of other scripts are kept. A tag with no letter or digit
     has no slug (``""``), and so no hub.
     """
+    return _cached_tag_slug(tag) if len(tag) <= _MAX_CACHED_TAG_LENGTH else _tag_slug(tag)
+
+
+def _tag_slug(tag: str) -> str:
     text = unicodedata.normalize("NFKD", tag.replace("&", " and "))
     text = "".join(char for char in text if not unicodedata.combining(char))
-    return "-".join(_SLUG_WORD.findall(text.translate(_APOSTROPHES).lower()))
+    slug = "-".join(_SLUG_WORD.findall(text.translate(_APOSTROPHES).lower()))
+    # Recomposed, so a script NFKD takes apart (Hangul) is whole again in the URL.
+    return unicodedata.normalize("NFC", slug)
+
+
+_cached_tag_slug = lru_cache(maxsize=4096)(_tag_slug)
 
 
 def _hub(slug: str, title: str, label: str, aliases: Iterable[str], intro: str) -> TagHub:

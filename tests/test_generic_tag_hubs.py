@@ -193,6 +193,8 @@ def _anchors(fragment: str) -> _Anchors:
         ("30-minute!!", "30-minute"),
         ("sweet/sour", "sweet-sour"),
         ("日本料理", "日本料理"),
+        ("김치 찌개", "김치-찌개"),
+        ("x" * 200 + " Y", "x" * 200 + "-y"),
         ("İstanbul", "istanbul"),
         ("🔥", ""),
         ("!!!", ""),
