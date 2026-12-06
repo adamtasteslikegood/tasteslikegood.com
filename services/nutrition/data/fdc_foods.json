@@ -19,28 +19,24 @@
   }
  ],
  "foods": {
-  "167535": {
-   "description": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+  "167723": {
+   "description": "Alcoholic beverage, rice (sake)",
    "data_type": "sr_legacy_food",
    "release": "2018-04",
    "per_100g": {
-    "kcal": 297.0,
-    "protein_g": 8.01,
-    "fat_g": 7.58,
-    "saturated_fat_g": 1.225,
-    "carbohydrate_g": 49.27,
-    "fiber_g": 2.4,
-    "sugars_g": 2.66,
-    "sodium_mg": 742.0
+    "kcal": 134.0,
+    "protein_g": 0.5,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 5.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 2.0
    },
    "portions": [
     {
-     "label": "1 tortilla",
-     "g": 49.0
-    },
-    {
-     "label": "1 package",
-     "g": 484.0
+     "label": "1 fl oz",
+     "g": 29.1
     }
    ]
   },
@@ -66,6 +62,43 @@
     {
      "label": "1 cup",
      "g": 239.0
+    }
+   ]
+  },
+  "167746": {
+   "description": "Lemons, raw, without peel",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 29.0,
+    "protein_g": 1.1,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.039,
+    "carbohydrate_g": 9.32,
+    "fiber_g": 2.8,
+    "sugars_g": 2.5,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, sections",
+     "g": 212.0
+    },
+    {
+     "label": "1 fruit (2-1/8\" dia)",
+     "g": 58.0
+    },
+    {
+     "label": "1 fruit (2-3/8\" dia)",
+     "g": 84.0
+    },
+    {
+     "label": "1 wedge or slice (1/8 of one 2-1/8\" dia lemon)",
+     "g": 7.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 58.0
     }
    ]
   },
@@ -213,6 +246,77 @@
     }
    ]
   },
+  "167763": {
+   "description": "Tamarinds, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 239.0,
+    "protein_g": 2.8,
+    "fat_g": 0.6,
+    "saturated_fat_g": 0.272,
+    "carbohydrate_g": 62.5,
+    "fiber_g": 5.1,
+    "sugars_g": 38.8,
+    "sodium_mg": 28.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, pulp",
+     "g": 120.0
+    },
+    {
+     "label": "1 fruit (3\" x 1\")",
+     "g": 2.0
+    }
+   ]
+  },
+  "167766": {
+   "description": "Maraschino cherries, canned, drained",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 165.0,
+    "protein_g": 0.22,
+    "fat_g": 0.21,
+    "saturated_fat_g": 0.039,
+    "carbohydrate_g": 41.97,
+    "fiber_g": 3.2,
+    "sugars_g": 38.77,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cherry (NLEA serving)",
+     "g": 5.0
+    }
+   ]
+  },
+  "167959": {
+   "description": "Snacks, popcorn, air-popped",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 387.0,
+    "protein_g": 12.94,
+    "fat_g": 4.54,
+    "saturated_fat_g": 0.637,
+    "carbohydrate_g": 77.78,
+    "fiber_g": 14.5,
+    "sugars_g": 0.87,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 8.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
   "167976": {
    "description": "Candies, semisweet chocolate",
    "data_type": "sr_legacy_food",
@@ -265,6 +369,31 @@
     "sodium_mg": 29.0
    },
    "portions": []
+  },
+  "168155": {
+   "description": "Limes, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 30.0,
+    "protein_g": 0.7,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.022,
+    "carbohydrate_g": 10.54,
+    "fiber_g": 2.8,
+    "sugars_g": 1.69,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 fruit (2\" dia)",
+     "g": 67.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 67.0
+    }
+   ]
   },
   "168156": {
    "description": "Lime juice, raw",
@@ -539,6 +668,31 @@
     }
    ]
   },
+  "168436": {
+   "description": "Mushrooms, shiitake, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 296.0,
+    "protein_g": 9.58,
+    "fat_g": 0.99,
+    "saturated_fat_g": 0.225,
+    "carbohydrate_g": 75.37,
+    "fiber_g": 11.5,
+    "sugars_g": 2.21,
+    "sodium_mg": 13.0
+   },
+   "portions": [
+    {
+     "label": "1 mushroom",
+     "g": 3.6
+    },
+    {
+     "label": "4 mushrooms",
+     "g": 15.0
+    }
+   ]
+  },
   "168451": {
    "description": "Radishes, oriental, raw",
    "data_type": "sr_legacy_food",
@@ -619,6 +773,31 @@
     {
      "label": "1 sweetpotato, 5\" long",
      "g": 130.0
+    }
+   ]
+  },
+  "168484": {
+   "description": "Sweet potato, cooked, boiled, without skin",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 76.0,
+    "protein_g": 1.37,
+    "fat_g": 0.14,
+    "saturated_fat_g": 0.031,
+    "carbohydrate_g": 17.72,
+    "fiber_g": 2.5,
+    "sugars_g": 5.74,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, mashed",
+     "g": 328.0
+    },
+    {
+     "label": "1 medium",
+     "g": 151.0
     }
    ]
   },
@@ -741,6 +920,54 @@
     }
    ]
   },
+  "168570": {
+   "description": "Peppers, hot chile, sun-dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 324.0,
+    "protein_g": 10.58,
+    "fat_g": 5.81,
+    "saturated_fat_g": 0.813,
+    "carbohydrate_g": 69.86,
+    "fiber_g": 28.7,
+    "sugars_g": 41.06,
+    "sodium_mg": 91.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 37.0
+    },
+    {
+     "label": "1 pepper",
+     "g": 0.5
+    }
+   ]
+  },
+  "168573": {
+   "description": "Lemon grass (citronella), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 99.0,
+    "protein_g": 1.82,
+    "fat_g": 0.49,
+    "saturated_fat_g": 0.119,
+    "carbohydrate_g": 25.31,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 67.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 4.8
+    }
+   ]
+  },
   "168576": {
    "description": "Peppers, jalapeno, raw",
    "data_type": "sr_legacy_food",
@@ -837,6 +1064,31 @@
     {
      "label": "1 can",
      "g": 356.0
+    }
+   ]
+  },
+  "168749": {
+   "description": "Alcoholic beverage, beer, light",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 29.0,
+    "protein_g": 0.24,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 1.64,
+    "fiber_g": 0.0,
+    "sugars_g": 0.09,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.5
+    },
+    {
+     "label": "1 can or bottle (12 fl oz)",
+     "g": 354.0
     }
    ]
   },
@@ -1303,6 +1555,39 @@
     }
    ]
   },
+  "169249": {
+   "description": "Lettuce, green leaf, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 15.0,
+    "protein_g": 1.36,
+    "fat_g": 0.15,
+    "saturated_fat_g": 0.02,
+    "carbohydrate_g": 2.87,
+    "fiber_g": 1.3,
+    "sugars_g": 0.78,
+    "sodium_mg": 28.0
+   },
+   "portions": [
+    {
+     "label": "1 cup shredded",
+     "g": 36.0
+    },
+    {
+     "label": "1 head",
+     "g": 360.0
+    },
+    {
+     "label": "1 leaf inner",
+     "g": 4.8
+    },
+    {
+     "label": "1 leaf outer",
+     "g": 24.0
+    }
+   ]
+  },
   "169251": {
    "description": "Mushrooms, white, raw",
    "data_type": "sr_legacy_food",
@@ -1497,6 +1782,31 @@
     {
      "label": "1 piece",
      "g": 3.0
+    }
+   ]
+  },
+  "169395": {
+   "description": "Peppers, serrano, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 1.74,
+    "fat_g": 0.44,
+    "saturated_fat_g": 0.059,
+    "carbohydrate_g": 6.7,
+    "fiber_g": 3.7,
+    "sugars_g": 3.83,
+    "sodium_mg": 10.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 105.0
+    },
+    {
+     "label": "1 pepper",
+     "g": 6.1
     }
    ]
   },
@@ -1815,6 +2125,27 @@
     }
    ]
   },
+  "169714": {
+   "description": "Rice flour, white, unenriched",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 366.0,
+    "protein_g": 5.95,
+    "fat_g": 1.42,
+    "saturated_fat_g": 0.386,
+    "carbohydrate_g": 80.13,
+    "fiber_g": 2.4,
+    "sugars_g": 0.12,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 158.0
+    }
+   ]
+  },
   "169722": {
    "description": "Wheat bran, crude",
    "data_type": "sr_legacy_food",
@@ -1938,6 +2269,73 @@
     }
    ]
   },
+  "169742": {
+   "description": "Rice noodles, dry",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 364.0,
+    "protein_g": 5.95,
+    "fat_g": 0.56,
+    "saturated_fat_g": 0.153,
+    "carbohydrate_g": 80.18,
+    "fiber_g": 1.6,
+    "sugars_g": 0.12,
+    "sodium_mg": 182.0
+   },
+   "portions": [
+    {
+     "label": "2 oz",
+     "g": 57.0
+    }
+   ]
+  },
+  "169747": {
+   "description": "Teff, uncooked",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 367.0,
+    "protein_g": 13.3,
+    "fat_g": 2.38,
+    "saturated_fat_g": 0.449,
+    "carbohydrate_g": 73.13,
+    "fiber_g": 8.0,
+    "sugars_g": 1.84,
+    "sodium_mg": 12.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 193.0
+    }
+   ]
+  },
+  "169887": {
+   "description": "Frankfurter, meatless",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 233.0,
+    "protein_g": 19.61,
+    "fat_g": 13.73,
+    "saturated_fat_g": 1.653,
+    "carbohydrate_g": 7.7,
+    "fiber_g": 3.9,
+    "sugars_g": 0.0,
+    "sodium_mg": 471.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, sliced",
+     "g": 140.0
+    },
+    {
+     "label": "1 frankfurter",
+     "g": 70.0
+    }
+   ]
+  },
   "169925": {
    "description": "Tangerine juice, raw",
    "data_type": "sr_legacy_food",
@@ -2055,6 +2453,31 @@
     {
      "label": "1 package (12 oz)",
      "g": 340.0
+    }
+   ]
+  },
+  "169968": {
+   "description": "Broccoli, frozen, chopped, unprepared",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 26.0,
+    "protein_g": 2.81,
+    "fat_g": 0.29,
+    "saturated_fat_g": 0.044,
+    "carbohydrate_g": 4.78,
+    "fiber_g": 3.0,
+    "sugars_g": 1.35,
+    "sodium_mg": 24.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 156.0
+    },
+    {
+     "label": "1 package (10 oz)",
+     "g": 284.0
     }
    ]
   },
@@ -2367,6 +2790,30 @@
     {
      "label": "1 small (3\" long)",
      "g": 5.0
+    }
+   ]
+  },
+  "170008": {
+   "description": "Onions, sweet, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 0.8,
+    "fat_g": 0.08,
+    "carbohydrate_g": 7.55,
+    "fiber_g": 0.9,
+    "sugars_g": 5.02,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 NLEA serving",
+     "g": 148.0
+    },
+    {
+     "label": "1 onion",
+     "g": 331.0
     }
    ]
   },
@@ -3168,6 +3615,31 @@
     }
    ]
   },
+  "170495": {
+   "description": "Seaweed, spirulina, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 290.0,
+    "protein_g": 57.47,
+    "fat_g": 7.72,
+    "saturated_fat_g": 2.65,
+    "carbohydrate_g": 23.9,
+    "fiber_g": 3.6,
+    "sugars_g": 3.1,
+    "sodium_mg": 1048.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 112.0
+    },
+    {
+     "label": "1 tablespoon",
+     "g": 7.0
+    }
+   ]
+  },
   "170497": {
    "description": "Peppers, hot chili, green, raw",
    "data_type": "sr_legacy_food",
@@ -3473,30 +3945,6 @@
     {
      "label": "1 cup",
      "g": 230.0
-    }
-   ]
-  },
-  "170917": {
-   "description": "Spices, bay leaf",
-   "data_type": "sr_legacy_food",
-   "release": "2018-04",
-   "per_100g": {
-    "kcal": 313.0,
-    "protein_g": 7.61,
-    "fat_g": 8.36,
-    "saturated_fat_g": 2.28,
-    "carbohydrate_g": 74.97,
-    "fiber_g": 26.3,
-    "sodium_mg": 23.0
-   },
-   "portions": [
-    {
-     "label": "1 tsp, crumbled",
-     "g": 0.6
-    },
-    {
-     "label": "1 tbsp, crumbled",
-     "g": 1.8
     }
    ]
   },
@@ -4777,6 +5225,27 @@
     }
    ]
   },
+  "172428": {
+   "description": "Peas, green, split, mature seeds, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 364.0,
+    "protein_g": 23.12,
+    "fat_g": 3.89,
+    "saturated_fat_g": 0.408,
+    "carbohydrate_g": 61.63,
+    "fiber_g": 22.2,
+    "sugars_g": 3.14,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 196.0
+    }
+   ]
+  },
   "172448": {
    "description": "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
    "data_type": "sr_legacy_food",
@@ -5371,6 +5840,31 @@
     }
    ]
   },
+  "173887": {
+   "description": "Cereals ready-to-eat, RALSTON CRISP RICE",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 383.0,
+    "protein_g": 6.69,
+    "fat_g": 1.26,
+    "saturated_fat_g": 0.36,
+    "carbohydrate_g": 86.22,
+    "fiber_g": 0.7,
+    "sugars_g": 12.12,
+    "sodium_mg": 545.0
+   },
+   "portions": [
+    {
+     "label": "1.25 cup (1 NLEA serving)",
+     "g": 33.0
+    },
+    {
+     "label": "1 cup",
+     "g": 28.0
+    }
+   ]
+  },
   "173933": {
    "description": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
    "data_type": "sr_legacy_food",
@@ -5496,6 +5990,35 @@
     {
      "label": "1 cup",
      "g": 258.0
+    }
+   ]
+  },
+  "174269": {
+   "description": "Sausage, meatless",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 255.0,
+    "protein_g": 20.28,
+    "fat_g": 18.16,
+    "saturated_fat_g": 2.926,
+    "carbohydrate_g": 8.09,
+    "fiber_g": 2.8,
+    "sugars_g": 0.0,
+    "sodium_mg": 888.0
+   },
+   "portions": [
+    {
+     "label": "1 link",
+     "g": 25.0
+    },
+    {
+     "label": "1 patty",
+     "g": 38.0
+    },
+    {
+     "label": "1 slice",
+     "g": 28.0
     }
    ]
   },
@@ -5767,6 +6290,27 @@
     }
    ]
   },
+  "174529": {
+   "description": "Sauce, oyster, ready-to-serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 51.0,
+    "protein_g": 1.35,
+    "fat_g": 0.25,
+    "saturated_fat_g": 0.043,
+    "carbohydrate_g": 10.92,
+    "fiber_g": 0.3,
+    "sugars_g": 0.0,
+    "sodium_mg": 2733.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 18.0
+    }
+   ]
+  },
   "174683": {
    "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
    "data_type": "sr_legacy_food",
@@ -5839,6 +6383,31 @@
     {
      "label": "1 serving (5 fl oz)",
      "g": 147.0
+    }
+   ]
+  },
+  "174863": {
+   "description": "Malt beverage, includes non-alcoholic beer",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 37.0,
+    "protein_g": 0.21,
+    "fat_g": 0.12,
+    "saturated_fat_g": 0.024,
+    "carbohydrate_g": 8.05,
+    "fiber_g": 0.0,
+    "sugars_g": 8.05,
+    "sodium_mg": 13.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.6
+    },
+    {
+     "label": "1 cup",
+     "g": 237.0
     }
    ]
   },
@@ -5953,6 +6522,51 @@
     }
    ]
   },
+  "175037": {
+   "description": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 306.0,
+    "protein_g": 8.2,
+    "fat_g": 7.99,
+    "saturated_fat_g": 2.924,
+    "carbohydrate_g": 49.38,
+    "fiber_g": 3.5,
+    "sugars_g": 3.71,
+    "sodium_mg": 736.0
+   },
+   "portions": [
+    {
+     "label": "1 tortilla",
+     "g": 48.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 tortilla medium (approx 6\" dia)",
+     "g": 30.0
+    },
+    {
+     "label": "1 package",
+     "g": 407.0
+    },
+    {
+     "label": "1 tortilla (approx 10\" dia)",
+     "g": 72.0
+    },
+    {
+     "label": "1 tortilla (approx 12\" dia)",
+     "g": 117.0
+    },
+    {
+     "label": "1 tortilla (approx 7-8\" dia)",
+     "g": 49.0
+    }
+   ]
+  },
   "175040": {
    "description": "Leavening agents, baking soda",
    "data_type": "sr_legacy_food",
@@ -6029,6 +6643,31 @@
     {
      "label": "1 packet",
      "g": 7.2
+    }
+   ]
+  },
+  "175097": {
+   "description": "Alcoholic beverage, liqueur, coffee, 53 proof",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 336.0,
+    "protein_g": 0.1,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.106,
+    "carbohydrate_g": 46.8,
+    "fiber_g": 0.0,
+    "sugars_g": 38.3,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 34.8
+    },
+    {
+     "label": "1 serving 1.5 fl oz",
+     "g": 52.0
     }
    ]
   },

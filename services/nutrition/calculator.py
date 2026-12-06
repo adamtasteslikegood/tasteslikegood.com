@@ -139,6 +139,10 @@ def _line(
         sizes = [word for word in _SIZE_WORDS if word in tables.normalise(name).split()]
         if len(sizes) == 1:
             unit = tables.units[sizes[0]]
+    if unit.kind == "count" and food.group == "oil" and "spray" in tables.normalise(name).split():
+        unit = tables.units[
+            "spray"
+        ]  # "1 can of olive oil spray" is cooking spray, not a can of oil
     line: dict[str, Any] = {"name": name, "food": food.key, "fdc_id": food.fdc_id}
     if unit.kind == "vague":
         counted = _vague(tables, food, amount, unit, servings)

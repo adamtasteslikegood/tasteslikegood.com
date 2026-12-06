@@ -333,6 +333,32 @@ def test_nutrition_cooking_spray_counts_as_half_a_teaspoon_of_the_named_oil():
     assert counted["Canola oil"]["note"] == "counted as 1/2 tsp for the nutrition figures"
 
 
+def test_nutrition_a_can_of_cooking_spray_is_cooking_spray():
+    flour = ing("All-purpose flour", 1, "cup")
+    counted = lines(recipe(4, dry=[flour], wet=[ing("Olive oil spray", 1, "can", "For baking")]))
+
+    assert counted["Olive oil spray"]["grams"] == pytest.approx(2.25)
+    assert counted["Olive oil spray"]["note"] == "counted as 1/2 tsp for the nutrition figures"
+    # A measured spoonful of it is still measured, and a can of anything else is a can.
+    spoon = lines(recipe(4, dry=[flour], wet=[ing("Olive oil spray", 1, "Tbsp")]))
+    assert spoon["Olive oil spray"]["grams"] == pytest.approx(13.5)
+    assert "note" not in spoon["Olive oil spray"]
+    assert codes(recipe(4, dry=[flour], wet=[ing("Olive oil", 1, "can")])) == [
+        "unit_not_convertible"
+    ]
+
+
+def test_nutrition_unit_that_states_its_own_weight_is_that_weight():
+    tofu = lines(recipe(4, dry=[ing("Extra firm tofu", 1, "block (14 oz)")]))["Extra firm tofu"]
+    assert tofu["grams"] == pytest.approx(396.893, abs=0.01)
+    two = lines(recipe(4, dry=[ing("Extra firm tofu", 2, "Block (400 g)")]))["Extra firm tofu"]
+    assert two["grams"] == pytest.approx(800)
+    # A bare block, or a bracket that is not a weight, states nothing.
+    assert codes(recipe(4, dry=[ing("Extra firm tofu", 1, "block")])) == ["unit_not_convertible"]
+    assert codes(recipe(4, dry=[ing("Extra firm tofu", 1, "block (large)")])) == ["unit_unknown"]
+    assert codes(recipe(4, dry=[ing("Extra firm tofu", 1, "block (2 cups)")])) == ["unit_unknown"]
+
+
 @pytest.mark.parametrize("unit", ["pinch", "dash", "to taste"])
 @pytest.mark.parametrize("name", ["Black pepper", "Ground cumin", "Fresh parsley", "Dried oregano"])
 def test_nutrition_vague_herb_or_spice_counts_as_nothing(name, unit):

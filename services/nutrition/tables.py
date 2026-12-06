@@ -52,6 +52,8 @@ _VOLUME_PORTION = re.compile(
 )
 # With no "volume" declared for a food, its own unqualified portions are used:
 # each one for its own unit, and the first of them for every other volume.
+# A unit that states its own weight: "block (14 oz)", "can (400 g)".
+_STATED_WEIGHT = re.compile(r"^[a-z]+ \((\d+(?:\.\d+)?) ?([a-z]+)\)$")
 _AUTO_VOLUME_LABELS = {
     "1 cup": "cup",
     "1 tbsp": "tbsp",
@@ -123,7 +125,15 @@ class Tables:
     def unit(self, text: Any) -> Optional[Unit]:
         if not isinstance(text, str):
             return None
-        return self.units.get(" ".join(text.lower().split()))
+        cleaned = " ".join(text.lower().split())
+        unit = self.units.get(cleaned)
+        if unit is None:
+            # "block (14 oz)": a container that states its own weight.
+            stated = _STATED_WEIGHT.match(cleaned)
+            weight = self.units.get(stated.group(2)) if stated else None
+            if stated and weight is not None and weight.kind == "weight":
+                return Unit("weight", cleaned, float(stated.group(1)) * weight.factor)
+        return unit
 
     def normalise(self, name: Any) -> str:
         return normalise_name(name, self.ignored_words)

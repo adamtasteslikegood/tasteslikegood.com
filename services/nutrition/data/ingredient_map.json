@@ -19,7 +19,16 @@
  "not_food": [
   "wooden skewers",
   "hickory wood chunks or chips",
-  "cylindrical popcorn tin"
+  "cylindrical popcorn tin",
+  "dried bay leaves",
+  "bay leaves",
+  "bay leaf",
+  "dried bay leaf",
+  "cinnamon stick",
+  "cinnamon sticks",
+  "earl grey tea bags",
+  "black tea bags",
+  "tea bags"
  ],
  "foods": {
   "salt": {
@@ -49,6 +58,14 @@
    "names": [
     "kosher salt"
    ],
+   "stand_in_for": [
+    "coarse celtic grey sea salt crystals",
+    "hawaiian black lava salt",
+    "flaky maldon or pink himalayan salt",
+    "flaky sea salt",
+    "flaky salt",
+    "maldon sea salt"
+   ],
    "volume": {
     "unit": "tsp",
     "g": 4.8,
@@ -57,6 +74,7 @@
   },
   "black_pepper": {
    "fdc_id": 170931,
+   "label": "black pepper",
    "group": "herb_or_spice",
    "names": [
     "black pepper",
@@ -65,6 +83,10 @@
     "coarsely ground black pepper",
     "crushed black pepper",
     "pepper"
+   ],
+   "stand_in_for": [
+    "sichuan peppercorns",
+    "szechuan peppercorns"
    ],
    "volume": "1 tsp, ground"
   },
@@ -122,7 +144,13 @@
     "crushed red pepper flakes",
     "crushed red pepper",
     "chili flakes",
-    "red chili flakes"
+    "red chili flakes",
+    "gochugaru"
+   ],
+   "stand_in_for": [
+    "crushed red chili flakes or gochugaru",
+    "berbere spice blend",
+    "berbere"
    ]
   },
   "cumin": {
@@ -212,7 +240,9 @@
    "names": [
     "mustard powder",
     "dry mustard",
-    "ground mustard"
+    "ground mustard",
+    "mustard seeds",
+    "yellow mustard seeds"
    ]
   },
   "poultry_seasoning": {
@@ -233,7 +263,8 @@
    ],
    "stand_in_for": [
     "italian seasoning",
-    "dried italian seasoning"
+    "dried italian seasoning",
+    "dried oregano or red pepper flakes"
    ],
    "volume": "1 tsp, leaves"
   },
@@ -370,9 +401,13 @@
   },
   "peanut_oil": {
    "fdc_id": 171410,
+   "label": "peanut oil",
    "group": "oil",
    "names": [
     "peanut oil"
+   ],
+   "stand_in_for": [
+    "peanut oil or cooking oil"
    ]
   },
   "avocado_oil": {
@@ -529,11 +564,17 @@
   },
   "brown_sugar": {
    "fdc_id": 168833,
+   "label": "brown sugar",
    "names": [
     "brown sugar",
     "light brown sugar",
     "dark brown sugar",
     "packed brown sugar"
+   ],
+   "stand_in_for": [
+    "coconut sugar",
+    "palm sugar or brown sugar",
+    "palm sugar"
    ],
    "volume": "1 cup packed"
   },
@@ -607,7 +648,9 @@
     "rich vegetable broth"
    ],
    "stand_in_for": [
-    "low sodium vegetable broth"
+    "low sodium vegetable broth",
+    "vegan 'no chicken' or rich vegetable broth",
+    "vegan 'no chicken' broth"
    ]
   },
   "soy_sauce": {
@@ -663,7 +706,10 @@
    "stand_in_for": [
     "rice vinegar",
     "unseasoned rice vinegar",
-    "rice wine vinegar"
+    "rice wine vinegar",
+    "chinese black vinegar",
+    "black vinegar",
+    "chinkiang vinegar"
    ]
   },
   "red_wine_vinegar": {
@@ -680,10 +726,14 @@
   },
   "lemon_juice": {
    "fdc_id": 167747,
+   "label": "lemon juice",
    "names": [
     "lemon juice",
     "fresh lemon juice",
     "freshly squeezed lemon juice"
+   ],
+   "stand_in_for": [
+    "yuzu juice"
    ]
   },
   "lime_juice": {
@@ -755,11 +805,17 @@
   },
   "marinara": {
    "fdc_id": 171192,
+   "label": "marinara sauce",
    "names": [
     "marinara sauce",
     "marinara",
     "tomato pasta sauce",
-    "pasta sauce"
+    "pasta sauce",
+    "warm marinara sauce"
+   ],
+   "stand_in_for": [
+    "warm marinara sauce or relish",
+    "leftover veggie tomato sauce"
    ],
    "volume": {
     "unit": "cup",
@@ -1287,10 +1343,16 @@
   },
   "mushrooms_cremini": {
    "fdc_id": 168434,
+   "label": "cremini mushrooms",
    "names": [
     "cremini mushrooms",
     "baby bella mushrooms",
     "crimini mushrooms"
+   ],
+   "stand_in_for": [
+    "mixed wild mushrooms",
+    "wild mushrooms",
+    "mixed mushrooms"
    ],
    "volume": "1 cup sliced"
   },
@@ -1298,12 +1360,24 @@
    "fdc_id": 169247,
    "names": [
     "romaine lettuce",
-    "romaine lettuce leaves",
     "romaine"
    ],
    "volume": "1 cup shredded",
    "portions": {
     "leaf": "1 leaf outer"
+   }
+  },
+  "romaine_leaves": {
+   "fdc_id": 169247,
+   "label": "romaine",
+   "names": [
+    "romaine lettuce leaves",
+    "romaine leaves"
+   ],
+   "volume": "1 cup shredded",
+   "portions": {
+    "leaf": "1 leaf outer",
+    "each": "1 leaf outer"
    }
   },
   "iceberg": {
@@ -1382,15 +1456,34 @@
   },
   "basil": {
    "fdc_id": 172232,
+   "label": "fresh basil",
    "group": "herb_or_spice",
    "names": [
-    "fresh basil",
+    "fresh basil"
+   ],
+   "stand_in_for": [
+    "thai holy basil or thai basil",
+    "thai basil",
+    "thai holy basil",
+    "holy basil"
+   ],
+   "volume": "0.25 cup leaves, whole",
+   "portions": {
+    "leaf": "5 leaves"
+   }
+  },
+  "basil_leaves": {
+   "fdc_id": 172232,
+   "label": "fresh basil",
+   "group": "herb_or_spice",
+   "names": [
     "fresh basil leaves",
     "basil leaves"
    ],
    "volume": "0.25 cup leaves, whole",
    "portions": {
-    "leaf": "5 leaves"
+    "leaf": "5 leaves",
+    "each": "5 leaves"
    }
   },
   "dill": {
@@ -1403,10 +1496,15 @@
   },
   "thyme_fresh": {
    "fdc_id": 173470,
+   "label": "fresh thyme",
    "group": "herb_or_spice",
    "names": [
     "fresh thyme",
     "fresh thyme leaves"
+   ],
+   "stand_in_for": [
+    "fresh sage",
+    "fresh sage leaves"
    ]
   },
   "blueberries": {
@@ -1456,12 +1554,17 @@
    }
   },
   "flour_tortillas": {
-   "fdc_id": 167535,
+   "fdc_id": 175037,
    "names": [
     "flour tortillas",
-    "large flour tortillas",
-    "small flour tortillas"
-   ]
+    "flour tortilla"
+   ],
+   "portions": {
+    "each": "1 tortilla (approx 7-8\" dia)",
+    "medium": "1 tortilla (approx 7-8\" dia)",
+    "large": "1 tortilla (approx 10\" dia)",
+    "small": "1 tortilla medium (approx 6\" dia)"
+   }
   },
   "sauerkraut": {
    "fdc_id": 169279,
@@ -1572,7 +1675,11 @@
     "macaroni"
    ],
    "stand_in_for": [
-    "ziti or penne pasta"
+    "ziti or penne pasta",
+    "vegan egg free wide ribbon noodles",
+    "vegan egg style ribbon noodles",
+    "wheat lo mein noodles",
+    "lo mein noodles"
    ]
   },
   "pasta_cooked": {
@@ -1711,9 +1818,13 @@
   },
   "tomato_sauce": {
    "fdc_id": 170054,
+   "label": "tomato sauce",
    "names": [
     "tomato sauce",
     "canned tomato sauce"
+   ],
+   "stand_in_for": [
+    "tomato sauce or marinara"
    ]
   },
   "tomatoes_canned_whole": {
@@ -2020,9 +2131,13 @@
   },
   "taco_shells": {
    "fdc_id": 172800,
+   "label": "taco shells",
    "names": [
     "hard taco shells",
     "taco shells"
+   ],
+   "stand_in_for": [
+    "taco shells or flour tortillas"
    ],
    "portions": {
     "each": "1 shell"
@@ -2205,16 +2320,6 @@
    ],
    "volume": "2 tsp"
   },
-  "bay_leaf": {
-   "fdc_id": 170917,
-   "group": "herb_or_spice",
-   "names": [
-    "bay leaves",
-    "dried bay leaves",
-    "bay leaf"
-   ],
-   "volume": "1 tsp, crumbled"
-  },
   "sour_cream_imitation": {
    "fdc_id": 170869,
    "label": "non-dairy imitation sour cream",
@@ -2230,7 +2335,8 @@
     "alfalfa sprouts"
    ],
    "stand_in_for": [
-    "alfalfa or clover sprouts"
+    "alfalfa or clover sprouts",
+    "microgreens"
    ]
   },
   "tangerine_juice": {
@@ -2265,8 +2371,7 @@
    "names": [
     "green chili",
     "green chilies",
-    "green chili pepper",
-    "serrano pepper"
+    "green chili pepper"
    ],
    "volume": "0.5 cup, chopped or diced",
    "portions": {
@@ -2431,6 +2536,376 @@
    ],
    "portions": {
     "slice": "5 slices"
+   }
+  },
+  "lemongrass": {
+   "fdc_id": 168573,
+   "names": [
+    "lemongrass",
+    "fresh lemongrass"
+   ]
+  },
+  "rice_noodles_dry": {
+   "fdc_id": 169742,
+   "label": "dry rice noodles",
+   "names": [
+    "flat rice noodles",
+    "wide rice noodles",
+    "rice noodles",
+    "dry rice noodles",
+    "rice stick noodles"
+   ]
+  },
+  "lime": {
+   "fdc_id": 168155,
+   "names": [
+    "lime",
+    "limes"
+   ],
+   "portions": {
+    "each": "1 fruit (2\" dia)",
+    "medium": "1 fruit (2\" dia)"
+   }
+  },
+  "lime_wedges": {
+   "fdc_id": 168155,
+   "label": "lime",
+   "names": [
+    "lime wedges",
+    "lime wedge"
+   ],
+   "portions": {
+    "each": {
+     "g": 8.4,
+     "source": "FoodData Central SR Legacy 168155 (limes, raw): 1 fruit = 67 g; a wedge is counted as 1/8 of a fruit, the fraction FoodData Central uses for a lemon wedge (167746)"
+    }
+   }
+  },
+  "lemon": {
+   "fdc_id": 167746,
+   "names": [
+    "lemon",
+    "lemons"
+   ],
+   "portions": {
+    "each": "1 fruit (2-1/8\" dia)",
+    "medium": "1 fruit (2-1/8\" dia)",
+    "large": "1 fruit (2-3/8\" dia)"
+   }
+  },
+  "lemon_wedges": {
+   "fdc_id": 167746,
+   "label": "lemon",
+   "names": [
+    "lemon wedges",
+    "lemon wedge",
+    "lemon slices"
+   ],
+   "portions": {
+    "each": "1 wedge or slice (1/8 of one 2-1/8\" dia lemon)",
+    "slice": "1 wedge or slice (1/8 of one 2-1/8\" dia lemon)"
+   }
+  },
+  "meatless_frankfurter": {
+   "fdc_id": 169887,
+   "label": "meatless frankfurter",
+   "names": [
+    "vegan hot dogs",
+    "vegan hot dog",
+    "veggie dogs",
+    "vegan frankfurters"
+   ],
+   "portions": {
+    "each": "1 frankfurter"
+   }
+  },
+  "meatless_sausage": {
+   "fdc_id": 174269,
+   "label": "meatless sausage",
+   "names": [
+    "vegan sausages",
+    "vegan sausage links",
+    "vegan breakfast sausage links",
+    "vegan breakfast sausage",
+    "vegan sausage",
+    "vegan sausage crumbles"
+   ],
+   "portions": {
+    "each": "1 link",
+    "link": "1 link"
+   }
+  },
+  "popcorn_kernels": {
+   "fdc_id": 167959,
+   "label": "air-popped popcorn",
+   "names": [],
+   "stand_in_for": [
+    "popcorn kernels",
+    "popping corn",
+    "unpopped popcorn kernels"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 240,
+    "source": "FoodData Central Branded 2381582 (Harris Teeter yellow popping corn kernels) label serving: 2 Tbsp unpopped = 30 g"
+   }
+  },
+  "liqueur_53_proof": {
+   "fdc_id": 175097,
+   "label": "53-proof coffee liqueur",
+   "names": [],
+   "stand_in_for": [
+    "amaretto liqueur",
+    "amaretto"
+   ]
+  },
+  "shiitake_dried": {
+   "fdc_id": 168436,
+   "names": [
+    "dried shiitake mushrooms",
+    "dried shiitake"
+   ],
+   "portions": {
+    "each": "1 mushroom"
+   }
+  },
+  "dried_chiles": {
+   "fdc_id": 168570,
+   "label": "dried hot chile",
+   "group": "herb_or_spice",
+   "names": [
+    "dried red chili peppers",
+    "dried red chilies",
+    "dried red chiles"
+   ],
+   "portions": {
+    "each": "1 pepper"
+   }
+  },
+  "sake": {
+   "fdc_id": 167723,
+   "label": "rice wine (sake)",
+   "names": [
+    "sake"
+   ],
+   "stand_in_for": [
+    "shaoxing wine",
+    "shaoxing rice wine",
+    "chinese cooking wine"
+   ]
+  },
+  "oyster_sauce": {
+   "fdc_id": 174529,
+   "label": "oyster sauce",
+   "names": [],
+   "stand_in_for": [
+    "vegan oyster sauce",
+    "vegetarian oyster sauce",
+    "vegetarian stir fry mushroom sauce",
+    "vegan mushroom oyster sauce"
+   ]
+  },
+  "serrano": {
+   "fdc_id": 169395,
+   "label": "serrano pepper",
+   "names": [
+    "serrano pepper",
+    "serrano peppers",
+    "serrano chile"
+   ],
+   "stand_in_for": [
+    "thai bird's eye chilies",
+    "thai chilies",
+    "bird's eye chilies"
+   ],
+   "portions": {
+    "each": "1 pepper"
+   }
+  },
+  "lasagna_noodles": {
+   "fdc_id": 169736,
+   "label": "dry pasta",
+   "names": [
+    "lasagna noodles",
+    "lasagne noodles",
+    "oven ready lasagna noodles",
+    "lasagna sheets"
+   ],
+   "portions": {
+    "each": {
+     "g": 18.67,
+     "source": "FoodData Central Branded 2070088 (Prince Oven Ready Lasagna) label serving: 3 pieces = 56 g"
+    }
+   }
+  },
+  "broccoli_frozen": {
+   "fdc_id": 169968,
+   "label": "frozen broccoli",
+   "names": [
+    "frozen broccoli",
+    "frozen broccoli florets"
+   ],
+   "stand_in_for": [
+    "normandy vegetable blend",
+    "normandy vegetables blend"
+   ]
+  },
+  "na_beer": {
+   "fdc_id": 174863,
+   "label": "non-alcoholic beer",
+   "names": [
+    "non alcoholic beer"
+   ],
+   "stand_in_for": [
+    "non alcoholic beer or unsweetened plant milk"
+   ]
+  },
+  "beer_light": {
+   "fdc_id": 168749,
+   "names": [
+    "light beer",
+    "vegan light beer"
+   ]
+  },
+  "maraschino_cherries": {
+   "fdc_id": 167766,
+   "label": "maraschino cherries",
+   "names": [
+    "maraschino cherries",
+    "maraschino cherry"
+   ],
+   "stand_in_for": [
+    "maraschino cherries or sprinkles"
+   ],
+   "portions": {
+    "each": "1 cherry (NLEA serving)"
+   }
+  },
+  "crisp_rice_cereal": {
+   "fdc_id": 173887,
+   "label": "crisp rice cereal",
+   "names": [],
+   "stand_in_for": [
+    "crisp rice cereal",
+    "crispy rice cereal",
+    "vegan crisp rice cereal"
+   ]
+  },
+  "split_peas_dry": {
+   "fdc_id": 172428,
+   "label": "dry split peas",
+   "names": [
+    "dry yellow split peas",
+    "yellow split peas",
+    "dry split peas",
+    "green split peas",
+    "dried split peas"
+   ]
+  },
+  "teff_flour": {
+   "fdc_id": 169747,
+   "label": "teff",
+   "names": [
+    "teff flour",
+    "ivory teff flour",
+    "brown teff flour"
+   ],
+   "stand_in_for": [
+    "ivory or brown teff flour"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 140,
+    "source": "FoodData Central Branded 2601110 (Bob's Red Mill Teff Flour) label serving: 1/4 cup = 35 g"
+   }
+  },
+  "spirulina": {
+   "fdc_id": 170495,
+   "label": "dried spirulina",
+   "names": [
+    "spirulina powder",
+    "spirulina"
+   ],
+   "stand_in_for": [
+    "blue spirulina powder",
+    "blue spirulina"
+   ]
+  },
+  "rice_flour": {
+   "fdc_id": 169714,
+   "label": "white rice flour",
+   "names": [
+    "rice flour",
+    "white rice flour"
+   ],
+   "stand_in_for": [
+    "sweet rice flour",
+    "glutinous rice flour"
+   ]
+  },
+  "tamarind": {
+   "fdc_id": 167763,
+   "label": "tamarind pulp",
+   "names": [],
+   "stand_in_for": [
+    "tamarind concentrate",
+    "tamarind paste concentrate",
+    "tamarind paste"
+   ],
+   "volume": "1 cup, pulp"
+  },
+  "sweet_onion": {
+   "fdc_id": 170008,
+   "names": [
+    "sweet onion",
+    "sweet onions",
+    "vidalia onion"
+   ],
+   "portions": {
+    "each": "1 onion",
+    "large": "1 onion"
+   }
+  },
+  "lettuce": {
+   "fdc_id": 169249,
+   "label": "green leaf lettuce",
+   "names": [
+    "lettuce",
+    "green leaf lettuce",
+    "leaf lettuce"
+   ],
+   "stand_in_for": [
+    "lettuce or greens"
+   ],
+   "volume": "1 cup shredded",
+   "portions": {
+    "leaf": "1 leaf outer"
+   }
+  },
+  "sweet_potato_cooked": {
+   "fdc_id": 168484,
+   "label": "boiled sweet potato",
+   "names": [
+    "cooked sweet potato puree",
+    "sweet potato puree",
+    "mashed sweet potato",
+    "cooked mashed sweet potato"
+   ],
+   "volume": "1 cup, mashed"
+  },
+  "flax_egg": {
+   "fdc_id": 169414,
+   "label": "1 tbsp of ground flaxseed",
+   "names": [],
+   "stand_in_for": [
+    "flax egg",
+    "flax eggs"
+   ],
+   "portions": {
+    "each": {
+     "g": 7,
+     "source": "FoodData Central SR Legacy 169414 (flaxseed): 1 tbsp, ground = 7 g; a flax egg is 1 tbsp of ground flaxseed in water"
+    }
    }
   }
  }
