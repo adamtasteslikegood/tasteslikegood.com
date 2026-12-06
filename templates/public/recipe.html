@@ -263,9 +263,10 @@
     </section>
 
     {% if tags %}
+    {# KAN-389: every tag chip links to the tag's hub page. #}
     <section class="public-recipe-tags">
-        {% for tag in tags %}
-        <span class="public-tag">{{ tag }}</span>
+        {% for link in tag_links(tags) %}
+        <a class="public-tag" href="{{ link.url }}">{{ link.label }}</a>
         {% endfor %}
     </section>
     {% endif %}

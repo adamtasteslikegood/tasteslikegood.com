@@ -434,9 +434,10 @@ def test_public_recipe_filters_malformed_tags_from_json_ld(app, client):
     body = resp.get_data(as_text=True)
     # "soup" is the recipeCategory, so keywords keeps only "vegan" (KAN-320).
     assert _json_ld_of_type(body, "Recipe")["keywords"] == "vegan"
-    assert '<span class="public-tag">vegan</span>' in body
-    assert '<span class="public-tag">soup</span>' in body
-    assert '<span class="public-tag">7</span>' not in body
+    # KAN-389: each tag chip is a link to the tag's hub.
+    assert '<a class="public-tag" href="/browse/tag/vegan">vegan</a>' in body
+    assert '<a class="public-tag" href="/browse/tag/soup">soup</a>' in body
+    assert ">7</a>" not in body and '<span class="public-tag">' not in body
 
     payload = client.get("/api/recipes/public/tagged-soup").get_json()
     assert payload["tags"] == ["vegan", "soup"]
@@ -1634,6 +1635,16 @@ def test_recipe_json_ld_keeps_a_named_owner_as_author(app, client):
 
 @pytest.mark.parametrize("path", ["/browse", "/browse/tag/dessert"])
 def test_collection_pages_name_the_site_as_publisher(app, client, path):
+    with app.app_context():
+        # KAN-389: a hub page exists only while a recipe carries its tag.
+        db.session.add(
+            _make_recipe(
+                "Publisher Cake",
+                "publisher-cake",
+                data={"name": "Publisher Cake", "tags": ["dessert"]},
+            )
+        )
+        db.session.commit()
     body = client.get(path).get_data(as_text=True)
     page = _json_ld_of_type(body, "CollectionPage")
 

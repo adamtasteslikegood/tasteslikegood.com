@@ -1,27 +1,43 @@
-"""Curated tag hub pages: ``/browse/tag/<slug>`` (KAN-274).
+"""Tag hub pages: ``/browse/tag/<slug>`` (KAN-274, KAN-389).
 
 Category-shaped queries ("vegan dinner ideas", "vegan breakfast recipes",
 "high protein vegan recipes") cannot be won by a single recipe page; they need
-a page that gathers the recipes and says what they are. These hubs are that
-page, one per allow-listed category. Arbitrary tag filters are deliberately not
-hubs: Sprint 10 decided filtered /browse views stay canonical to /browse, and a
-curated hub is the indexable exception.
+a page that gathers the recipes and says what they are. A hub is that page.
+
+KAN-389 (Adam, 2026-12-06): every tag is a hub. One template lists each
+published public recipe carrying the tag, and a tag with at least one such
+recipe has a hub; a tag with none has no page, no link and no sitemap entry.
+This replaces the Sprint 10 decision that arbitrary tag filters are not hubs.
+
+The curated hubs below keep their hand-written titles and intros and merge
+related tags through their aliases. Every other tag gets the same page with
+text derived from the tag (``generic_hub``).
 
 Membership is computed live from recipe tags, so the hubs track the catalog
-without anyone editing this file. The intros are written once, by hand, and
-describe the kinds of dishes each hub holds rather than counting them.
+without anyone editing this file. The curated intros are written once, by
+hand, and describe the kinds of dishes each hub holds rather than counting them.
 
 Kept in the Backend (not next to the cookbook's specs/canonical-recipes.json)
 because Flask renders the hubs and cannot read the cookbook repo at runtime.
 """
 
 import re
+import unicodedata
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 
-# A hub with fewer recipes than this is served ``noindex`` and left out of the
-# sitemap and every hub link: a two-card "category" is a thin page.
-MIN_INDEXABLE_RECIPES = 3
+# A tag has a hub page from its first published public recipe; a tag with
+# none has no page. This is the one switch for when that page is indexed: at
+# or above it a hub is ``index,follow``, listed in the sitemap and named among
+# the site's categories; below it the page still lists its recipes, ``noindex``.
+# KAN-389 lowered it from 3 to 1, so every hub that exists is indexable.
+MIN_INDEXABLE_RECIPES = 1
+# The generation prompt's tag vocabulary (KAN-389): tags this many public
+# recipes carry, the most used first.
+MIN_VOCABULARY_RECIPES = 3
+MAX_VOCABULARY_TAGS = 40
 
 
 @dataclass(frozen=True)
@@ -38,6 +54,24 @@ class TagHub:
 def normalize_tag(tag: str) -> str:
     """``"Gluten-Free "`` → ``"gluten free"``: case, hyphens and spacing folded."""
     return re.sub(r"\s+", " ", tag.replace("-", " ")).strip().lower()
+
+
+_APOSTROPHES = str.maketrans("", "", "'’‘`")
+_SLUG_WORD = re.compile(r"[^\W_]+")
+
+
+@lru_cache(maxsize=4096)
+def tag_slug(tag: str) -> str:
+    """A tag's URL slug: ``"Gluten-Free"`` and ``"GLUTEN_FREE"`` → ``"gluten-free"``.
+
+    Accents fold to their base letter, an apostrophe joins its word and ``&``
+    reads "and"; every other run of spacing, punctuation or symbols is one
+    hyphen. Letters of other scripts are kept. A tag with no letter or digit
+    has no slug (``""``), and so no hub.
+    """
+    text = unicodedata.normalize("NFKD", tag.replace("&", " and "))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return "-".join(_SLUG_WORD.findall(text.translate(_APOSTROPHES).lower()))
 
 
 def _hub(slug: str, title: str, label: str, aliases: Iterable[str], intro: str) -> TagHub:
@@ -238,9 +272,136 @@ TAG_HUBS: tuple[TagHub, ...] = (
 )
 
 HUBS_BY_SLUG: dict[str, TagHub] = {hub.slug: hub for hub in TAG_HUBS}
+# Tag slug → the curated hub that takes the tag: each alias, and the hub's own slug.
+_CURATED_SLUG_BY_TAG_SLUG: dict[str, str] = {
+    **{tag_slug(alias): hub.slug for hub in TAG_HUBS for alias in hub.aliases},
+    **{hub.slug: hub.slug for hub in TAG_HUBS},
+}
+_CURATED_TITLES = frozenset(hub.title.lower() for hub in TAG_HUBS)
+
+
+def hub_slug_for_tag(tag: object) -> str:
+    """Slug of the hub ``tag`` belongs to; ``""`` when the tag can have none.
+
+    A curated hub takes its aliases ("brunch" → ``breakfast``). Any other tag
+    is its own hub, under ``tag_slug``.
+    """
+    if not isinstance(tag, str):
+        return ""
+    slug = tag_slug(tag)
+    return _CURATED_SLUG_BY_TAG_SLUG.get(slug, slug)
 
 
 def hubs_for_tags(tags: Iterable[object]) -> list[TagHub]:
-    """Hubs a recipe with ``tags`` belongs to, in ``TAG_HUBS`` order."""
-    normalized = {normalize_tag(tag) for tag in tags if isinstance(tag, str)}
-    return [hub for hub in TAG_HUBS if hub.aliases & normalized]
+    """Curated hubs a recipe with ``tags`` belongs to, in ``TAG_HUBS`` order."""
+    slugs = {hub_slug_for_tag(tag) for tag in tags}
+    return [hub for hub in TAG_HUBS if hub.slug in slugs]
+
+
+# ── hubs derived from a tag (KAN-389) ────────────────────────────────────────
+
+_NAME_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+_SMALL_WORDS = frozenset(
+    {"a", "an", "and", "as", "at", "for", "in", "of", "on", "or", "the", "to", "with"}
+)
+_UPPER_WORDS = frozenset({"bbq", "blt"})
+
+
+def _most_used(counts: Counter[str]) -> str:
+    return min(counts, key=lambda spelling: (-counts[spelling], spelling))
+
+
+def tag_display_name(spellings: Iterable[str]) -> str:
+    """The name a tag's hub goes by, from the ways recipes spell the tag.
+
+    The most used spelling wins, ties in sort order. One with a capital in it
+    is kept as written ("BLT"); a lower-case one is title-cased
+    ("mac and cheese" → "Mac and Cheese").
+    """
+    spelling = _most_used(Counter(" ".join(spelling.split()) for spelling in spellings))
+    if spelling != spelling.lower():
+        return spelling
+
+    def capitalise(match: re.Match[str]) -> str:
+        word = match.group()
+        if word in _UPPER_WORDS:
+            return word.upper()
+        if word in _SMALL_WORDS and match.start() > 0:
+            return word
+        return word[0].upper() + word[1:]
+
+    return _NAME_WORD.sub(capitalise, spelling)
+
+
+def _generic_title(name: str) -> str:
+    """``"<Tag Name> Vegan Recipes"``, without doubling a "vegan" the tag already has.
+
+    Titles must stay unique across hubs. "Easy Vegan" may not become the "Easy
+    Vegan Recipes" that "Easy" already is, and "Vegan Dinner" may not take a
+    curated hub's title, so those read "Recipes Tagged …" instead.
+    """
+    words = re.findall(r"[^\W_]+", name.lower())
+    if "vegan" not in words:
+        return f"{name} Vegan Recipes"
+    title = f"{name} Recipes"
+    if words[-1] == "vegan" or title.lower() in _CURATED_TITLES:
+        return f"Recipes Tagged {name}"
+    return title
+
+
+def generic_hub(slug: str, spellings: Iterable[str]) -> TagHub:
+    """The hub of a tag no curated hub takes: same page, text derived from the tag.
+
+    ``spellings`` are the tag as its recipes write it, one per carrying recipe.
+    There is no hand-written intro; ``hub_intro`` derives one from the count.
+    """
+    name = tag_display_name(spellings)
+    return TagHub(slug, _generic_title(name), name, frozenset(), "")
+
+
+def hub_intro(hub: TagHub, count: int) -> str:
+    """The paragraph under a hub's heading: hand-written, or derived for ``count`` recipes."""
+    if hub.intro:
+        return hub.intro
+    if count == 1:
+        return (
+            f"The one vegan recipe on Tasteslikegood.org tagged “{hub.label}”, "
+            "with measured ingredients and a step-by-step method."
+        )
+    return (
+        f"All {count} vegan recipes on Tasteslikegood.org tagged “{hub.label}”, newest "
+        "first. Each has measured ingredients and a step-by-step method."
+    )
+
+
+_VOCABULARY_TAG = re.compile(r"[a-z0-9][a-z0-9 '&-]{0,23}")
+
+
+def popular_tags(tag_lists: Iterable[Iterable[object]]) -> list[str]:
+    """Tags ``MIN_VOCABULARY_RECIPES`` or more recipes carry, the most used first.
+
+    One entry per ``tag_slug``, in its most used lower-case spelling, so the
+    generation prompt can ask for "gluten-free" rather than a fourth variant.
+    The list goes into a model prompt, and tags are user-editable: only short
+    tags of plain letters, digits, spaces, hyphens, apostrophes and ``&`` qualify.
+    """
+    recipes: Counter[str] = Counter()
+    spellings: dict[str, Counter[str]] = {}
+    for tags in tag_lists:
+        seen: set[str] = set()
+        for tag in tags:
+            if not isinstance(tag, str):
+                continue
+            spelling = " ".join(tag.split()).lower()
+            slug = tag_slug(spelling)
+            if not slug or not _VOCABULARY_TAG.fullmatch(spelling):
+                continue
+            spellings.setdefault(slug, Counter())[spelling] += 1
+            if slug not in seen:
+                seen.add(slug)
+                recipes[slug] += 1
+    popular = sorted(
+        (slug for slug, count in recipes.items() if count >= MIN_VOCABULARY_RECIPES),
+        key=lambda slug: (-recipes[slug], slug),
+    )
+    return [_most_used(spellings[slug]) for slug in popular[:MAX_VOCABULARY_TAGS]]

@@ -302,9 +302,11 @@ img {
   background: var(--bg-surface);
   border: var(--ar-border);
   display: grid;
+  /* The card link takes the spare height; the tag links sit under it. */
+  grid-template-rows: 1fr auto;
 }
 
-.public-browse-item a {
+.public-browse-item > a {
   display: grid;
   gap: var(--space-3);
 }
@@ -364,6 +366,43 @@ img {
   padding: 0.25rem 0.5rem;
   font-family: var(--font-body);
   font-size: var(--text-sm);
+}
+
+/* KAN-389: every tag chip is a link to the tag's hub. A one-letter tag still
+   gets a 24px tap target (WCAG 2.5.8). */
+a.public-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.public-browse-tags a.public-tag,
+.public-recipe-tags a.public-tag {
+  text-decoration: none;
+}
+
+a.public-tag:hover {
+  background: var(--ar-black);
+  color: var(--fg-inverted);
+}
+
+/* On a card the tag links are a row of their own, outside the card link. */
+.public-browse-item > .public-browse-tags {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.public-hub-count {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.public-hub-reset {
+  color: inherit;
 }
 
 .public-browse-byline {
@@ -877,8 +916,12 @@ img {
 
   /* Cards in a row share its height. Top-align the copy so the spare space
      sits below it and never stretches the clamped description open. */
-  .public-browse-item a {
+  .public-browse-item > a {
     align-content: start;
+  }
+
+  .public-browse-item > .public-browse-tags {
+    padding: 0 var(--space-3) var(--space-3);
   }
 
   .public-browse-card-copy {
