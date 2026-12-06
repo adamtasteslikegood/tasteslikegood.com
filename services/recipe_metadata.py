@@ -102,9 +102,7 @@ _NEGATION = re.compile(
     r"|avoids?|skips?|leaves? out|[a-z]+less)\b|n't\b"
 )
 _WORD = re.compile(r"[a-z]+")
-_TITLE_FILLER = frozenset(
-    {"recipe", "recipes", "vegan", "and", "with", "the", "for", "style"}
-)
+_TITLE_FILLER = frozenset({"recipe", "recipes", "vegan", "and", "with", "the", "for", "style"})
 
 # The cuisines a recipe may be given (KAN-423): a closed list, so every stored
 # value is one a search engine groups on. ``CUISINE_NONE`` is the explicit
@@ -235,9 +233,7 @@ _QUANTITY_WORD = re.compile(
     r"|forty|fifty|sixty|ninety|hundred|dozen|half|minutes?|mins?|hours?|overnight)\b"
 )
 
-_background_jobs: "queue.Queue[Callable[[], None]]" = queue.Queue(
-    maxsize=MAX_BACKGROUND_JOBS
-)
+_background_jobs: "queue.Queue[Callable[[], None]]" = queue.Queue(maxsize=MAX_BACKGROUND_JOBS)
 _background_thread: Optional[threading.Thread] = None
 _background_lock = threading.Lock()
 
@@ -286,11 +282,7 @@ def truncate_description(text: str) -> str:
     if len(text) <= MAX_DESCRIPTION_LENGTH:
         return text
     head = text[: MAX_DESCRIPTION_LENGTH + 1]
-    ends = [
-        m.end()
-        for m in _SENTENCE_END.finditer(head)
-        if m.end() <= MAX_DESCRIPTION_LENGTH
-    ]
+    ends = [m.end() for m in _SENTENCE_END.finditer(head) if m.end() <= MAX_DESCRIPTION_LENGTH]
     if ends and ends[-1] >= 60:
         return head[: ends[-1]]
     cut = head[: MAX_DESCRIPTION_LENGTH - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
@@ -392,9 +384,7 @@ def _model_rejections(row: RecipeMetadata) -> int:
 def _model_exhausted(row: Optional[RecipeMetadata]) -> bool:
     """True for a rule version whose content the model has had its tries at."""
     return (
-        row is not None
-        and row.source == "rule"
-        and _model_rejections(row) >= MAX_MODEL_REJECTIONS
+        row is not None and row.source == "rule" and _model_rejections(row) >= MAX_MODEL_REJECTIONS
     )
 
 
@@ -435,9 +425,7 @@ def queue_metadata(recipe_id: str, digest: str, *, model_retry: bool = False) ->
             return
         try:
             publish_message(
-                METADATA_TOPIC,
-                {"recipe_id": recipe_id},
-                timeout=QUEUE_PUBLISH_TIMEOUT_SECONDS,
+                METADATA_TOPIC, {"recipe_id": recipe_id}, timeout=QUEUE_PUBLISH_TIMEOUT_SECONDS
             )
         except Exception:
             # Nothing reached the worker: shorten the marker so the next
@@ -498,9 +486,7 @@ def queue_if_missing(recipe: Recipe) -> None:
 
 def cuisine_from_tags(tags: list[str]) -> Optional[str]:
     """The cuisine the first cuisine-naming tag maps to, else None."""
-    return next(
-        (CUISINE_BY_TAG[t.lower()] for t in tags if t.lower() in CUISINE_BY_TAG), None
-    )
+    return next((CUISINE_BY_TAG[t.lower()] for t in tags if t.lower() in CUISINE_BY_TAG), None)
 
 
 def _cuisine_prompt(inputs: dict[str, Any]) -> str:
@@ -525,9 +511,7 @@ def parse_model_cuisine(text: str) -> Optional[str]:
     answer = " ".join(cleaned.strip().strip("`\"'*.").lower().split())
     if answer == CUISINE_NONE:
         return CUISINE_NONE
-    return _CUISINE_BY_ANSWER.get(answer) or _CUISINE_BY_ANSWER.get(
-        answer.replace(" ", "-")
-    )
+    return _CUISINE_BY_ANSWER.get(answer) or _CUISINE_BY_ANSWER.get(answer.replace(" ", "-"))
 
 
 def _store_cuisine_once(
@@ -538,10 +522,7 @@ def _store_cuisine_once(
     # an answer prompted from old content must not become the recipe's
     # permanent, inherited cuisine after that content changes.
     recipe = (
-        Recipe.query.populate_existing()
-        .filter_by(id=recipe_id)
-        .with_for_update()
-        .one_or_none()
+        Recipe.query.populate_existing().filter_by(id=recipe_id).with_for_update().one_or_none()
     )
     if recipe is None or inputs_hash(metadata_inputs(recipe)) != expected_digest:
         db.session.commit()
@@ -662,11 +643,7 @@ def _parse_model_output(text: str, inputs: dict[str, Any]) -> Optional[tuple[str
         return None
     if not MIN_MODEL_DESCRIPTION_LENGTH <= len(description) <= MAX_DESCRIPTION_LENGTH:
         return None
-    if (
-        description[-1] not in ".!?"
-        or "…" in description
-        or description.endswith("...")
-    ):
+    if description[-1] not in ".!?" or "…" in description or description.endswith("..."):
         return None
     # A number the recipe never mentioned is an invented time or quantity.
     source_text = " ".join([inputs["name"], inputs["description"], *inputs["tags"]])
@@ -684,13 +661,10 @@ def _parse_model_output(text: str, inputs: dict[str, Any]) -> Optional[tuple[str
     stated = " ".join([inputs["name"], *inputs["tags"]]).lower().replace("-", " ")
     stated = " ".join(_UNICODE_HYPHENS.sub(" ", stated).split())
     if any(
-        " ".join(c.replace("-", " ").split()) not in stated
-        for c in _ABSENCE.findall(answer_lower)
+        " ".join(c.replace("-", " ").split()) not in stated for c in _ABSENCE.findall(answer_lower)
     ):
         return None
-    source_words = set(
-        re.findall(r"[a-z]+", _UNICODE_HYPHENS.sub("-", source_text.lower()))
-    )
+    source_words = set(re.findall(r"[a-z]+", _UNICODE_HYPHENS.sub("-", source_text.lower())))
     if any(w not in source_words for w in _QUANTITY_WORD.findall(answer_lower)):
         return None
     if _SAFETY_CLAIM.search(answer_lower):
@@ -698,11 +672,7 @@ def _parse_model_output(text: str, inputs: dict[str, Any]) -> Optional[tuple[str
     # Negation in any other form ("neither nuts nor gluten", "dairyless") is
     # refused unless the recipe's name or tags use the same word.
     stated_words = set(_WORD.findall(stated))
-    if any(
-        w not in stated_words
-        for m in _NEGATION.findall(answer_lower)
-        for w in m.split()
-    ):
+    if any(w not in stated_words for m in _NEGATION.findall(answer_lower) for w in m.split()):
         return None
     # The title names this dish: its words come from the recipe, not from elsewhere.
     if any(
@@ -715,9 +685,7 @@ def _parse_model_output(text: str, inputs: dict[str, Any]) -> Optional[tuple[str
     return title, description
 
 
-def build_metadata(
-    recipe: Recipe, *, use_model: bool = True
-) -> Optional[RecipeMetadata]:
+def build_metadata(recipe: Recipe, *, use_model: bool = True) -> Optional[RecipeMetadata]:
     """Write a new metadata version for ``recipe`` when its current one is missing or weaker.
 
     The rule output is always saved first when it is new, so a failed model
@@ -729,7 +697,13 @@ def build_metadata(
 
     The version returned also gets its cuisine decided when it has none yet
     (KAN-423), including a model version written before cuisines were stored.
+    A tag that names the cuisine decides it on the version already in use
+    before the model is asked for a title, so a title call that keeps failing
+    does not leave that cuisine undecided.
     """
+    current = _current(recipe)
+    if current is not None and current.cuisine is None:
+        fill_cuisine(current, metadata_inputs(recipe), use_model=False)
     row = _build_title_and_description(recipe, use_model=use_model)
     if row is not None and row.cuisine is None:
         fill_cuisine(row, metadata_inputs(recipe), use_model=use_model)
@@ -746,9 +720,7 @@ def _build_title_and_description(
     if latest is not None and latest.source != "rule":
         return latest
 
-    def save(
-        title: str, description: str, source: str, model: Optional[str]
-    ) -> RecipeMetadata:
+    def save(title: str, description: str, source: str, model: Optional[str]) -> RecipeMetadata:
         for _attempt in range(3):
             newest = _latest(recipe.id)
             row = RecipeMetadata(
