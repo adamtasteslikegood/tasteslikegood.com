@@ -132,6 +132,20 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
   await assert.rejects(() => get.execute({slug: 'x'.repeat(11000)}));
   await assert.rejects(() => get.execute({}));
   assert.equal(fetches.length, 3);
+
+  const attempted = [];
+  globals[contextHost].modelContext = {
+    registerTool({name}) {
+      attempted.push(name);
+      if (name === 'search_recipes') {
+        if (contextHost === 'navigator') throw new Error('Search tool unavailable');
+        return Promise.reject(new Error('Search tool unavailable'));
+      }
+    }
+  };
+  vm.runInNewContext(source, { ...globals });
+  await settle();
+  assert.deepEqual(attempted, ['search_recipes', 'get_recipe']);
 })().catch(error => { console.error(error); process.exitCode = 1; });
 """
     run = subprocess.run(

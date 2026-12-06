@@ -41,14 +41,14 @@
         const catalog = await response.json();
         if (!isObject(catalog) || !Array.isArray(catalog.tools)) return;
 
-        for (const name of ["search_recipes", "get_recipe"]) {
+        const register = async (name) => {
             const definition = catalog.tools.find(
                 (tool) => isObject(tool) && tool.name === name && tool.requiresSignIn === false,
             );
-            if (!definition) continue;
+            if (!definition) return;
             const { description, inputSchema } = definition;
             if (typeof description !== "string" || !isObject(inputSchema) || inputSchema.type !== "object") {
-                continue;
+                return;
             }
 
             await context.registerTool({
@@ -67,7 +67,8 @@
                     return { content: [{ type: "text", text: JSON.stringify(await result.json()) }] };
                 },
             });
-        }
+        };
+        await Promise.allSettled(["search_recipes", "get_recipe"].map(register));
     }
 
     void discoverTools().catch(() => undefined);
