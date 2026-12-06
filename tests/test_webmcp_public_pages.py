@@ -134,7 +134,8 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
   assert.equal(fetches.length, 3);
 
   const attempted = [];
-  globals[contextHost].modelContext = {
+  const freshGlobals = { navigator: {}, document: {}, fetch };
+  freshGlobals[contextHost].modelContext = {
     registerTool({name}) {
       attempted.push(name);
       if (name === 'search_recipes') {
@@ -143,7 +144,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
       }
     }
   };
-  vm.runInNewContext(source, { ...globals });
+  vm.runInNewContext(source, freshGlobals);
   await settle();
   assert.deepEqual(attempted, ['search_recipes', 'get_recipe']);
 })().catch(error => { console.error(error); process.exitCode = 1; });
