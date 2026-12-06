@@ -331,7 +331,7 @@ def test_recipe_page_says_what_a_stand_in_and_a_vague_amount_counted_as(app, cli
     assert text.count("public-ingredient-counted") == 3
     shown = panel(body)
     assert "Unsweetened plant milk is counted as unsweetened soy milk." in shown
-    assert "* An ingredient with no exact amount shows the amount that was counted." in shown
+    assert "* A starred ingredient shows the amount that was counted." in shown
     assert "Figures from a product label" not in shown and BRAND_NOTE not in shown
 
 
