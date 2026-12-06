@@ -1,0 +1,27 @@
+{
+ "foods": {
+  "calorieking-aquafaba": {
+   "description": "Aquafaba (Bean Water, Chickpea Water)",
+   "data_type": "supplemental",
+   "dataset": "CalorieKing, Aquafaba (Bean Water, Chickpea Water), accessed 2026-12-06",
+   "url": "https://www.calorieking.com/us/en/foods/f/calories-in-fresh-or-dried-legumes-beans-aquafaba-bean-water-chickpea-water/NRE9zuIyTqeXKTlmELFS7Q",
+   "label_serving": "1 cup (8.5 oz)",
+   "per_100g": {
+    "kcal": 17.844474868611268,
+    "protein_g": 0.995970690341094,
+    "fat_g": 0.20749389382106126,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 2.9049145134948575,
+    "fiber_g": 0.0,
+    "sugars_g": 1.2864621416905797,
+    "sodium_mg": 2.9049145134948575
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 240.9709465625
+    }
+   ]
+  }
+ }
+}

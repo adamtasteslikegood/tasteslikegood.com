@@ -156,6 +156,8 @@
                     <ul>
                         {% for ing in group %}
                         {% set amount = ing.get('amount') %}
+                        {# KAN-424: a vague amount that was counted shows what it counted as. #}
+                        {% set counted = nutrition.line_notes.get((group_name, loop.index0)) if nutrition else none %}
                         <li class="public-ingredient-row">
                             <span class="public-ingredient-amount">
                                 {% if amount is iterable and amount is not string %}
@@ -170,7 +172,7 @@
                                 {{ ing.get('units', '') }}
                             </span>
                             <span class="public-ingredient-text"
-                                >{{ ing.name }}{% if ing.notes %} <em>({{ ing.notes }})</em>{% endif %}</span
+                                >{{ ing.name }}{% if ing.notes %} <em>({{ ing.notes }})</em>{% endif %}{% if counted %} <small class="public-ingredient-counted">* {{ counted }}</small>{% endif %}</span
                             >
                         </li>
                         {% endfor %}
@@ -210,6 +212,8 @@
         </div>
     </section>
     {% endif %}
+
+    {% if nutrition %}{% include "public/_recipe_nutrition.html" %}{% endif %}
 
     {# KAN-356: feedback from people who cooked it (design R9, R10, R12, R14).
        No entries: the link line only, no heading, no count, no empty box.
