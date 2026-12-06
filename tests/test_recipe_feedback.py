@@ -23,10 +23,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy.orm import Session
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from app import create_app  # noqa: E402
+from blueprints import feedback_bp  # noqa: E402
 from blueprints.auth_api_bp import _merge_guest_session_into_user  # noqa: E402
 from blueprints.feedback_bp import public_feedback_summary  # noqa: E402
 from extensions import db  # noqa: E402
@@ -367,6 +369,34 @@ def test_hidden_held_entry_cannot_be_approved_or_restore_trust(client, world, mo
     assert response.get_json()["code"] == "entry_hidden"
     assert db.session.get(RecipeFeedback, entry_id).note_status == "held"
     assert db.session.get(User, cook.id).feedback_trusted is False
+
+
+def test_hide_entry_revokes_trust_granted_while_it_waited(client, world, moderator, monkeypatch):
+    """A moderator hides their own entry while another request approves it.
+
+    The hide reads the signed-in moderator, who is the cook here, before it gets
+    the entry lock, so its copy of the account predates the approval's commit.
+    """
+    _, target = world
+    _copy(target, moderator)
+    _sign_in(client, moderator)
+    entry_id = _post(client, target, note="Mine").get_json()["entry"]["id"]
+    read_moderator = feedback_bp._require_moderator
+
+    def approval_commits_after_the_read():
+        result = read_moderator()
+        with Session(db.engine) as other:
+            other.get(RecipeFeedback, entry_id).note_status = "approved"
+            other.get(User, moderator.id).feedback_trusted = True
+            other.commit()
+        return result
+
+    monkeypatch.setattr(feedback_bp, "_require_moderator", approval_commits_after_the_read)
+    assert _moderate(client, entry_id, "hide-entry").status_code == 200
+
+    db.session.expire_all()
+    assert db.session.get(RecipeFeedback, entry_id).entry_hidden is True
+    assert db.session.get(User, moderator.id).feedback_trusted is False
 
 
 def test_reject_keeps_stars_and_account_stays_held(client, world, moderator):

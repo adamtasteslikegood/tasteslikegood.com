@@ -418,7 +418,18 @@ def moderate(entry_id: int, action: str):
         return _error("The cook deleted this feedback.", 409, "entry_deleted")
 
     now = datetime.utcnow()
-    cook: User = entry.user  # type: ignore[assignment]
+    # The entry lock does not cover the cook's trust flag. This session can already
+    # hold the cook's row from before it waited for that lock (a moderator acting on
+    # their own entry is loaded by _require_moderator), and a write of the value that
+    # stale copy already has emits no UPDATE. Lock the cook after the entry, always
+    # in that order, and read the row again.
+    cook = (
+        db.session.query(User)
+        .filter(User.id == entry.user_id)
+        .populate_existing()
+        .with_for_update(key_share=True)
+        .one()
+    )
     if action == "approve":
         if entry.entry_hidden:
             return _error(
