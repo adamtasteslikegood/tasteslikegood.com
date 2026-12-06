@@ -77,9 +77,10 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
   what to load for each workflow: `ship/DRIVER.md` for `/gstack-ship` and
   `autoplan/DRIVER.md` for `/autoplan`, both in the checkout, and for the others
   `~/.claude/skills/<name>/SKILL.md` (Claude models) or
-  `~/.codex/skills/gstack-<name>/SKILL.md` (GPT models; `gstack-ship` keeps its
-  single prefix there, `~/.codex/skills/gstack-ship/`). Refresh and certify
-  the checkout first, from the repository directory, with
+  `${CODEX_HOME:-$HOME/.codex}/skills/gstack-<name>/SKILL.md` (GPT models;
+  `gstack-ship` keeps its single prefix there,
+  `${CODEX_HOME:-$HOME/.codex}/skills/gstack-ship/`). Refresh and certify the
+  checkout first, from the repository directory, with
   `GSTACK_CAPY_ROOT="$HOME/.local/share/gstack" bash "$HOME/.local/share/gstack/capy/skill/gstack/scripts/install.sh" --for <skill>`.
   The bootstrapper prints `GSTACK_LAUNCH_FILE`; because each Capy Bash call
   starts a fresh shell, source that file in every call that runs a gstack
