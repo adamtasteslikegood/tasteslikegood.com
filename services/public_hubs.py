@@ -63,7 +63,8 @@ BROWSE_SORTS = tuple(BROWSE_SORT_LABELS)
 MAX_TAG_FILTER_LENGTH = 60
 
 RELATED_RECIPE_COUNT = 6
-# KAN-389 (ENG-DEC-6): /r/<slug> and /browse read the catalog scan only to
+# KAN-389 (ENG-DEC-6): /r/<slug> and /browse read the catalog scan to pick
+# related and adjacent recipes, to find the recipes a tag filter matches and to
 # decide which tags and categories to link, so a process keeps one scan this
 # long for them. A recipe write committed in the process drops it at once;
 # another process sees the write when its own copy expires.
