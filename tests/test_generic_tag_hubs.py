@@ -866,6 +866,38 @@ def test_hub_emptied_by_another_process_renders_no_empty_page_from_the_kept_scan
     assert resp.headers["Location"] == "http://localhost/browse"
 
 
+def test_kept_scan_does_not_hide_a_hub_whose_recipes_changed_elsewhere(app, client, clock):
+    """Another process swaps the hub's only recipe: the old one unpublished, a new one out."""
+    with app.app_context():
+        _add("old-farro", ["farro"], minutes=1)
+        _add("new-farro", ["farro"], public=False, minutes=2)
+    assert CARD.findall(client.get("/browse/tag/farro").get_data(as_text=True)) == ["old-farro"]
+
+    with app.app_context():
+        _set_public("old-farro", False)
+        _set_public("new-farro", True)
+    resp = client.get("/browse/tag/farro")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert CARD.findall(body) == ["new-farro"]
+    assert '<span class="public-hub-count">(1)</span>' in body
+    _assert_no_placeholders(body)
+
+
+def test_kept_scan_does_not_hide_a_page_added_elsewhere(app, client, clock):
+    with app.app_context():
+        _seed(HUB_PAGE_SIZE, "noodle", ["noodles"])
+        _add("late-noodle", ["noodles"], public=False, minutes=-1)
+    assert client.get("/browse/tag/noodles").status_code == 200
+    assert client.get("/browse/tag/noodles?page=3").status_code == 404
+
+    with app.app_context():
+        _set_public("late-noodle", True)
+    resp = client.get("/browse/tag/noodles?page=2")
+    assert resp.status_code == 200
+    assert CARD.findall(resp.get_data(as_text=True)) == ["late-noodle"]
+
+
 def test_scan_overtaken_by_a_recipe_write_is_not_kept(app):
     """A scan that was running when a recipe write committed may predate it."""
     with app.app_context():

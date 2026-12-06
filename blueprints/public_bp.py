@@ -13,7 +13,6 @@ without executing client-side JavaScript. All other traffic (Angular SPA,
 JSON API) continues to flow through the existing blueprints.
 """
 
-from datetime import datetime
 from math import ceil
 from typing import Any
 
@@ -46,6 +45,7 @@ from services.public_hubs import (
     _hub_description,
     _hub_for,
     _hub_indexable,
+    _hub_listing,
     _hub_members,
     _hub_rows,
     _hub_url,
@@ -489,8 +489,7 @@ def show_tag_hub(hub_slug):
     if page is None:
         abort(404)
     slug = hub_slug_for_tag(hub_slug)
-    rows = _hub_rows(slug)
-    if not rows:
+    if not _hub_rows(slug):
         return _no_hub_response(slug)
     if slug != hub_slug or (page == 1 and "page" in request.args):
         carried = _carried_redirect_params(keep_save=False)
@@ -499,26 +498,14 @@ def show_tag_hub(hub_slug):
             code=301,
         )
 
-    hub = _hub_for(slug, rows)
-    counts = _hub_counts(_catalog_tag_rows())
-    # ``row.id`` breaks ties so recipes created in the same second stay in a
-    # stable order across requests: ``_catalog_tag_rows`` has no ``ORDER BY``,
-    # so heap order alone would let the top cards and CollectionPage positions
-    # drift between cache misses.
-    members = sorted(rows, key=lambda row: (row.created_at or datetime.min, row.id), reverse=True)
-    total_pages = max(1, ceil(len(members) / HUB_PAGE_SIZE))
-    if page > total_pages:
-        abort(404)
-    recipes = _hydrate_hub_page(hub, members, page)
-    on_page = len(members[(page - 1) * HUB_PAGE_SIZE : page * HUB_PAGE_SIZE])
+    listing = _hub_listing(slug, page)
+    if listing is None:
+        return _no_hub_response(slug)
+    hub, recipes, total, total_pages = listing
     if not recipes:
-        # Hydration dropped every member of this page: unpublished or
-        # retagged since the catalog scan. A one-page hub is gone; a later
-        # page of a longer one is now past its last.
-        return _no_hub_response(slug) if total_pages == 1 else abort(404)
-    # The count the page states is what the catalog holds less what hydration
-    # just dropped, so a one-recipe hub never claims a recipe it does not show.
-    total = len(members) - (on_page - len(recipes))
+        # Past the last page, or a later page whose recipes are all gone.
+        abort(404)
+    counts = _hub_counts(_catalog_tag_rows())
 
     canonical_url = _canonical_url("public.show_tag_hub", hub_slug=hub.slug, **_page_values(page))
     page_title = _page_title(
@@ -665,6 +652,7 @@ __all__ = [
     "_hub_description",
     "_hub_for",
     "_hub_indexable",
+    "_hub_listing",
     "_hub_members",
     "_hub_rows",
     "_hub_url",
