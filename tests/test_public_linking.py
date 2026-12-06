@@ -24,7 +24,7 @@ import pytest
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from app import create_app  # noqa: E402
-from blueprints.public_bp import _meta_description, _page_title  # noqa: E402
+from blueprints.public_bp import _meta_description, _page_title, _recipe_json_ld  # noqa: E402
 from extensions import db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
 
@@ -179,8 +179,8 @@ def test_unmapped_tags_omit_category_and_cuisine(app, client):
     assert "recipeCuisine" not in recipe_ld
 
 
-def _store_cuisine(recipe_id, cuisine):
-    """A person's metadata version carrying a decided cuisine (KAN-423)."""
+def _store_cuisine(recipe_id, cuisine, source="human"):
+    """A metadata version carrying a decided cuisine (KAN-423); a person's by default."""
     from models.recipe_metadata import RecipeMetadata
     from services.recipe_metadata import inputs_hash, metadata_inputs
 
@@ -192,7 +192,7 @@ def _store_cuisine(recipe_id, cuisine):
             version=1,
             seo_title=recipe.name,
             meta_description=inputs["description"],
-            source="human",
+            source=source,
             inputs_hash=inputs_hash(inputs),
             inputs=inputs,
             cuisine=cuisine,
@@ -216,6 +216,41 @@ def test_a_stored_none_leaves_recipe_cuisine_out_even_with_a_cuisine_tag(app, cl
     recipe_ld = _json_ld(client.get("/r/fusion-bowl").get_data(as_text=True), "Recipe")
     assert "recipeCuisine" not in recipe_ld
     assert recipe_ld["keywords"] == "bowl"
+
+
+def test_an_undecided_cuisine_leaves_the_cuisine_tags_answering(app, client):
+    with app.app_context():
+        _store_cuisine(_add("taco-night", tags=["Mexican", "tacos"]), None)
+
+    recipe_ld = _json_ld(client.get("/r/taco-night").get_data(as_text=True), "Recipe")
+    assert recipe_ld["recipeCuisine"] == ["Mexican"]
+
+
+def test_a_stored_cuisine_for_older_content_is_not_read_as_the_recipe_cuisine(app, client):
+    with app.app_context():
+        recipe_id = _add("ramen-night", tags=["Dinner", "noodles"])
+        _store_cuisine(recipe_id, "Japanese", source="rule")
+        # The recipe is edited after the decision: that build no longer
+        # describes it, so the page has no stored cuisine until the next one.
+        recipe = db.session.get(Recipe, recipe_id)
+        recipe.data = {**recipe.data, "description": "Now a pho, not a ramen."}
+        db.session.commit()
+
+    recipe_ld = _json_ld(client.get("/r/ramen-night").get_data(as_text=True), "Recipe")
+    assert "recipeCuisine" not in recipe_ld
+
+
+def test_recipe_json_ld_carries_the_stored_cuisine_beside_the_aggregate_rating(app):
+    rating = {"@type": "AggregateRating", "ratingValue": 4.5, "ratingCount": 3}
+    with app.app_context():
+        recipe = db.session.get(Recipe, _add("pad-thai", tags=["Dinner"]))
+        with app.test_request_context():
+            both = _recipe_json_ld(recipe, "https://x.test/r/pad-thai", None, "Thai", rating)
+            neither = _recipe_json_ld(recipe, "https://x.test/r/pad-thai", None)
+
+    assert both["recipeCuisine"] == ["Thai"]
+    assert both["aggregateRating"] == rating
+    assert "recipeCuisine" not in neither and "aggregateRating" not in neither
 
 
 # ── titles + descriptions ────────────────────────────────────────────────────

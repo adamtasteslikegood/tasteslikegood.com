@@ -1011,6 +1011,41 @@ def test_a_page_whose_cuisine_is_decided_queues_nothing(
     assert no_metadata_queue == []
 
 
+def test_deciding_a_cuisine_rebuilds_no_title_written_by_engine_version_1(app, monkeypatch):
+    import hashlib
+
+    recipe = _recipe(tags=["vegan", "cornbread"])
+    inputs = engine.metadata_inputs(recipe)
+    # A model version exactly as engine version 1 stored it before KAN-423: the
+    # digest is spelled out here rather than taken from the engine, so a bump
+    # to ENGINE_VERSION (which would rebuild every title) fails this test.
+    digest = hashlib.sha256(
+        json.dumps({"engine": 1, "inputs": inputs}, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    before = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title="Hearty Vegan Cornbread Recipe",
+        meta_description="A hearty vegan cornbread baked in a cast iron skillet.",
+        source="model",
+        model="gemini-test",
+        inputs_hash=digest,
+        inputs=inputs,
+    )
+    db.session.add(before)
+    db.session.commit()
+    prompts = _title_and_cuisine_model(monkeypatch, "Southern")
+
+    row = engine.build_metadata(db.session.get(Recipe, recipe.id))
+
+    assert engine.ENGINE_VERSION == 1
+    assert row.id == before.id and row.cuisine == "Southern"
+    assert row.seo_title == "Hearty Vegan Cornbread Recipe"
+    assert RecipeMetadata.query.filter_by(recipe_id=recipe.id).count() == 1
+    # Only the cuisine question was asked: no title prompt went to the model.
+    assert _asked_cuisine(prompts) == [True]
+
+
 def test_a_new_version_for_changed_content_keeps_the_decided_cuisine(app, monkeypatch):
     recipe = _recipe(tags=["vegan", "cornbread"])
     prompts = _title_and_cuisine_model(monkeypatch, "Southern")

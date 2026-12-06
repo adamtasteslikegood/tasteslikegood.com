@@ -38,6 +38,7 @@ import re
 import sys
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -51,13 +52,13 @@ def _get(url: str) -> str:
         return text
 
 
-def report_db() -> int:
+def report_db(app: Any = None) -> int:
     from app import create_app
     from models.recipe import Recipe
-    from services.recipe_metadata import CUISINE_NONE, metadata_inputs, inputs_hash
     from services import recipe_metadata as engine
+    from services.recipe_metadata import CUISINE_NONE, inputs_hash, metadata_inputs
 
-    app = create_app()
+    app = app or create_app()
     decided: list[tuple[str, str]] = []
     none: list[str] = []
     undecided: list[str] = []
