@@ -1008,6 +1008,9 @@ def test_a_second_cuisine_build_does_not_call_the_model_while_the_first_holds_th
 
     def overlapping(_client, _model, prompt):
         prompts.append(prompt)
+        # The freshness check must release its transaction before the
+        # potentially minutes-long model request.
+        assert not db.session().in_transaction()
         # A duplicate delivery for the same undecided version must be
         # redelivered, not start a second cuisine request.
         with pytest.raises(engine.MetadataBuildBusy):
