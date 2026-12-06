@@ -954,9 +954,33 @@ def test_storing_a_cuisine_never_overwrites_the_first_decision(app):
     db.session.add(row)
     db.session.commit()
 
-    assert engine._store_cuisine_once(row.id, "Thai") == "Thai"
-    assert engine._store_cuisine_once(row.id, "Southern") == "Thai"
+    digest = engine.inputs_hash(inputs)
+    assert engine._store_cuisine_once(row.id, recipe.id, digest, "Thai") == "Thai"
+    assert engine._store_cuisine_once(row.id, recipe.id, digest, "Southern") == "Thai"
     assert db.session.get(RecipeMetadata, row.id).cuisine == "Thai"
+
+
+def test_a_cuisine_answer_for_old_content_is_not_saved_after_an_edit(app):
+    recipe = _recipe(tags=["vegan", "cornbread"])
+    inputs = engine.metadata_inputs(recipe)
+    row = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=inputs["description"],
+        source="human",
+        inputs_hash=engine.inputs_hash(inputs),
+        inputs=inputs,
+    )
+    db.session.add(row)
+    db.session.commit()
+    old_digest = engine.inputs_hash(inputs)
+
+    recipe.data = {**recipe.data, "tags": ["vegan", "thai"]}
+    db.session.commit()
+
+    assert engine._store_cuisine_once(row.id, recipe.id, old_digest, "Southern") is None
+    assert db.session.get(RecipeMetadata, row.id).cuisine is None
 
 
 def _title_and_cuisine_model(monkeypatch, cuisine_answer):
