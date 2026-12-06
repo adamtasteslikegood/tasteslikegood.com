@@ -45,7 +45,6 @@ from services.image_variants import (
     parse_pin_flag,
     parse_variant_width,
 )
-from services.public_images import crop_version_token
 from utils.admin_auth import require_admin
 from utils.cache_utils import (
     TTL_IMAGE,
@@ -220,6 +219,8 @@ def serve_recipe_image(recipe_id):
     # (same image for everyone), so serving on a hit without the check
     # would expose private/deleted recipes' images to anyone with the UUID.
     if crop:
+        from services.public_images import crop_version_token
+
         token = crop_version_token(recipe)
         if token is not None and request.args.getlist("v") == [token]:
             gcs_uri = (recipe.data or {}).get("ai_image_gcs")
