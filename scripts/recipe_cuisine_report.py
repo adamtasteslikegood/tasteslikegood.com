@@ -16,13 +16,45 @@ Locally::
 
 Against production, run the same question in Cloud SQL Studio::
 
-    SELECT r.slug, m.cuisine
+    SELECT r.slug, current.cuisine
     FROM recipe r
-    LEFT JOIN recipe_metadata m
-      ON m.recipe_id = r.id
-     AND m.version = (SELECT max(version) FROM recipe_metadata WHERE recipe_id = r.id)
+    LEFT JOIN LATERAL (
+      SELECT m.cuisine
+      FROM recipe_metadata m
+      WHERE m.recipe_id = r.id
+        AND (
+          m.source = 'human'
+          OR m.inputs::jsonb = jsonb_build_object(
+            'name', coalesce(r.name, ''),
+            'description',
+              CASE
+                WHEN jsonb_typeof(r.data::jsonb -> 'description') = 'string'
+                THEN r.data::jsonb ->> 'description'
+                ELSE ''
+              END,
+            'tags',
+              CASE
+                WHEN jsonb_typeof(r.data::jsonb -> 'tags') = 'array'
+                THEN (
+                  SELECT coalesce(jsonb_agg(to_jsonb(btrim(e.value #>> '{}'))
+                                                 ORDER BY e.ordinality), '[]'::jsonb)
+                  FROM jsonb_array_elements(r.data::jsonb -> 'tags')
+                       WITH ORDINALITY AS e(value, ordinality)
+                  WHERE jsonb_typeof(e.value) = 'string'
+                    AND btrim(e.value #>> '{}') <> ''
+                )
+                ELSE '[]'::jsonb
+              END
+          )
+        )
+      ORDER BY
+        (m.source = 'human') DESC,
+        (m.source = 'model') DESC,
+        m.version DESC
+      LIMIT 1
+    ) current ON true
     WHERE r.is_public
-    ORDER BY (m.cuisine IS NULL) DESC, m.cuisine, r.slug;
+    ORDER BY (current.cuisine IS NULL) DESC, current.cuisine, r.slug;
 
 ``site`` reads a live site from outside: every ``/r/<slug>`` in its sitemap
 whose Recipe JSON-LD has no ``recipeCuisine``. That cannot tell a stored
