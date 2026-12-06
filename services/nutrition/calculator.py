@@ -34,6 +34,8 @@ _SIZE_WORDS = ("small", "medium", "large")
 _SIZE_IN_NOTES = re.compile(r"^\W*(small|medium|large)(?:[- ]sized?)?\s*(?:[,;]|$)")
 _COOKING_LIQUID = re.compile(r"^\W*for (?:poaching|brining|blanching)\b")
 _BOILING_LIQUID = re.compile(r"^\W*for (?:parboiling|boiling|simmering)\b")
+_BOILING_LIQUID_FOODS = frozenset({"water", "vegetable_broth", "low_sodium_vegetable_broth"})
+_BOILING_SEASONING_GROUPS = frozenset({"salt", "herb_or_spice"})
 
 # A word in the notes, or in brackets in the name, that names a more specific
 # food: "vegetable broth (low-sodium)" is looked up as "low sodium vegetable
@@ -229,7 +231,9 @@ def _line(
             line["note"] = "assumed 10% of the listed frying oil was absorbed"
     if unit.kind != "vague":
         notes = str(ingredient.get("notes") or "").lower()
-        if _BOILING_LIQUID.match(notes):
+        if _BOILING_LIQUID.match(notes) and (
+            food.key in _BOILING_LIQUID_FOODS or food.group in _BOILING_SEASONING_GROUPS
+        ):
             line["ml" if "ml" in line else "grams"] = 0.0
             line["note"] = "assumed none of the boiling or simmering liquid was consumed"
         elif _COOKING_LIQUID.match(notes) and food.key != "water":

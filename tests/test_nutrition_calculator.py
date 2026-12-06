@@ -245,13 +245,15 @@ def test_nutrition_counts_none_of_the_boiling_or_simmering_liquid():
     base = compute(recipe(4, a=[gluten]))
     for line in [
         ing("Vegetable broth", 4, "cups", "For simmering"),
+        ing("Low-sodium vegetable broth", 1, "cup", "for simmering"),
         ing("Salt", 1, "Tbsp", "for boiling water"),
         ing("Salt", 0.5, "tsp", "for parboiling tofu"),
         ing("Water", 2.25, "cup", "for boiling the rice"),
     ]:
         result = compute(recipe(4, a=[gluten, line]))
         assert result["per_serving"] == base["per_serving"]
-        assert result["lines"][1]["grams"] == 0
+        portion = result["lines"][1]
+        assert portion.get("grams", portion.get("ml")) == 0
         assert result["lines"][1]["note"] == (
             "assumed none of the boiling or simmering liquid was consumed"
         )
@@ -261,6 +263,23 @@ def test_nutrition_counts_none_of_the_boiling_or_simmering_liquid():
     ]:
         assert counted(line)["grams"] > 0
     assert codes(recipe(4, a=[gluten, ing("Salt", 1, "tsp", "for brining")])) == ["cooking_liquid"]
+
+
+@pytest.mark.parametrize(
+    "name, amount, unit, notes",
+    [
+        ("Potatoes", 2, "qty", "for boiling"),
+        ("White rice", 1, "cup", "for boiling"),
+        ("Elbow macaroni", 8, "oz", "for boiling"),
+        ("Carrots", 1, "cup", "for simmering"),
+    ],
+)
+def test_nutrition_counts_food_that_is_itself_boiled_or_simmered(name, amount, unit, notes):
+    original = compute(recipe(2, a=[ing(name, amount, unit)]))
+    result = compute(recipe(2, a=[ing(name, amount, unit, notes)]))
+    assert result == original
+    assert result["per_serving"]["kcal"] > 0
+    assert result["lines"][0]["grams"] > 0
 
 
 def counted(line, servings=1):
