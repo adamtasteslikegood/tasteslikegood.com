@@ -15,7 +15,7 @@ import pytest
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from services.nutrition.calculator import compute, serving_count  # noqa: E402
-from services.recipe_nutrition import format_amount  # noqa: E402
+from services.recipe_nutrition import label_amount  # noqa: E402
 
 
 def ing(name, amount, units, notes=None):
@@ -31,17 +31,17 @@ def recipe(servings, **groups):
 
 # Fixture A: the two pinned Branded records, a cup measure and a spoon measure.
 #   nutritional yeast 0.25 cup: Bragg label 2 tbsp = 10 g, so 20 g
-#     400 kcal, 50 g protein, 30 g carbohydrate, 20 g fibre, 0 g fat, 200 mg sodium per 100 g
-#     -> 80 kcal, 10 protein, 6 carbohydrate, 4 fibre, 0 fat, 40 sodium
+#     400 kcal, 50 g protein, 30 g carbohydrate, 20 g fiber, 0 g fat, 200 mg sodium per 100 g
+#     -> 80 kcal, 10 protein, 6 carbohydrate, 4 fiber, 0 fat, 40 sodium
 #   vegan butter 2 Tbsp: Earth Balance label 1 tbsp = 14 g, so 28 g
 #     714 kcal, 78.57 fat, 21.43 saturated, 750 mg sodium per 100 g
 #     -> 199.92 kcal, 21.9996 fat, 6.0004 saturated, 210 sodium
 #   unsweetened soy milk 1 cup = 243 g (SR Legacy 175215)
-#     33 kcal, 2.86 protein, 1.61 fat, 0.206 saturated, 1.74 carbohydrate, 0.5 fibre, 37 sodium
-#     -> 80.19 kcal, 6.9498 protein, 3.9123 fat, 0.50058 saturated, 4.2282 carb, 1.215 fibre, 89.91
+#     33 kcal, 2.86 protein, 1.61 fat, 0.206 saturated, 1.74 carbohydrate, 0.5 fiber, 37 sodium
+#     -> 80.19 kcal, 6.9498 protein, 3.9123 fat, 0.50058 saturated, 4.2282 carb, 1.215 fiber, 89.91
 #   salt 0.5 tsp: 1 tsp = 6 g, so 3 g at 38758 mg sodium per 100 g -> 1162.74 sodium
 #   totals 360.11 kcal, 16.9498 protein, 25.9119 fat, 6.50098 saturated, 10.2282 carbohydrate,
-#   5.215 fibre, 1502.65 sodium; divided by 2 servings.
+#   5.215 fiber, 1502.65 sodium; divided by 2 servings.
 #   Sugars are not expected: the Bragg record carries no sugars value.
 CHEESE_SAUCE = recipe(
     2,
@@ -60,9 +60,9 @@ CHEESE_SAUCE_PER_SERVING = {
 
 # Fixture B: a weight in ounces, a weight in grams, two counts and a spoon of oil.
 #   extra-firm tofu 14 oz = 396.8933 g (SR Legacy 174290: 83 kcal, 9.98 protein, 5.26 fat,
-#     0.919 saturated, 1.18 carbohydrate, 1.0 fibre, 0.71 sugars, 4 sodium per 100 g)
+#     0.919 saturated, 1.18 carbohydrate, 1.0 fiber, 0.71 sugars, 4 sodium per 100 g)
 #     -> 329.4215 kcal, 39.6100 protein, 20.8766 fat, 3.6474 saturated, 4.6833 carbohydrate,
-#        3.9689 fibre, 2.8179 sugars, 15.8757 sodium
+#        3.9689 fiber, 2.8179 sugars, 15.8757 sodium
 #   garlic 2 cloves = 6 g (169230: 149 kcal, 6.36, 0.5, 0.089, 33.06, 2.1, 1.0, 17)
 #     -> 8.94 kcal, 0.3816 protein, 0.03 fat, 0.00534 saturated, 1.9836 carb, 0.126, 0.06, 1.02
 #   yellow onion 1 medium = 110 g (170000: 40 kcal, 1.1, 0.1, 0.042, 9.34, 1.7, 4.24, 4)
@@ -71,7 +71,7 @@ CHEESE_SAUCE_PER_SERVING = {
 #     -> 119.34 kcal, 13.5 fat, 1.86408 saturated, 0.27 sodium
 #   all-purpose flour 100 g (168894: 364 kcal, 10.33, 0.98, 0.155, 76.31, 2.7, 0.27, 2)
 #   totals 865.7015 kcal, 51.5316 protein, 35.4966 fat, 5.7181 saturated, 93.2509 carbohydrate,
-#   8.6649 fibre, 7.8119 sugars, 23.5657 sodium; divided by 4 servings.
+#   8.6649 fiber, 7.8119 sugars, 23.5657 sodium; divided by 4 servings.
 TOFU_SCRAMBLE = recipe(
     4,
     wet=[ing("Extra-firm tofu", 14, "oz"), ing("Olive oil", 1, "Tbsp")],
@@ -94,14 +94,14 @@ TOFU_SCRAMBLE_PER_SERVING = {
 
 # Fixture C: every vague amount Adam allowed (KAN-424, comment 11618), 4 servings.
 #   all-purpose flour 200 g -> 728 kcal, 20.66 protein, 1.96 fat, 0.31 saturated, 152.62 carb,
-#     5.4 fibre, 0.54 sugars, 4 sodium
+#     5.4 fiber, 0.54 sugars, 4 sodium
 #   salt, 1 pinch -> 1/8 tsp = 0.75 g -> 290.685 sodium
 #   sea salt, to taste -> 1/8 tsp per serving = 1/2 tsp = 3 g -> 1162.74 sodium
 #   black pepper, 1 pinch -> nothing
 #   cooking spray -> 1/2 tsp of soybean oil = 2.25 g (171411: 1 tsp = 4.5 g; 884 kcal, 100 fat,
 #     15.65 saturated) -> 19.89 kcal, 2.25 fat, 0.352125 saturated
 #   totals 747.89 kcal, 20.66 protein, 4.21 fat, 0.662125 saturated, 152.62 carbohydrate,
-#   5.4 fibre, 0.54 sugars, 1457.425 sodium; divided by 4 servings.
+#   5.4 fiber, 0.54 sugars, 1457.425 sodium; divided by 4 servings.
 FLATBREAD = recipe(
     4,
     dry=[
@@ -138,15 +138,6 @@ def test_nutrition_fixture_matches_hand_computed_values_within_one_percent(data,
     assert set(result["per_serving"]) == set(expected)
     for nutrient, value in expected.items():
         assert result["per_serving"][nutrient] == pytest.approx(value, rel=0.01), nutrient
-
-
-@pytest.mark.parametrize("data, expected", FIXTURES)
-def test_nutrition_as_shown_is_still_within_one_percent(data, expected):
-    """The page and JSON-LD round to three significant figures; that must not cost the 1%."""
-    per_serving = compute(data)["per_serving"]
-
-    for nutrient, value in expected.items():
-        assert float(format_amount(per_serving[nutrient])) == pytest.approx(value, rel=0.01)
 
 
 def test_nutrition_per_serving_is_the_total_divided_by_the_serving_count():
@@ -369,7 +360,7 @@ def test_nutrition_measured_spice_is_counted_like_any_ingredient():
 
 def test_nutrition_field_is_left_out_when_one_food_has_no_value_for_it():
     with_sugars = compute(recipe(2, dry=[ing("All-purpose flour", 1, "cup")]))["per_serving"]
-    # The Bragg record has no sugars value; tempeh has neither fibre nor sugars.
+    # The Bragg record has no sugars value; tempeh has neither fiber nor sugars.
     no_sugars = compute(
         recipe(2, dry=[ing("All-purpose flour", 1, "cup"), ing("Nutritional yeast", 1, "Tbsp")])
     )["per_serving"]
@@ -441,6 +432,39 @@ def test_nutrition_units_convert_to_grams_through_the_declared_table(amount, uni
     assert sugar["grams"] == pytest.approx(grams, rel=1e-4)
 
 
+@pytest.mark.parametrize(
+    "name, amount, unit, grams",
+    [
+        # A plum tomato is 62 g and a medium round one 123 g, on the same FoodData Central food.
+        ("Roma tomatoes", 4, "qty", 248.0),
+        ("Roma tomatoes", 2, "medium", 124.0),
+        ("Tomatoes", 4, "qty", 492.0),
+        ("Tomatoes", 1, "large", 182.0),
+        # A size in the name is the size counted: 150 g large, 110 g medium, 70 g small.
+        ("Large yellow onion", 1, "qty", 150.0),
+        ("Large yellow onions", 2, "", 300.0),
+        ("Yellow onion", 1, "qty", 110.0),
+        ("Small yellow onion", 2, "each", 140.0),
+        ("Medium yellow onion", 1, "qty", 110.0),
+        ("Yellow onion", 1, "large", 150.0),
+        # By the cup the size does not matter.
+        ("Large yellow onion", 1, "cup", 160.0),
+        ("Roma tomatoes", 1, "cup", 180.0),
+    ],
+)
+def test_nutrition_count_units_use_the_weight_of_the_item_named(name, amount, unit, grams):
+    line = lines(recipe(1, dry=[ing(name, amount, unit)]))[name]
+
+    assert line["grams"] == pytest.approx(grams)
+
+
+def test_nutrition_size_with_no_declared_weight_emits_nothing():
+    # FoodData Central has no large plum tomato, and no size makes an unknown food known.
+    assert codes(recipe(1, dry=[ing("Roma tomatoes", 2, "large")])) == ["unit_not_convertible"]
+    assert codes(recipe(1, dry=[ing("Large roma tomatoes", 2, "qty")])) == ["unit_not_convertible"]
+    assert codes(recipe(1, dry=[ing("Large moon rocks", 2, "qty")])) == ["ingredient_unmatched"]
+
+
 def test_nutrition_stand_in_and_brand_are_recorded_on_the_line():
     counted = lines(
         recipe(
@@ -472,19 +496,50 @@ def test_nutrition_serving_count(value, expected):
     assert serving_count(value) == expected
 
 
+# ── Shown at label precision (21 CFR 101.9(c)) ───────────────────────────────
+
+
 @pytest.mark.parametrize(
-    "value, text",
+    "name, value, text",
     [
-        (312.4, "312"),
-        (31.24, "31.2"),
-        (3.124, "3.12"),
-        (0.3124, "0.312"),
-        (1234.6, "1235"),
-        (99.96, "100"),
-        (12.0, "12"),
-        (0.0, "0"),
-        (0.0004, "0"),
+        # Calories: nearest 5 up to 50, nearest 10 above, under 5 is 0.
+        ("kcal", 4.9, "0"),
+        ("kcal", 5, "5"),
+        ("kcal", 47.4, "45"),
+        ("kcal", 47.5, "50"),
+        ("kcal", 50, "50"),
+        ("kcal", 54.9, "50"),
+        ("kcal", 55, "60"),
+        ("kcal", 301.6, "300"),
+        ("kcal", 1063.4, "1060"),
+        # Fat and saturated fat: halves under 5 g, whole grams from 5 g, under 0.5 g is 0.
+        ("fat_g", 0.49, "0"),
+        ("fat_g", 0.5, "0.5"),
+        ("fat_g", 1.66, "1.5"),
+        ("fat_g", 1.75, "2"),
+        ("fat_g", 4.74, "4.5"),
+        ("fat_g", 4.8, "5"),
+        ("fat_g", 6.62, "7"),
+        ("saturated_fat_g", 3.25049, "3.5"),
+        ("saturated_fat_g", 0.2, "0"),
+        ("saturated_fat_g", 12.4, "12"),
+        # Sodium: nearest 5 mg up to 140, nearest 10 above, under 5 mg is 0.
+        ("sodium_mg", 4.9, "0"),
+        ("sodium_mg", 5, "5"),
+        ("sodium_mg", 77.4, "75"),
+        ("sodium_mg", 138, "140"),
+        ("sodium_mg", 143, "140"),
+        ("sodium_mg", 214, "210"),
+        ("sodium_mg", 2695, "2700"),
+        # Carbohydrate, fiber, sugars, protein: nearest gram, under 0.5 g is 0.
+        ("carbohydrate_g", 55.4, "55"),
+        ("carbohydrate_g", 0.49, "0"),
+        ("carbohydrate_g", 0.5, "1"),
+        ("fiber_g", 1.68, "2"),
+        ("sugars_g", 20.9, "21"),
+        ("protein_g", 5.17, "5"),
+        ("protein_g", 0.3, "0"),
     ],
 )
-def test_nutrition_amounts_are_shown_to_three_significant_figures(value, text):
-    assert format_amount(value) == text
+def test_nutrition_is_shown_the_way_a_nutrition_label_rounds(name, value, text):
+    assert label_amount(name, value) == text

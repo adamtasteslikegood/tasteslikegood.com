@@ -64,7 +64,7 @@ def ing(name, amount, units, notes=None):
 
 
 # The hand-computed fixture A of test_nutrition_calculator.py: 180.055 kcal,
-# 12.95595 g fat, 3.25049 g saturated, 5.1141 g carbohydrate, 2.6075 g fibre,
+# 12.95595 g fat, 3.25049 g saturated, 5.1141 g carbohydrate, 2.6075 g fiber,
 # 8.4749 g protein and 751.325 mg sodium per serving, and no sugars figure
 # because the Bragg record has none.
 CHEESE_SAUCE = {
@@ -244,15 +244,17 @@ def test_recipe_page_shows_the_panel_and_emits_recipe_nutrition(app, client):
     body = client.get("/r/cheese-sauce").get_data(as_text=True)
 
     nutrition = recipe_json_ld(body)["nutrition"]
+    # Label rounding of 180.055 kcal, 12.956 g fat, 3.250 g saturated, 5.114 g carbohydrate,
+    # 2.608 g fiber, 8.475 g protein and 751.3 mg sodium.
     assert nutrition == {
         "@type": "NutritionInformation",
         "calories": "180 calories",
         "fatContent": "13 g",
-        "saturatedFatContent": "3.25 g",
-        "carbohydrateContent": "5.11 g",
-        "fiberContent": "2.61 g",
-        "proteinContent": "8.47 g",
-        "sodiumContent": "751 mg",
+        "saturatedFatContent": "3.5 g",
+        "carbohydrateContent": "5 g",
+        "fiberContent": "3 g",
+        "proteinContent": "8 g",
+        "sodiumContent": "750 mg",
     }
     assert recipe_json_ld(body)["recipeYield"] == "2"
     shown = panel(body)
@@ -260,13 +262,15 @@ def test_recipe_page_shows_the_panel_and_emits_recipe_nutrition(app, client):
     for label, amount in [
         ("Calories", "180"),
         ("Fat", "13 g"),
-        ("Saturated fat", "3.25 g"),
-        ("Carbohydrate", "5.11 g"),
-        ("Fibre", "2.61 g"),
-        ("Protein", "8.47 g"),
-        ("Sodium", "751 mg"),
+        ("Saturated fat", "3.5 g"),
+        ("Carbohydrate", "5 g"),
+        ("Fiber", "3 g"),
+        ("Protein", "8 g"),
+        ("Sodium", "750 mg"),
     ]:
         assert f"<li><span>{label}</span> <strong>{amount}</strong></li>" in shown
+    # The stored row keeps the figure the label rounds from.
+    assert RecipeNutrition.query.one().per_serving["sodium_mg"] == pytest.approx(751.325, rel=0.01)
     assert "Sugars" not in shown
     today = datetime.utcnow().date().isoformat()
     assert f"Computed on {today} from the ingredients as listed, divided by 2 servings." in shown

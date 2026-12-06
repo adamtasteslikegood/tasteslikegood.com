@@ -13,6 +13,7 @@ Nothing here may break a page: any failure means the page shows no nutrition.
 import hashlib
 import json
 import logging
+import math
 from datetime import datetime
 from typing import Any, Optional
 
@@ -42,7 +43,7 @@ _FIELDS = (
     ("fatContent", "Fat", "fat_g", "g"),
     ("saturatedFatContent", "Saturated fat", "saturated_fat_g", "g"),
     ("carbohydrateContent", "Carbohydrate", "carbohydrate_g", "g"),
-    ("fiberContent", "Fibre", "fiber_g", "g"),
+    ("fiberContent", "Fiber", "fiber_g", "g"),
     ("sugarContent", "Sugars", "sugars_g", "g"),
     ("proteinContent", "Protein", "protein_g", "g"),
     ("sodiumContent", "Sodium", "sodium_mg", "mg"),
@@ -63,14 +64,31 @@ def inputs_hash(inputs: dict[str, Any]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def format_amount(value: float) -> str:
-    """Three significant figures, at most three decimals: within 0.5% of the value."""
-    if value <= 0:
-        return "0"
-    magnitude = len(str(int(value))) if value >= 1 else 0
-    decimals = 3 if value < 1 else max(0, 3 - magnitude)
-    text = f"{value:.{decimals}f}"
-    return text.rstrip("0").rstrip(".") if "." in text else text
+def _nearest(value: float, step: float) -> float:
+    return math.floor(value / step + 0.5) * step
+
+
+def label_amount(name: str, value: float) -> str:
+    """A stored figure as a US nutrition label states it (21 CFR 101.9(c)).
+
+    The calculation is not more exact than a label, so the page and the JSON-LD
+    show label precision; the stored row keeps the unrounded figure.
+
+    - Calories: nearest 5 up to 50, nearest 10 above; under 5 is 0.
+    - Fat and saturated fat: nearest 0.5 g under 5 g, nearest gram from 5 g;
+      under 0.5 g is 0.
+    - Sodium: nearest 5 mg up to 140 mg, nearest 10 mg above; under 5 mg is 0.
+    - Carbohydrate, fiber, sugars and protein: nearest gram; under 0.5 g is 0.
+    """
+    if name == "kcal":
+        rounded = 0.0 if value < 5 else _nearest(value, 5 if value <= 50 else 10)
+    elif name in ("fat_g", "saturated_fat_g"):
+        rounded = 0.0 if value < 0.5 else _nearest(value, 0.5 if value < 5 else 1)
+    elif name == "sodium_mg":
+        rounded = 0.0 if value < 5 else _nearest(value, 5 if value <= 140 else 10)
+    else:
+        rounded = 0.0 if value < 0.5 else _nearest(value, 1)
+    return str(int(rounded)) if rounded == int(rounded) else f"{rounded:.1f}"
 
 
 def _stored(recipe_id: str) -> Optional[RecipeNutrition]:
@@ -125,7 +143,7 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
     for prop, label, name, unit in _FIELDS:
         if name not in per_serving:
             continue
-        amount = format_amount(float(per_serving[name]))
+        amount = label_amount(name, float(per_serving[name]))
         json_ld[prop] = f"{amount} {unit}"
         rows.append((label, amount if unit == "calories" else f"{amount} {unit}"))
     line_notes: dict[tuple[str, int], str] = {}

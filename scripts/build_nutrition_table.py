@@ -56,7 +56,7 @@ CITATION = (
 
 # Our field -> FoodData Central nutrient ids, first one present wins. Energy
 # falls back to the Atwater values because most Foundation Foods carry only
-# those; fibre and sugars fall back to the ids Foundation Foods use.
+# those; fiber and sugars fall back to the ids Foundation Foods use.
 NUTRIENT_IDS: dict[str, tuple[int, ...]] = {
     "kcal": (1008, 2047, 2048),
     "protein_g": (1003,),

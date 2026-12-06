@@ -27,6 +27,8 @@ from services.nutrition.tables import NUTRIENTS, Food, Tables, Unit, load_tables
 # that mentions frying, the amount eaten is unknown, so the recipe is skipped.
 FRYING_OIL_MIN_GRAMS = 100.0
 _FRYING_WORDS = ("fry", "fried")
+# A size in the ingredient's name picks that size's weight when the unit only counts.
+_SIZE_WORDS = ("small", "medium", "large")
 # Broth or salt a recipe boils or simmers something in mostly stays in the pot.
 # A line whose notes begin that way is skipped for the same reason. "Plus extra
 # for boiling" does not match: there the stated amount is the part that is eaten.
@@ -119,6 +121,10 @@ def _line(
         return {"name": name, "grams": 0.0}, None
     match = tables.match(name)
     if match is None:
+        words = tables.normalise(name).split()
+        if words and words[0] in _SIZE_WORDS:
+            match = tables.match(" ".join(words[1:]))  # "small yellow onion" is an onion
+    if match is None:
         return None, _skip("ingredient_unmatched", name)
     food = match.food
     amount = _amount(ingredient.get("amount"))
@@ -128,6 +134,11 @@ def _line(
     unit = tables.unit(raw_unit if raw_unit is not None else "")
     if unit is None:
         return None, _skip("unit_unknown", name, str(raw_unit))
+    if unit.kind == "count" and unit.name == "each":
+        # "2 qty Large yellow onions" are two large onions, not two medium ones.
+        sizes = [word for word in _SIZE_WORDS if word in tables.normalise(name).split()]
+        if len(sizes) == 1:
+            unit = tables.units[sizes[0]]
     line: dict[str, Any] = {"name": name, "food": food.key, "fdc_id": food.fdc_id}
     if unit.kind == "vague":
         counted = _vague(tables, food, amount, unit, servings)

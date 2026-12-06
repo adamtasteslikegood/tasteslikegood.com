@@ -1173,6 +1173,22 @@
     "each": "1 stalk, medium (7-1/2\" - 8\" long)"
    }
   },
+  "roma_tomato": {
+   "fdc_id": 170457,
+   "label": "tomato",
+   "names": [
+    "roma tomatoes",
+    "roma tomato",
+    "plum tomatoes",
+    "plum tomato",
+    "italian tomatoes"
+   ],
+   "volume": "1 cup, chopped or sliced",
+   "portions": {
+    "each": "1 plum tomato",
+    "medium": "1 plum tomato"
+   }
+  },
   "tomato": {
    "fdc_id": 170457,
    "label": "tomato",
@@ -1181,10 +1197,7 @@
     "tomatoes",
     "beefsteak tomato",
     "vine tomatoes",
-    "heirloom tomato",
-    "roma tomatoes",
-    "roma tomato",
-    "plum tomatoes"
+    "heirloom tomato"
    ],
    "stand_in_for": [
     "beefsteak or heirloom tomato"
