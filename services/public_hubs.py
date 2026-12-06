@@ -63,10 +63,16 @@ BROWSE_SORTS = tuple(BROWSE_SORT_LABELS)
 MAX_TAG_FILTER_LENGTH = 60
 
 RELATED_RECIPE_COUNT = 6
-# KAN-389 (ENG-DEC-6): every public page reads the catalog scan, and since
-# every tag is a hub it is grouped by tag as well, so a process keeps one scan
-# this long. A recipe write committed in the process drops it at once; another
-# process sees the write when its own copy expires.
+# KAN-389 (ENG-DEC-6): /r/<slug> and /browse read the catalog scan only to
+# decide which tags and categories to link, so a process keeps one scan this
+# long for them. A recipe write committed in the process drops it at once;
+# another process sees the write when its own copy expires.
+#
+# A hub page is the exception, on purpose. It states a count and pages its
+# recipes, and a copy another process has outdated would state the wrong count
+# or page for up to a minute. So each hub request scans the catalog, as every
+# public page did before the scan was kept, and its scan becomes the kept one
+# (``_hub_rows``).
 CATALOG_CACHE_SECONDS = 60
 _CATALOG_CACHE_KEY = "public_catalog_tag_rows"
 _CATALOG_STALE = "public_catalog_stale"
