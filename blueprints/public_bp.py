@@ -5,7 +5,7 @@ search-engine crawlers.
 Exposes:
     GET /r/<slug>    Single published recipe (is_public=True)
     GET /browse      Paginated index of all published recipes
-    GET /browse/tag/<slug>  Paginated curated category hub
+    GET /browse/tag/<slug>  Paginated tag hub: every public recipe with the tag
     GET /sitemap.xml Dynamic XML sitemap of public recipe routes
 
 These endpoints serve HTML or XML directly so crawlers can index the content
@@ -13,7 +13,6 @@ without executing client-side JavaScript. All other traffic (Angular SPA,
 JSON API) continues to flow through the existing blueprints.
 """
 
-from datetime import datetime
 from math import ceil
 from typing import Any
 
@@ -43,10 +42,16 @@ from services.public_hubs import (
     _counts_from_members,
     _footer_hubs,
     _hub_counts,
+    _hub_description,
+    _hub_for,
+    _hub_indexable,
+    _hub_listing,
     _hub_members,
+    _hub_rows,
     _hub_url,
     _hydrate_hub_page,
     _linkable_hubs,
+    _no_hub_response,
     _normalise_tag,
     _page_numbers,
     _page_values,
@@ -57,6 +62,7 @@ from services.public_hubs import (
     _requested_page,
     _row_tags,
     _sitemap_hub_entries,
+    _tag_links,
 )
 from services.public_images import (
     CARD_IMAGE_SIZES,
@@ -117,10 +123,7 @@ from services.public_seo import (
     _trim_to_words,
 )
 from services.recipe_metadata import SITE_TITLE_SUFFIX, metadata_for_page
-from services.tag_hubs import (
-    HUBS_BY_SLUG,
-    MIN_INDEXABLE_RECIPES,
-)
+from services.tag_hubs import HUBS_BY_SLUG, generic_hub, hub_intro, hub_slug_for_tag, tag_slug
 from utils.brand_author import author_display_name
 
 public_bp = Blueprint("public", __name__)
@@ -131,7 +134,11 @@ NEWEST_RECIPES_MAX = 12
 
 @public_bp.app_context_processor
 def _inject_footer_hubs() -> dict[str, Any]:
-    return {"footer_hubs": _footer_hubs, "author_display_name": author_display_name}
+    return {
+        "footer_hubs": _footer_hubs,
+        "author_display_name": author_display_name,
+        "tag_links": _tag_links,
+    }
 
 
 def _missing_recipe_response(
@@ -347,8 +354,9 @@ def browse_public_recipes():
     narrows it to recipes carrying that tag. Any URL with either key is a view
     of ``/browse``, not a page of its own: it declares ``rel=canonical`` to the
     bare ``/browse`` on every page, so filtered views are never indexed as
-    duplicates. The indexable tag pages are the curated hubs at
-    ``/browse/tag/<slug>``. An unknown sort falls back to the default order.
+    duplicates. The indexable tag pages are the hubs at ``/browse/tag/<slug>``;
+    a ``?tag=`` view is ``noindex`` (KAN-389). An unknown sort falls back to
+    the default order.
     """
     page = _requested_page()
     if page is None:
@@ -419,7 +427,7 @@ def browse_public_recipes():
     breadcrumbs[-1]["url"] = canonical_url
     hubs = _linkable_hubs(_hub_counts(catalog))
 
-    return render_template(
+    body = render_template(
         "public/browse.html",
         page_title=page_title,
         og_image_url=_versioned_image_url(og_owner) if og_owner else None,
@@ -443,6 +451,9 @@ def browse_public_recipes():
         sort=sort,
         sorts=BROWSE_SORT_LABELS,
         tag=tag or "",
+        # KAN-389 (DESIGN-DEC-7): a tag view that found recipes is headed
+        # like the tag's hub.
+        tag_hub=generic_hub(tag_slug(tag), [tag]) if tag and total else None,
         total=total,
         canonical_url=canonical_url,
         # /browse is subject to the same 155-char result-snippet cap that
@@ -451,68 +462,70 @@ def browse_public_recipes():
         # grows. Reuse the bounded copy for metadata and CollectionPage JSON-LD.
         description=snippet_description,
     )
+    response = Response(body)
+    if tag:
+        # As the template's robots meta: Express would otherwise supply the
+        # indexable default at the HTTP layer.
+        response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 @public_bp.route("/browse/tag/<hub_slug>", methods=["GET"])
 def show_tag_hub(hub_slug):
-    """A curated category hub: intro copy + every public recipe in it (KAN-274).
+    """A tag's hub: every public recipe carrying the tag (KAN-274, KAN-389).
 
-    Only allow-listed hubs exist (``services.tag_hubs``); anything else is a
-    404, so arbitrary tag filters never become indexable pages. A hub below
-    ``MIN_INDEXABLE_RECIPES`` still renders but is ``noindex``.
+    Any tag with at least one public recipe has a hub. The curated hubs
+    (``services.tag_hubs``) keep their titles and intros; every other tag gets
+    the same page with text derived from the tag. A tag with no recipe has no
+    page (``_no_hub_response``). A slug that is not the hub's own spelling
+    ("Gluten-Free", or an alias such as "brunch") 301s to the hub. A hub below
+    ``MIN_INDEXABLE_RECIPES`` still lists its recipes but renders ``noindex``.
 
     KAN-296: paginated like ``/browse``, ``HUB_PAGE_SIZE`` per page, with the
     same ``?page=`` rules: self-canonical, ``?page=1`` 301s to the bare hub
     URL, past-the-last or malformed is a 404.
     """
-    hub = HUBS_BY_SLUG.get(hub_slug)
-    if hub is None:
-        abort(404)
     page = _requested_page()
     if page is None:
         abort(404)
-    if page == 1 and "page" in request.args:
+    slug = hub_slug_for_tag(hub_slug)
+    rows = _hub_rows(slug)
+    if not rows:
+        return _no_hub_response(slug)
+    if slug != hub_slug or (page == 1 and "page" in request.args):
         carried = _carried_redirect_params(keep_save=False)
         return redirect(
-            _canonical_url("public.show_tag_hub", hub_slug=hub.slug, **carried), code=301
+            _canonical_url("public.show_tag_hub", hub_slug=slug, **_page_values(page), **carried),
+            code=301,
         )
 
-    catalog = _catalog_tag_rows()
-    hub_members = _hub_members(catalog)
-    counts = _counts_from_members(hub_members)
-    # ``row.id`` breaks ties so recipes created in the same second stay in a
-    # stable order across requests: ``_catalog_tag_rows`` has no ``ORDER BY``,
-    # so heap order alone would let the top cards and CollectionPage positions
-    # drift between cache misses.
-    members = sorted(
-        hub_members[hub.slug],
-        key=lambda row: (row.created_at or datetime.min, row.id),
-        reverse=True,
-    )
-    total_pages = max(1, ceil(len(members) / HUB_PAGE_SIZE))
-    if page > total_pages:
+    hub = _hub_for(slug, rows)
+    recipes, total, total_pages = _hub_listing(hub, rows, page)
+    if not total:
+        # The hub's last recipe was unpublished or retagged since the scan.
+        return _no_hub_response(slug)
+    if not recipes:
+        # Past the last page, or a later page whose recipes are all gone.
         abort(404)
-    recipes = _hydrate_hub_page(hub, members, page)
+    counts = _hub_counts(_catalog_tag_rows())
 
     canonical_url = _canonical_url("public.show_tag_hub", hub_slug=hub.slug, **_page_values(page))
     page_title = _page_title(
         f"{hub.title}, Page {page} of {total_pages}" if page > 1 else hub.title
     )
-    description = _meta_description(hub.intro)
+    intro = hub_intro(hub, total)
+    description = _meta_description(_hub_description(hub, total, recipes))
     breadcrumbs = _breadcrumbs(hub=hub)
     # As on /browse: a later page's own crumb is its canonical, not page 1.
     breadcrumbs[-1]["url"] = canonical_url
     og_owner = next((r for r in recipes if _serves_own_image_bytes(r)), None)
 
-    # Hydration can drop a concurrently unpublished, slug-cleared, or retagged
-    # member; indexability must reflect what this response actually renders.
-    # A later page exists only because the hub overflows page 1, so a short
-    # last page is not a thin hub and stays indexable — unless hydration left
-    # it with nothing to render.
-    indexable = (page > 1 and bool(recipes)) or len(recipes) >= MIN_INDEXABLE_RECIPES
+    indexable = _hub_indexable(total)
     body = render_template(
         "public/tag_hub.html",
         hub=hub,
+        intro=intro,
+        total=total,
         page_title=page_title,
         description=description,
         canonical_url=canonical_url,
@@ -524,7 +537,7 @@ def show_tag_hub(hub_slug):
         og_image_alt=og_owner.name if og_owner else None,
         breadcrumbs=breadcrumbs,
         breadcrumb_json_ld=_breadcrumb_json_ld(breadcrumbs),
-        collection_json_ld=_collection_json_ld(page_title, hub.intro, canonical_url, recipes),
+        collection_json_ld=_collection_json_ld(page_title, intro, canonical_url, recipes),
         pagination=_pagination(
             page,
             total_pages,
@@ -541,8 +554,8 @@ def show_tag_hub(hub_slug):
     response = Response(body)
     if not indexable:
         # The Express security middleware otherwise supplies a production
-        # indexable default. Preserve the template's thin-page decision at the
-        # HTTP layer so every crawler receives the same directive.
+        # indexable default. Preserve the template's decision at the HTTP
+        # layer so every crawler receives the same directive.
         response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
 
@@ -551,8 +564,8 @@ def show_tag_hub(hub_slug):
 def redirect_trailing_slash_hub(hub_slug):
     """``/browse/tag/<slug>/`` → 301 to the canonical hub URL.
 
-    Unknown slugs 404 directly rather than 301→404, so search consoles don't
-    log a redirect chain and crawlers don't waste a hop on a stale link.
+    A slug that is no hub 404s directly rather than 301→404, so search consoles
+    don't log a redirect chain and crawlers don't waste a hop on a stale link.
 
     Carries the ``utm_*`` campaign params so attribution survives the 301.
     Not ``save``: that handoff is only read on recipe URLs.
@@ -560,14 +573,15 @@ def redirect_trailing_slash_hub(hub_slug):
     KAN-296: a valid ``?page=N`` survives the 301 (page 1 as the bare URL); a
     malformed one 404s here, as it would on the target, rather than 301→404.
     """
-    if hub_slug not in HUBS_BY_SLUG:
+    slug = hub_slug_for_tag(hub_slug)
+    if slug not in HUBS_BY_SLUG and not _hub_rows(slug):
         abort(404)
     page = _requested_page()
     if page is None:
         abort(404)
     carried = _carried_redirect_params(keep_save=False)
     return redirect(
-        _canonical_url("public.show_tag_hub", hub_slug=hub_slug, **_page_values(page), **carried),
+        _canonical_url("public.show_tag_hub", hub_slug=slug, **_page_values(page), **carried),
         code=301,
     )
 
@@ -637,7 +651,12 @@ __all__ = [
     "_footer_hubs",
     "_format_ingredient",
     "_hub_counts",
+    "_hub_description",
+    "_hub_for",
+    "_hub_indexable",
+    "_hub_listing",
     "_hub_members",
+    "_hub_rows",
     "_hub_url",
     "_hydrate_hub_page",
     "_image_variants",
@@ -648,6 +667,7 @@ __all__ = [
     "_meta_description",
     "_minutes_to_iso_duration",
     "_missing_recipe_response",
+    "_no_hub_response",
     "_normalise_tag",
     "_own_image_url",
     "_page_numbers",
@@ -681,6 +701,7 @@ __all__ = [
     "_sitemap_hub_entries",
     "_step_name",
     "_tag_labels",
+    "_tag_links",
     "_trim_to_words",
     "_versioned_image_url",
     "browse_public_recipes",

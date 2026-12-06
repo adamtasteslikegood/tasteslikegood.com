@@ -212,12 +212,11 @@ def test_footer_literals_are_the_defined_hubs():
     assert hub_links == [(f"{prefix}{hub.slug}", hub.label) for hub in TAG_HUBS]
 
 
-def test_footer_leaves_out_a_thin_hub(app, client):
-    """A hub below ``MIN_INDEXABLE_RECIPES`` is noindex and gets no link
-    anywhere, the footer included."""
+def test_footer_leaves_out_a_hub_with_no_recipe(app, client):
+    """A hub below ``MIN_INDEXABLE_RECIPES`` (KAN-389: one recipe) does not
+    exist and gets no link anywhere, the footer included."""
     with app.app_context():
-        thin = Recipe.query.filter(Recipe.slug.like("tofu-parity-%")).all()
-        for recipe in thin[1:]:
+        for recipe in Recipe.query.filter(Recipe.slug.like("tofu-parity-%")).all():
             db.session.delete(recipe)
         db.session.commit()
     footer = chrome_links(client.get("/browse").get_data(as_text=True))["footer"]

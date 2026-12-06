@@ -1,7 +1,7 @@
 {# The hubs this recipe belongs to (KAN-349), from public_bp._recipe_hubs:
-   indexable hubs only, in TAG_HUBS order. Included at the top and at the
-   bottom of the recipe; the caller sets ``hubs_label`` so the two navs are
-   distinct landmarks. #}
+   indexable hubs only, in TAG_HUBS order. Included under the recipe's title;
+   the caller sets ``hubs_label``. At the foot of the recipe the linked tag
+   chips lead to the same hubs (KAN-389). #}
 {% if recipe_hubs %}
 <nav class="public-hub-links public-recipe-hubs" aria-label="{{ hubs_label }}">
     <ul>

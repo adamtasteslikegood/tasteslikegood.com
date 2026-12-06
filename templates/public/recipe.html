@@ -263,16 +263,16 @@
     </section>
 
     {% if tags %}
+    {# KAN-389: every tag chip links to the tag's hub page. These links are
+       also the category navigation at the foot of the recipe: each curated hub
+       the recipe belongs to is the hub of one of its tags, so the KAN-349 hub
+       links are not repeated under them. #}
     <section class="public-recipe-tags">
-        {% for tag in tags %}
-        <span class="public-tag">{{ tag }}</span>
+        {% for link in tag_links(tags) %}
+        <a class="public-tag" href="{{ link.url }}">{{ link.label }}</a>
         {% endfor %}
     </section>
     {% endif %}
-
-    {% with hubs_label = "Recipe categories, bottom" %}
-    {% include "public/_recipe_hubs.html" %}
-    {% endwith %}
 
     {# KAN-273: recipe pages linked to no other recipe; these real anchors are
        what lets one incoming link reach the rest of the catalog. KAN-342: one
