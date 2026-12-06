@@ -443,13 +443,38 @@ def test_recipe_page_with_exact_amounts_and_no_brand_has_no_notes(app, client):
     assert "Sugars" in panel(body) and "sugarContent" in recipe_json_ld(body)["nutrition"]
 
 
+def test_recipe_page_discloses_cooking_assumptions_and_sources(app, client):
+    add_recipe(
+        servings=4,
+        ingredients={
+            "wet": [
+                ing("Aquafaba", 1, "cup"),
+                ing("Vegetable oil", 4, "cups", "for frying"),
+                ing("Vegetable broth", 1, "cup", "for simmering"),
+                ing("Low-sodium vegetable broth", 1, "cup"),
+            ]
+        },
+    )
+    body = client.get("/r/cheese-sauce").get_data(as_text=True)
+    assert "assumed 10% of the listed frying oil was absorbed" in body
+    assert "assumed none of the boiling or simmering liquid was consumed" in body
+    shown = panel(body)
+    assert "Pacific Foods Organic Low Sodium Vegetable Broth" in shown
+    assert "CalorieKing, Aquafaba" in shown
+    assert BRAND_NOTE in shown
+    assert "calories" in recipe_json_ld(body)["nutrition"]
+
+
 @pytest.mark.parametrize(
     "ingredients",
     [
         {"dry": [ing("Unobtainium flakes", 1, "cup")]},
         {"dry": [ing("All-purpose flour", 1, "cup"), ing("Toppings", 1, "to taste")]},
-        {"dry": [ing("All-purpose flour", 1, "cup"), ing("Vegan mozzarella shreds", 1, "cup")]},
-        {"wet": [ing("Vegetable oil", 4, "cups", "for frying")], "dry": [ing("Salt", 1, "tsp")]},
+        {"dry": [ing("All-purpose flour", 1, "cup"), ing("Vegan Swiss cheese", 1, "cup")]},
+        {
+            "wet": [ing("Vegetable broth", 4, "cups", "for poaching")],
+            "dry": [ing("Salt", 1, "tsp")],
+        },
         {"dry": [ing("All-purpose flour", 1, "handful")]},
     ],
 )

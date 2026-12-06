@@ -65,14 +65,13 @@ def test_report_counts_recipes_and_gives_every_skip_reason():
 
     assert "# Recipe nutrition coverage: fixtures" in text
     assert "- Recipes read: 5" in text
-    assert "- Would show nutrition: 1 (20%)" in text
-    assert "- Skipped: 4" in text
+    assert "- Would show nutrition: 2 (40%)" in text
+    assert "- Skipped: 3" in text
     assert "| flatbread | 4 | 114 |" in text
     shown, skipped = text.split("## Skipped recipes and every reason")
     assert "loaded-nachos" not in shown.split("## Recipes that would show nutrition")[1]
-    assert skipped.count("- **") == 4
+    assert skipped.count("- **") == 3
     for expected in [
-        "- **doughnuts**\n  - Vegetable oil (4 cups): ",
         "- **loaded-nachos**\n  - Toppings: ",
         "  - Unobtainium flakes: ",
         "- **mystery-stew**\n  - Unobtainium flakes: ",
@@ -89,8 +88,8 @@ def test_report_counts_recipes_and_gives_every_skip_reason():
         for cells in (row.split("|") for row in reasons.splitlines() if row.startswith("| "))
         if cells[2].strip().isdigit()
     )
-    assert sorted(counts.values(), reverse=True) == [2, 1, 1, 1]
-    assert sum(counts.values()) == 5
+    assert sorted(counts.values(), reverse=True) == [2, 1, 1]
+    assert sum(counts.values()) == 4
 
 
 def test_report_states_the_reason_in_words():
@@ -99,7 +98,7 @@ def test_report_states_the_reason_in_words():
     assert "  - Unobtainium flakes: ingredient not in the ingredient map" in text
     assert "  - Salt (handful): unit not in the unit table" in text
     assert "  - Toppings: ingredient not in the ingredient map" in text
-    assert "  - Vegetable oil (4 cups): frying oil: the amount absorbed is unknown" in text
+    assert "| doughnuts | 6 |" in text
     assert "  - servings is None: no positive whole serving count" in text
 
 
@@ -117,7 +116,7 @@ def test_report_dir_mode_reads_saved_recipes(tmp_path, capsys):
 
     out = capsys.readouterr().out
     assert f"# Recipe nutrition coverage: {tmp_path}" in out
-    assert "- Recipes read: 5" in out and "- Skipped: 4" in out
+    assert "- Recipes read: 5" in out and "- Skipped: 3" in out
 
 
 def test_report_site_mode_reads_the_sitemap_and_the_public_recipe_api(monkeypatch, capsys):

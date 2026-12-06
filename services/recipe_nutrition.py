@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 # Part of the inputs hash, with the tables' own version: bump it when the
 # calculation changes and every stored result is recomputed.
-ENGINE_VERSION = 1
+ENGINE_VERSION = 2
 
 # Tries at writing a result that is for the recipe as it is at that moment.
 _STORE_ATTEMPTS = 3
@@ -186,11 +186,12 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
         name = line["name"][:1].upper() + line["name"][1:]
         if line.get("note"):
             line_notes[(line["group"], line["index"])] = line["note"]
-        if line.get("product") and line["grams"]:
+        counted = line.get("grams") or line.get("ml")
+        if line.get("product") and counted:
             text = f"{name}: {line['product']}"
             if text not in brands:
                 brands.append(text)
-        elif line.get("stand_in") and line["grams"]:
+        elif line.get("stand_in") and counted:
             text = f"{name} is counted as {line['stand_in']}."
             if text not in stand_ins:
                 stand_ins.append(text)

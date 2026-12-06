@@ -5,6 +5,7 @@ Everything the calculation knows is in ``data/``:
 - ``fdc_foods.json``: the foods used, copied from the pinned FoodData Central
   files by ``scripts/build_nutrition_table.py``.
 - ``branded_foods.json``: the few Branded records pinned by hand.
+- ``supplemental_foods.json``: the separately sourced aquafaba record.
 - ``ingredient_map.json``: which ingredient names mean which food, the
   declared stand-ins, and the weight of a cup or of one item of each food.
 - ``units.json``: the unit conversion table.
@@ -27,6 +28,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 DATA_FILES = (
     "fdc_foods.json",
     "branded_foods.json",
+    "supplemental_foods.json",
     "ingredient_map.json",
     "units.json",
     "vague_amounts.json",
@@ -99,6 +101,8 @@ class Food:
     # (None when no source states it: a drained line by weight then has no answer).
     drained_food: Optional[str] = None
     drained_share: Optional[float] = None
+    per_100ml: Optional[Mapping[str, float]] = None
+    cup_ml: Optional[float] = None
 
 
 @dataclass(frozen=True)
@@ -207,7 +211,7 @@ def _portion_grams(key: str, record: dict[str, Any], label: str) -> float:
         if portion["label"] == label:
             return float(portion["g"])
     known = ", ".join(repr(p["label"]) for p in record["portions"]) or "none"
-    raise TableError(f"{key}: no portion {label!r} on FDC {record['fdc_id']} (has {known})")
+    raise TableError(f"{key}: no portion {label!r} on record {record['fdc_id']} (has {known})")
 
 
 def _own_volumes(record: dict[str, Any]) -> dict[str, float]:
@@ -241,7 +245,8 @@ def _density(
     unit = units.get(found.group(1).lower()) if found else None
     if unit is None or unit.kind != "volume":
         raise TableError(f"{key}: portion {spec!r} does not state a volume")
-    return grams / (amount * unit.factor), f"{spec} = {grams:g} g (FoodData Central portion)"
+    source = record.get("dataset", "FoodData Central portion")
+    return grams / (amount * unit.factor), f"{spec} = {grams:g} g ({source})"
 
 
 def _food(
@@ -259,7 +264,10 @@ def _food(
     group = spec.get("group")
     if group is not None and group not in FOOD_GROUPS:
         raise TableError(f"{key}: unknown group {group!r}")
-    if "kcal" not in record["per_100g"]:
+    per_ml = record.get("per_100ml")
+    per_g = record.get("per_100g", {})
+    nutrients = per_ml if per_ml is not None else per_g
+    if "kcal" not in nutrients:
         raise TableError(f"{key}: FDC {fdc_id} has no energy value")
     grams_per_ml, density_from = _density(key, record, spec.get("volume"), units)
     portions: dict[str, float] = {}
@@ -278,6 +286,8 @@ def _food(
             portions_from[unit_name] = f"{ref} = {grams:g} g (FoodData Central portion)"
     if record["data_type"] == "branded":
         dataset = f"FoodData Central Branded record {fdc_id}, published {record['published']}"
+    elif "dataset" in record:
+        dataset = record["dataset"]
     else:
         dataset = datasets[record["data_type"]]
     return Food(
@@ -288,7 +298,7 @@ def _food(
         data_type=record["data_type"],
         description=record["description"],
         dataset=dataset,
-        per_100g=dict(record["per_100g"]),
+        per_100g=dict(per_g),
         grams_per_ml=grams_per_ml,
         grams_per_ml_from=density_from,
         volume_grams={} if "volume" in spec else _own_volumes(record),
@@ -299,6 +309,8 @@ def _food(
         canned=bool(spec.get("canned")),
         drained_food=(spec.get("drained") or {}).get("food"),
         drained_share=(spec.get("drained") or {}).get("share"),
+        per_100ml=per_ml,
+        cup_ml=float(record["cup_ml"]) if "cup_ml" in record else None,
     )
 
 
@@ -307,10 +319,15 @@ def load_tables() -> Tables:
     """Read and cross-check every table. Raises TableError on a dangling reference."""
     fdc = _read("fdc_foods.json")
     branded = _read("branded_foods.json")
+    supplemental = _read("supplemental_foods.json")
     ingredient_map = _read("ingredient_map.json")
     units = _units(_read("units.json"))
     datasets = {s["data_type"]: f"{s['dataset']} {s['release']}" for s in fdc["sources"]}
-    records: dict[str, dict[str, Any]] = {**fdc["foods"], **branded["foods"]}
+    records: dict[str, dict[str, Any]] = {
+        **fdc["foods"],
+        **branded["foods"],
+        **supplemental["foods"],
+    }
     ignored = frozenset(ingredient_map.get("ignored_words", []))
 
     foods: dict[str, Food] = {}

@@ -170,6 +170,173 @@
      "g": 52
     }
    ]
+  },
+  "2391027": {
+   "description": "MOZZARELLA STYLE SHREDS, MOZZARELLA STYLE",
+   "data_type": "branded",
+   "brand": "Daiya",
+   "brand_owner": "Promotional Alliance International, Inc",
+   "product": "Daiya Mozzarella Style Shreds",
+   "gtin": "871459000015",
+   "published": "2022-12-22",
+   "label_serving": "1/4 cup (30 g)",
+   "per_100g": {
+    "kcal": 333,
+    "protein_g": 3.33,
+    "fat_g": 23.3,
+    "carbohydrate_g": 23.3,
+    "fiber_g": 0,
+    "sugars_g": 0,
+    "sodium_mg": 1130,
+    "saturated_fat_g": 8.33
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 30
+    }
+   ]
+  },
+  "2663629": {
+   "description": "BEYOND BEEF PLANT-BASED GROUND",
+   "data_type": "branded",
+   "brand": "Beyond Meat",
+   "brand_owner": "Beyond Meat, Inc.",
+   "product": "Beyond Meat Beyond Beef Plant-Based Ground",
+   "gtin": "850004207093",
+   "published": "2023-11-16",
+   "label_serving": "4 oz (113 g)",
+   "per_100g": {
+    "kcal": 204,
+    "protein_g": 17.7,
+    "fat_g": 12.4,
+    "carbohydrate_g": 6.19,
+    "fiber_g": 1.8,
+    "sugars_g": 0,
+    "sodium_mg": 345,
+    "saturated_fat_g": 4.42
+   },
+   "portions": []
+  },
+  "2665693": {
+   "description": "TRADITIONAL SEITAN IN CHUNKS, TRADITIONAL",
+   "data_type": "branded",
+   "brand": "Upton's Naturals",
+   "brand_owner": "Brittany Records",
+   "product": "Upton's Naturals Traditional Seitan in Chunks",
+   "gtin": "705105357713",
+   "published": "2023-11-16",
+   "label_serving": "2 oz (57 g)",
+   "per_100g": {
+    "kcal": 158,
+    "protein_g": 31.6,
+    "fat_g": 0.88,
+    "carbohydrate_g": 8.77,
+    "fiber_g": 1.8,
+    "sugars_g": 0,
+    "sodium_mg": 772,
+    "saturated_fat_g": 0
+   },
+   "portions": []
+  },
+  "2632546": {
+   "description": "GNOCCHI OF POTATO",
+   "data_type": "branded",
+   "brand": "Colavita",
+   "brand_owner": "Colavita USA, LLC",
+   "product": "Colavita Gnocchi of Potato",
+   "gtin": "039153190108",
+   "published": "2023-09-14",
+   "label_serving": "1 cup (125 g)",
+   "per_100g": {
+    "kcal": 158,
+    "protein_g": 4.8,
+    "fat_g": 0.24,
+    "carbohydrate_g": 33.6,
+    "fiber_g": 1.2,
+    "sugars_g": 0,
+    "sodium_mg": 536,
+    "saturated_fat_g": 0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 125
+    }
+   ]
+  },
+  "2665613": {
+   "description": "TRADITIONAL ITALIAN ORGANIC POLENTA, TRADITIONAL ITALIAN",
+   "data_type": "branded",
+   "brand": "Ancient Harvest",
+   "brand_owner": "Quinoa Corporation",
+   "product": "Ancient Harvest Traditional Italian Organic Polenta",
+   "gtin": "659201102015",
+   "published": "2023-11-16",
+   "label_serving": "2 half-inch slices (100 g)",
+   "per_100g": {
+    "kcal": 70,
+    "protein_g": 2,
+    "fat_g": 0,
+    "carbohydrate_g": 16,
+    "fiber_g": 0,
+    "sugars_g": 0,
+    "sodium_mg": 260,
+    "saturated_fat_g": 0
+   },
+   "portions": [
+    {
+     "label": "2 slices",
+     "g": 100
+    }
+   ]
+  },
+  "2561120": {
+   "description": "TOFUTTI BETTER THAN RICOTTA CHEESE, 16 OZ",
+   "data_type": "branded",
+   "brand": "Tofutti",
+   "brand_owner": "Tofutti Brands Inc.",
+   "product": "Tofutti Better Than Ricotta",
+   "gtin": "0020188070008",
+   "published": "2023-06-29",
+   "label_serving": "1/4 cup (62 g)",
+   "per_100g": {
+    "kcal": 161,
+    "protein_g": 3.23,
+    "fat_g": 11.3,
+    "carbohydrate_g": 12.9,
+    "fiber_g": 1.6,
+    "sugars_g": 0,
+    "sodium_mg": 242,
+    "saturated_fat_g": 5.65
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 62
+    }
+   ]
+  },
+  "2271033": {
+   "description": "LOW SODIUM VEGETABLE ORGANIC BROTH, LOW SODIUM VEGETABLE",
+   "data_type": "branded",
+   "brand": "Pacific Foods",
+   "brand_owner": "Pacific Foods of Oregon, Inc.",
+   "product": "Pacific Foods Organic Low Sodium Vegetable Broth",
+   "gtin": "052603054508",
+   "published": "2022-05-23",
+   "label_serving": "1 cup (240 ml)",
+   "per_100ml": {
+    "kcal": 6,
+    "protein_g": 0.42,
+    "fat_g": 0,
+    "carbohydrate_g": 1.25,
+    "fiber_g": 0.4,
+    "sugars_g": 0.42,
+    "sodium_mg": 50
+   },
+   "portions": [],
+   "cup_ml": 240
   }
  }
 }

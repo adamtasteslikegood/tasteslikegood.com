@@ -221,36 +221,46 @@ def test_nutrition_count_or_volume_with_no_declared_weight_emits_nothing():
     ]
 
 
-def test_nutrition_frying_oil_emits_nothing_but_a_spoon_for_the_pan_counts():
-    deep = ing("Vegetable oil", 4, "cup", "For deep frying")
-    named = ing("Neutral frying oil", 2, "cup")
-    pan = ing("Olive oil", 2, "Tbsp", "for pan-frying")
-    cake = ing("Vegetable oil", 1, "cup", "for the batter")
-    flour = ing("All-purpose flour", 1, "cup")
+def test_nutrition_counts_only_ten_percent_of_a_frying_bath():
+    for oil, fried in [
+        ("Vegetable oil", ing("Vegetable oil", 4, "cup", "For deep frying")),
+        ("Neutral frying oil", ing("Neutral frying oil", 4, "cup")),
+    ]:
+        result = compute(recipe(1, wet=[fried]))
+        full = counted(ing("Vegetable oil", 4, "cup"))
+        line = result["lines"][0]
+        assert line["name"] == oil
+        assert line["grams"] == pytest.approx(full["grams"] / 10)
+        assert result["per_serving"]["kcal"] == pytest.approx(full["grams"] / 10 * 8.84)
+        assert line["note"] == "assumed 10% of the listed frying oil was absorbed"
 
-    assert codes(recipe(4, dry=[flour], wet=[deep])) == ["frying_oil"]
-    assert codes(recipe(4, dry=[flour], wet=[named])) == ["frying_oil"]
-    assert compute(recipe(4, dry=[flour], wet=[pan]))["status"] == "ok"
-    assert compute(recipe(4, dry=[flour], wet=[cake]))["status"] == "ok"
+    assert counted(ing("Olive oil", 2, "Tbsp", "for pan-frying")) == counted(
+        ing("Olive oil", 2, "Tbsp")
+    )
+    assert "note" not in counted(ing("Vegetable oil", 1, "cup", "for the batter"))
 
 
-def test_nutrition_boiling_or_simmering_liquid_emits_nothing():
+def test_nutrition_counts_none_of_the_boiling_or_simmering_liquid():
     gluten = ing("Vital wheat gluten", 2, "cup")
-
+    base = compute(recipe(4, a=[gluten]))
     for line in [
         ing("Vegetable broth", 4, "cups", "For simmering"),
         ing("Salt", 1, "Tbsp", "for boiling water"),
         ing("Salt", 0.5, "tsp", "for parboiling tofu"),
-    ]:
-        assert codes(recipe(4, dry=[gluten], wet=[line])) == ["cooking_liquid"], line
-
-    # Water adds nothing either way, and "plus extra for boiling" leaves the stated amount eaten.
-    for line in [
         ing("Water", 2.25, "cup", "for boiling the rice"),
+    ]:
+        result = compute(recipe(4, a=[gluten, line]))
+        assert result["per_serving"] == base["per_serving"]
+        assert result["lines"][1]["grams"] == 0
+        assert result["lines"][1]["note"] == (
+            "assumed none of the boiling or simmering liquid was consumed"
+        )
+    for line in [
         ing("Salt", 1, "tsp", "plus extra for boiling pasta"),
         ing("Vegetable broth", 1, "cup", "simmered until reduced"),
     ]:
-        assert compute(recipe(4, dry=[gluten], wet=[line]))["status"] == "ok", line
+        assert counted(line)["grams"] > 0
+    assert codes(recipe(4, a=[gluten, ing("Salt", 1, "tsp", "for brining")])) == ["cooking_liquid"]
 
 
 def counted(line, servings=1):
@@ -279,17 +289,66 @@ def test_nutrition_low_sodium_or_unsalted_line_never_counts_the_salted_food():
     flour = ing("All-purpose flour", 1, "cup")
 
     for line in [
-        ing("Vegetable broth", 4, "cup", "low-sodium"),
-        ing("Vegetable broth", 2, "cup", "low sodium preferred"),
-        ing("Vegetable broth", 1.25, "cup", "unsalted or low-sodium"),
         ing("Vegan butter", 4, "Tbsp", "unsalted"),
         ing("Vegetable broth (no salt added)", 1, "cup"),
     ]:
         assert codes(recipe(4, dry=[flour], wet=[line])) == ["sodium_variant"], line
-    assert codes(recipe(4, dry=[flour], wet=[ing("Low-sodium vegetable broth", 1, "cup")])) == [
-        "ingredient_unmatched"
-    ]
     assert counted(ing("Vegetable broth", 1, "cup"))["food"] == "vegetable_broth"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        ing("Low-sodium vegetable broth", 1, "cup"),
+        ing("Vegetable broth", 240, "ml", "low-sodium"),
+        ing("Vegetable broth", 1, "cup", "unsalted or low-sodium"),
+    ],
+)
+def test_nutrition_pacific_broth_uses_the_label_volume(line):
+    result = compute(recipe(1, a=[line]))
+    portion = result["lines"][0]
+    assert portion["fdc_id"] == "2271033"
+    assert portion["ml"] == 240 and "grams" not in portion
+    assert result["per_serving"]["sodium_mg"] == 120
+    assert result["per_serving"]["kcal"] == pytest.approx(14.4)
+    assert codes(recipe(1, a=[ing("Low-sodium vegetable broth", 240, "g")])) == [
+        "unit_not_convertible"
+    ]
+
+
+def test_nutrition_aquafaba_uses_the_selected_calorieking_cup():
+    result = compute(recipe(2, a=[ing("Aquafaba (liquid from canned chickpeas)", 1, "cup")]))
+    assert result["per_serving"] == {
+        "kcal": 21.5,
+        "protein_g": 1.2,
+        "fat_g": 0.25,
+        "saturated_fat_g": 0,
+        "carbohydrate_g": 3.5,
+        "fiber_g": 0,
+        "sugars_g": 1.55,
+        "sodium_mg": 3.5,
+    }
+    assert result["lines"][0]["source_id"] == "calorieking-aquafaba"
+    assert result["sources"][0].startswith("CalorieKing")
+
+
+@pytest.mark.parametrize(
+    "line, fdc_id, grams, kcal",
+    [
+        (ing("Vegan mozzarella shreds", 0.25, "cup"), "2391027", 30, 99.9),
+        (ing("Vegan mozzarella or provolone slices", 1, "slice"), "2391027", 22, 73.26),
+        (ing("Plant-based ground meat alternative", 113, "g"), "2663629", 113, 230.52),
+        (ing("Vegan mock chicken or seitan chunks", 57, "g"), "2665693", 57, 90.06),
+        (ing("Shelf-stable vegan gnocchi", 1, "cup"), "2632546", 125, 197.5),
+        (ing("Prepared polenta roll", 2, "slices"), "2665613", 100, 70),
+        (ing("Vegan ricotta cheese", 0.25, "cup"), "2561120", 62, 99.82),
+    ],
+)
+def test_nutrition_approved_product_portions(line, fdc_id, grams, kcal):
+    result = compute(recipe(1, a=[line]))
+    portion = result["lines"][0]
+    assert (portion["fdc_id"], portion["grams"]) == (fdc_id, grams)
+    assert result["per_serving"]["kcal"] == pytest.approx(kcal)
 
 
 def test_nutrition_cooked_measure_of_a_food_mapped_only_dry_emits_nothing():

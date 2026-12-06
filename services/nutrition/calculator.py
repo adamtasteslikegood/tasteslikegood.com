@@ -3,8 +3,8 @@
 The contract, fail closed:
 
 - Every ingredient name must be in the ingredient map.
-- Every amount must be one positive number, in a unit the unit table converts
-  to grams for that food. A range, a missing amount, an unknown unit or a
+- Every amount must be one positive number and convert to the food's declared
+  nutrient basis (grams or milliliters). A range, a missing amount, an unknown unit or a
   count with no declared weight is not computed.
 - A vague amount ("a pinch", "to taste") counts only as the vague-amount table
   says, and the line is marked with the amount used.
@@ -23,19 +23,17 @@ from typing import Any, Mapping, Optional
 
 from services.nutrition.tables import NUTRIENTS, Food, Match, Tables, Unit, load_tables
 
-# Oil a recipe fries in is mostly left in the pan. From this much oil on a line
-# that mentions frying, the amount eaten is unknown, so the recipe is skipped.
+# Keep small amounts used for pan-frying distinct from oil used as a frying bath.
 FRYING_OIL_MIN_GRAMS = 100.0
+_FRYING_OIL_SHARE = 0.10
 _FRYING_WORDS = ("fry", "fried")
 # A size in the ingredient's name picks that size's weight when the unit only counts.
 _SIZE_WORDS = ("small", "medium", "large")
 # Notes that open with the size say it of the item ("large, chopped", "medium
 # size, diced"); "small cubes" or "medium-thick sliced" describe the cut.
 _SIZE_IN_NOTES = re.compile(r"^\W*(small|medium|large)(?:[- ]sized?)?\s*(?:[,;]|$)")
-# Broth or salt a recipe boils or simmers something in mostly stays in the pot.
-# A line whose notes begin that way is skipped for the same reason. "Plus extra
-# for boiling" does not match: there the stated amount is the part that is eaten.
-_COOKING_LIQUID = re.compile(r"^\W*for (?:par)?(?:boiling|simmering|poaching|brining|blanching)\b")
+_COOKING_LIQUID = re.compile(r"^\W*for (?:poaching|brining|blanching)\b")
+_BOILING_LIQUID = re.compile(r"^\W*for (?:parboiling|boiling|simmering)\b")
 
 # A word in the notes, or in brackets in the name, that names a more specific
 # food: "vegetable broth (low-sodium)" is looked up as "low sodium vegetable
@@ -63,8 +61,7 @@ REASON_TEXT = {
     "amount_vague": "vague amount with no declared allowance",
     "unit_unknown": "unit not in the unit table",
     "unit_not_convertible": "no declared weight for this unit of this food",
-    "frying_oil": "frying oil: the amount absorbed is unknown",
-    "cooking_liquid": "used for boiling or simmering: the amount eaten is unknown",
+    "cooking_liquid": "used for poaching, brining or blanching: the amount eaten is unknown",
     "cooked_or_dry": "listed as cooked, but only the dry food is in the map",
     "drained_weight": "canned and drained: the weight eaten is unknown",
     "part_used": "only part of the listed amount is used: the amount eaten is unknown",
@@ -203,8 +200,13 @@ def _line(
     if unit.kind == "count" and food.group == "oil" and "spray" in tables.normalise(name).split():
         # "1 can of olive oil spray" is cooking spray, not a can of oil.
         unit = tables.units["spray"]
-    line: dict[str, Any] = {"name": name, "food": food.key, "fdc_id": food.fdc_id}
-    if unit.kind == "vague":
+    id_key = "source_id" if food.data_type == "supplemental" else "fdc_id"
+    line: dict[str, Any] = {"name": name, "food": food.key, id_key: food.fdc_id}
+    if food.per_100ml is not None:
+        if unit.kind != "volume":
+            return None, _skip("unit_not_convertible", name, str(raw_unit))
+        line["ml"] = amount * (food.cup_ml if unit.name == "cup" and food.cup_ml else unit.factor)
+    elif unit.kind == "vague":
         counted = _vague(tables, food, amount, unit, servings)
         if counted is None:
             return None, _skip("amount_vague", name, str(raw_unit))
@@ -223,11 +225,16 @@ def _line(
             and grams >= FRYING_OIL_MIN_GRAMS
             and any(word in said for word in _FRYING_WORDS)
         ):
-            return None, _skip("frying_oil", name, f"{amount:g} {raw_unit}")
+            line["grams"] = grams * _FRYING_OIL_SHARE
+            line["note"] = "assumed 10% of the listed frying oil was absorbed"
+    if unit.kind != "vague":
         notes = str(ingredient.get("notes") or "").lower()
-        if _COOKING_LIQUID.match(notes) and food.key != "water":
+        if _BOILING_LIQUID.match(notes):
+            line["ml" if "ml" in line else "grams"] = 0.0
+            line["note"] = "assumed none of the boiling or simmering liquid was consumed"
+        elif _COOKING_LIQUID.match(notes) and food.key != "water":
             return None, _skip("cooking_liquid", name, f"{amount:g} {raw_unit}")
-        if _PART_USED.search(notes) and food.key != "water":
+        elif _PART_USED.search(notes) and food.key != "water":
             return None, _skip("part_used", name, f"{amount:g} {raw_unit}")
     if match.stand_in:
         line["stand_in"] = food.label
@@ -268,7 +275,7 @@ def compute(data: Any, tables: Optional[Tables] = None) -> dict[str, Any]:
                 reasons.append(reason)
             elif line is not None:
                 lines.append({"group": str(group_name), "index": index, **line})
-    if not seen or (not reasons and not any(line["grams"] for line in lines)):
+    if not seen or (not reasons and not any(line.get("grams") or line.get("ml") for line in lines)):
         reasons.append(_skip("no_ingredients"))
     if reasons or servings is None:
         return {"status": "skipped", "reasons": reasons}
@@ -276,26 +283,29 @@ def compute(data: Any, tables: Optional[Tables] = None) -> dict[str, Any]:
     totals: dict[str, Optional[float]] = {nutrient: 0.0 for nutrient in NUTRIENTS}
     used: dict[str, Food] = {}
     for line in lines:
-        if not line["grams"] or "food" not in line:
+        quantity = line.get("grams") or line.get("ml")
+        if not quantity or "food" not in line:
             continue
         food = tables.foods[line["food"]]
         used[food.key] = food
+        nutrients = food.per_100ml if "ml" in line and food.per_100ml else food.per_100g
         for nutrient in NUTRIENTS:
-            value = food.per_100g.get(nutrient)
-            if value is None and nutrient == "saturated_fat_g" and food.per_100g.get("fat_g") == 0:
+            value = nutrients.get(nutrient)
+            if value is None and nutrient == "saturated_fat_g" and nutrients.get("fat_g") == 0:
                 value = 0.0  # no fat at all, so no saturated fat
             running = totals[nutrient]
             if value is None or running is None:
                 totals[nutrient] = None
             else:
-                totals[nutrient] = running + line["grams"] / 100.0 * value
+                totals[nutrient] = running + quantity / 100.0 * value
     per_serving = {
         nutrient: round(total / servings, 4)
         for nutrient, total in totals.items()
         if total is not None
     }
     for line in lines:
-        line["grams"] = round(line["grams"], 3)
+        unit_key = "ml" if "ml" in line else "grams"
+        line[unit_key] = round(line[unit_key], 3)
     return {
         "status": "ok",
         "servings": servings,

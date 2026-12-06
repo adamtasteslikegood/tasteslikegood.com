@@ -111,7 +111,10 @@ def _portion_label(row: dict[str, str], units: dict[str, str]) -> str:
 def wanted_ids() -> set[str]:
     foods = json.loads(INGREDIENT_MAP.read_text(encoding="utf-8"))["foods"]
     branded = json.loads(BRANDED.read_text(encoding="utf-8"))["foods"]
-    return {str(food["fdc_id"]) for food in foods.values()} - set(branded)
+    supplemental = json.loads((DATA_DIR / "supplemental_foods.json").read_text(encoding="utf-8"))
+    return (
+        {str(food["fdc_id"]) for food in foods.values()} - set(branded) - set(supplemental["foods"])
+    )
 
 
 def build(cache: Path) -> dict[str, Any]:

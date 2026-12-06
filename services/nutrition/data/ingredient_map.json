@@ -3015,6 +3015,84 @@
      "source": "FoodData Central SR Legacy 169414 (flaxseed): 1 tbsp, ground = 7 g; a flax egg is 1 tbsp of ground flaxseed in water"
     }
    }
+  },
+  "vegan_mozzarella": {
+   "fdc_id": 2391027,
+   "names": [
+    "vegan mozzarella shreds",
+    "vegan mozzarella cheese",
+    "vegan mozzarella",
+    "vegan mozzarella slices"
+   ],
+   "stand_in_for": [
+    "vegan mozzarella or provolone slices"
+   ],
+   "volume": "0.25 cup",
+   "portions": {
+    "slice": {
+     "g": 22,
+     "source": "FoodData Central Branded 2391014 (Daiya Mozzarella Style Slices): 1 slice = 22 g"
+    }
+   }
+  },
+  "plant_based_ground": {
+   "fdc_id": 2663629,
+   "names": [
+    "plant based ground meat alternative",
+    "vegan ground beef alternative",
+    "beyond meat plant based ground"
+   ]
+  },
+  "seitan": {
+   "fdc_id": 2665693,
+   "names": [
+    "seitan"
+   ],
+   "stand_in_for": [
+    "vegan mock chicken or seitan chunks"
+   ]
+  },
+  "gnocchi": {
+   "fdc_id": 2632546,
+   "names": [
+    "shelf stable vegan gnocchi",
+    "vegan gnocchi"
+   ]
+  },
+  "prepared_polenta": {
+   "fdc_id": 2665613,
+   "names": [
+    "prepared polenta roll"
+   ],
+   "portions": {
+    "slice": "2 slices"
+   }
+  },
+  "vegan_ricotta": {
+   "fdc_id": 2561120,
+   "names": [
+    "vegan ricotta",
+    "vegan ricotta cheese"
+   ],
+   "volume": "0.25 cup"
+  },
+  "low_sodium_vegetable_broth": {
+   "fdc_id": 2271033,
+   "names": [
+    "low sodium vegetable broth",
+    "reduced sodium vegetable broth"
+   ],
+   "stand_in_for": [
+    "low sodium vegetable stock"
+   ]
+  },
+  "aquafaba": {
+   "fdc_id": "calorieking-aquafaba",
+   "names": [
+    "aquafaba",
+    "bean water chickpea water",
+    "liquid from canned chickpeas"
+   ]
   }
  }
 }

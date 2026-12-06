@@ -101,6 +101,15 @@ It verifies each zip's SHA-256 before reading it. `--cache <dir>` reuses
 downloaded zips; `--check` rebuilds in memory and exits 1 when the committed
 table differs. Run it after adding a food to the map.
 
+Approved product records are pinned separately in `branded_foods.json`.
+The Pacific Foods low-sodium broth label reports a 240 mL cup, not a gram
+weight, so the calculator uses its volume basis. `supplemental_foods.json`
+pins the CalorieKing aquafaba serving and cites the source URL.
+
+The cooking assumptions count 10% of a frying bath and none of the liquid or
+seasoning set aside for boiling or simmering. The affected ingredient lines
+disclose the assumption on the page.
+
 `recipe_nutrition_report.py` lists which public recipes get per-serving
 nutrition and, for each one that does not, every reason. `db` reads the
 configured database (`db --write` also stores each result, which is the

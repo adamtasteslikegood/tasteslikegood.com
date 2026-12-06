@@ -46,8 +46,10 @@ def test_nutrition_tables_load_and_every_reference_resolves():
     assert len(tables.foods) > 200
     assert len(tables.names) > 600
     for food in tables.foods.values():
-        assert "kcal" in food.per_100g, food.key
-        assert set(food.per_100g) <= set(NUTRIENTS), food.key
+        assert bool(food.per_100g) != bool(food.per_100ml), food.key
+        nutrients = food.per_100g or food.per_100ml or {}
+        assert "kcal" in nutrients, food.key
+        assert set(nutrients) <= set(NUTRIENTS), food.key
         assert all(grams > 0 for grams in food.portions.values()), food.key
         assert food.grams_per_ml is None or 0.01 < food.grams_per_ml < 2, food.key
 
@@ -93,13 +95,20 @@ def test_nutrition_pinned_branded_records_carry_id_gtin_date_and_values():
         "2053512",
         "2020039",
         "2632223",
+        "2391027",
+        "2663629",
+        "2665693",
+        "2632546",
+        "2665613",
+        "2561120",
+        "2271033",
     }
     for fdc_id, record in branded.items():
         assert record["data_type"] == "branded", fdc_id
         assert record["brand"] and record["product"].startswith(record["brand"]), fdc_id
         assert re.fullmatch(r"\d{12,14}", record["gtin"]), fdc_id
         assert re.fullmatch(r"20\d\d-\d\d-\d\d", record["published"]), fdc_id
-        assert record["per_100g"]["kcal"] > 0, fdc_id
+        assert (record.get("per_100g") or record["per_100ml"])["kcal"] > 0, fdc_id
     bragg, earth_balance = branded["2486564"], branded["2779028"]
     assert (bragg["brand"], bragg["gtin"], bragg["published"]) == (
         "Bragg",
@@ -179,9 +188,6 @@ def test_nutrition_brands_picked_on_kan_424_match_their_labels():
 @pytest.mark.parametrize(
     "name",
     [
-        "vegan mozzarella shreds",
-        "vegan mozzarella cheese",
-        "vegan mozzarella or provolone slices",
         "vegan cheese slices",
         "vegan parmesan cheese",
         "vegan cheese",
@@ -283,7 +289,7 @@ def test_nutrition_drained_share_of_a_can_comes_from_two_fdc_portions():
 def test_nutrition_low_sodium_and_unsalted_foods_are_their_own_records():
     tables = load_tables()
 
-    assert tables.match("low sodium vegetable broth") is None  # no brand chosen yet
+    assert tables.match("low sodium vegetable broth").food.fdc_id == "2271033"
     assert tables.match("unsalted vegan butter") is None
     assert tables.match("low sodium soy sauce").food.fdc_id == "172473"
     assert tables.match("unsalted peanut butter").food.fdc_id == "172470"
