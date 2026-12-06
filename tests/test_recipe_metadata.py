@@ -986,6 +986,30 @@ def test_a_model_version_written_before_cuisines_gets_one_on_the_next_build(app,
     assert _asked_cuisine(prompts) == [True]
 
 
+def test_a_cuisine_tag_decides_the_cuisine_even_when_the_title_model_call_fails(app, monkeypatch):
+    recipe = _recipe(tags=["vegan", "cornbread", "southern"])
+    inputs = engine.metadata_inputs(recipe)
+    # A rule version from before cuisines were stored, still owed a model title.
+    before = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title=engine.rule_title(inputs["name"]),
+        meta_description=inputs["description"],
+        source="rule",
+        inputs_hash=engine.inputs_hash(inputs),
+        inputs=inputs,
+    )
+    db.session.add(before)
+    db.session.commit()
+    _model_answers(monkeypatch, RuntimeError("model unavailable"))
+
+    with pytest.raises(RuntimeError):
+        engine.build_metadata(db.session.get(Recipe, recipe.id))
+
+    # The queue retries the title; the cuisine did not have to wait for it.
+    assert db.session.get(RecipeMetadata, before.id).cuisine == "Southern"
+
+
 def test_a_second_cuisine_build_does_not_call_the_model_while_the_first_holds_the_claim(
     app, monkeypatch
 ):
