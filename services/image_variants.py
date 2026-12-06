@@ -118,6 +118,10 @@ def make_jpeg_variant(image_bytes: bytes, width: int, quality: int) -> bytes | N
         image = _open_source(image_bytes)
         if image.width != width:
             height = max(1, round(image.height * width / image.width))
+            if width * height > MAX_SOURCE_PIXELS:
+                raise ValueError(
+                    f"output image exceeds {MAX_SOURCE_PIXELS} pixels: {width}x{height}"
+                )
             image = image.resize((width, height), Image.Resampling.LANCZOS)
         if image.mode == "RGBA":
             flat = Image.new("RGB", image.size, "white")

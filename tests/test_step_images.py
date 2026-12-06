@@ -269,6 +269,15 @@ def test_step_image_migration_creates_the_table_and_downgrade_drops_it(tmp_path)
 # ── What a step is, and the prompt ───────────────────────────────────────────
 
 
+def test_step_image_far_taller_than_wide_is_refused_before_it_is_resized():
+    """A sliver a few pixels wide would become an enormous image at sketch width."""
+    out = io.BytesIO()
+    Image.new("RGB", (2, 80_000), "white").save(out, format="PNG")
+
+    with pytest.raises(engine.SketchFailed, match="could not be read"):
+        engine._to_jpeg(out.getvalue())
+
+
 def test_step_image_identity_is_the_step_text_whatever_its_spacing():
     assert engine.step_hash("Whisk  the flour.\n") == engine.step_hash(" Whisk the flour.")
     assert engine.step_hash("Whisk the flour.") != engine.step_hash("Whisk the sugar.")
