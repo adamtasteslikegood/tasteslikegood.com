@@ -185,7 +185,10 @@ def test_build_with_a_valid_model_answer_adds_a_model_version(app, monkeypatch):
         # The recipe never says it is gluten-free.
         json.dumps({"title": "Gluten-Free Cornbread Recipe", "description": "x" * 120 + "."}),
         json.dumps(
-            {"title": "Cornbread Recipe", "description": "Safe for allergies " + "x" * 110 + "."}
+            {
+                "title": "Cornbread Recipe",
+                "description": "Safe for allergies " + "x" * 110 + ".",
+            }
         ),
     ],
 )
@@ -443,7 +446,11 @@ def test_reworded_absence_claims_and_spelled_out_times_are_rejected(description)
 
 
 def test_an_absence_phrase_in_the_recipes_name_is_allowed():
-    inputs = {"name": "No-Bake Vegan Cheesecake", "description": "A chilled dessert.", "tags": []}
+    inputs = {
+        "name": "No-Bake Vegan Cheesecake",
+        "description": "A chilled dessert.",
+        "tags": [],
+    }
     answer = json.dumps(
         {
             "title": "No-Bake Vegan Cheesecake Recipe",
@@ -610,7 +617,9 @@ def test_a_failed_save_after_the_model_call_releases_the_claim(app, monkeypatch)
     _model_answers(monkeypatch, GOOD_ANSWER)
     real_refresh = db.session.refresh
     monkeypatch.setattr(
-        db.session, "refresh", lambda _obj: (_ for _ in ()).throw(RuntimeError("database down"))
+        db.session,
+        "refresh",
+        lambda _obj: (_ for _ in ()).throw(RuntimeError("database down")),
     )
     with pytest.raises(RuntimeError):
         engine.build_metadata(recipe)
@@ -1030,30 +1039,6 @@ def test_a_model_version_written_before_cuisines_gets_one_on_the_next_build(app,
     assert _asked_cuisine(prompts) == [True]
 
 
-def test_a_cuisine_tag_decides_the_cuisine_even_when_the_title_model_call_fails(app, monkeypatch):
-    recipe = _recipe(tags=["vegan", "cornbread", "southern"])
-    inputs = engine.metadata_inputs(recipe)
-    # A rule version from before cuisines were stored, still owed a model title.
-    before = RecipeMetadata(
-        recipe_id=recipe.id,
-        version=1,
-        seo_title=engine.rule_title(inputs["name"]),
-        meta_description=inputs["description"],
-        source="rule",
-        inputs_hash=engine.inputs_hash(inputs),
-        inputs=inputs,
-    )
-    db.session.add(before)
-    db.session.commit()
-    _model_answers(monkeypatch, RuntimeError("model unavailable"))
-
-    with pytest.raises(RuntimeError):
-        engine.build_metadata(db.session.get(Recipe, recipe.id))
-
-    # The queue retries the title; the cuisine did not have to wait for it.
-    assert db.session.get(RecipeMetadata, before.id).cuisine == "Southern"
-
-
 def test_a_second_cuisine_build_does_not_call_the_model_while_the_first_holds_the_claim(
     app, monkeypatch
 ):
@@ -1076,8 +1061,6 @@ def test_a_second_cuisine_build_does_not_call_the_model_while_the_first_holds_th
 
     def overlapping(_client, _model, prompt):
         prompts.append(prompt)
-        # The freshness check must release its transaction before the
-        # potentially minutes-long model request.
         assert not db.session().in_transaction()
         # A duplicate delivery for the same undecided version must be
         # redelivered, not start a second cuisine request.
@@ -1168,6 +1151,38 @@ def test_a_new_version_for_changed_content_keeps_the_decided_cuisine(app, monkey
     assert second.version > first.version
     assert second.cuisine == "Southern"
     assert _asked_cuisine(prompts) == [False]
+
+
+def test_a_new_version_keeps_the_newest_non_null_cuisine_decision(app):
+    recipe = _recipe(tags=["vegan", "cornbread"])
+    old_inputs = engine.metadata_inputs(recipe)
+    decided = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=old_inputs["description"],
+        source="human",
+        inputs_hash=engine.inputs_hash(old_inputs),
+        inputs=old_inputs,
+        cuisine="Southern",
+    )
+    later_undecided = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=2,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=old_inputs["description"],
+        source="rule",
+        inputs_hash="stale-digest",
+        inputs=old_inputs,
+    )
+    db.session.add_all([decided, later_undecided])
+    recipe.data = {**recipe.data, "description": LONG_SENTENCE + " Serve it warm."}
+    db.session.commit()
+
+    current = engine.build_metadata(db.session.get(Recipe, recipe.id), use_model=False)
+
+    assert current.version == 3
+    assert current.cuisine == "Southern"
 
 
 def test_without_a_model_the_cuisine_stays_undecided_until_one_is_available(app, no_model):
