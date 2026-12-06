@@ -425,9 +425,7 @@ def queue_metadata(recipe_id: str, digest: str, *, model_retry: bool = False) ->
             return
         try:
             publish_message(
-                METADATA_TOPIC,
-                {"recipe_id": recipe_id},
-                timeout=QUEUE_PUBLISH_TIMEOUT_SECONDS,
+                METADATA_TOPIC, {"recipe_id": recipe_id}, timeout=QUEUE_PUBLISH_TIMEOUT_SECONDS
             )
         except Exception:
             # Nothing reached the worker: shorten the marker so the next
@@ -699,7 +697,13 @@ def build_metadata(recipe: Recipe, *, use_model: bool = True) -> Optional[Recipe
 
     The version returned also gets its cuisine decided when it has none yet
     (KAN-423), including a model version written before cuisines were stored.
+    A tag that names the cuisine decides it on the version already in use
+    before the model is asked for a title, so a title call that keeps failing
+    does not leave that cuisine undecided.
     """
+    current = _current(recipe)
+    if current is not None and current.cuisine is None:
+        fill_cuisine(current, metadata_inputs(recipe), use_model=False)
     row = _build_title_and_description(recipe, use_model=use_model)
     if row is not None and row.cuisine is None:
         fill_cuisine(row, metadata_inputs(recipe), use_model=use_model)
