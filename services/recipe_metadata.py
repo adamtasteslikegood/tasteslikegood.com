@@ -539,24 +539,42 @@ def fill_cuisine(
         if client is None:
             return None
         row_id, recipe_id = row.id, row.recipe_id
-        # End the read transaction: the model call must not hold a pooled connection.
+        claim = recipe_metadata_building_key(recipe_id, inputs_hash(inputs))
+        token = uuid.uuid4().hex
+        # End the read transaction: the cache check and model call must not
+        # hold a pooled connection.
         db.session.commit()
-        text = attempt_generation(client, DEFAULT_MODEL, _cuisine_prompt(inputs))
-        cuisine = parse_model_cuisine(text)
-        if cuisine is None:
-            logger.info(
-                "Model cuisine for recipe %s failed validation; left undecided",
-                sanitize_log_value(recipe_id),
-            )
-            return None
-        fresh = db.session.get(RecipeMetadata, row_id)
-        if fresh is None:
-            return None
-        row = fresh
-        if row.cuisine is not None:
-            # Written meanwhile, by another delivery or a person: theirs stands.
-            stored: str = row.cuisine
-            return stored
+        if not safe_add(claim, token, timeout=BUILD_CLAIM_SECONDS):
+            raise MetadataBuildBusy(recipe_id)
+        try:
+            # A delivery may have waited behind the worker that decided it.
+            fresh = db.session.get(RecipeMetadata, row_id)
+            if fresh is None:
+                return None
+            if fresh.cuisine is not None:
+                stored: str = fresh.cuisine
+                return stored
+            text = attempt_generation(client, DEFAULT_MODEL, _cuisine_prompt(inputs))
+            cuisine = parse_model_cuisine(text)
+            if cuisine is None:
+                logger.info(
+                    "Model cuisine for recipe %s failed validation; left undecided",
+                    sanitize_log_value(recipe_id),
+                )
+                return None
+            fresh = db.session.get(RecipeMetadata, row_id)
+            if fresh is None:
+                return None
+            if fresh.cuisine is not None:
+                # Written meanwhile by a person, or after an expired claim:
+                # theirs stands.
+                stored = fresh.cuisine
+                return stored
+            fresh.cuisine = cuisine
+            db.session.commit()
+            return cuisine
+        finally:
+            safe_compare_delete(claim, token)
     row.cuisine = cuisine
     db.session.commit()
     return cuisine
