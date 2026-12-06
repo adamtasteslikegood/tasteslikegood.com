@@ -14,6 +14,7 @@ from flask import url_for
 
 from extensions import db
 from models import Recipe
+from services.image_variants import CROP_ASPECTS
 from services.public_seo import _absolute_url, _canonical_url
 from utils.cache_utils import PIN_VARIANT_VERSION
 
@@ -212,6 +213,30 @@ def _image_version_token(owner: Recipe) -> str | None:
     if source is None:
         return None
     return hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
+
+
+def crop_version_token(owner: Recipe) -> str | None:
+    token = _image_version_token(owner)
+    return f"1-{token}" if token is not None else None
+
+
+def recipe_json_ld_images(recipe: Recipe, image_url: str | None) -> list[str] | None:
+    """Use three versioned crop URLs for a site-served hero; leave stock URLs alone."""
+    if image_url is None:
+        return None
+    owner: Recipe | None = recipe
+    if not _serves_own_image_bytes(recipe) and not (recipe.data or {}).get("stock_image_url"):
+        owner = _resolve_source_for_image(recipe)
+    if owner is None:
+        return [image_url]
+    token = crop_version_token(owner)
+    if token is None:
+        return [image_url]
+    canonical_fn = _bp_attr("_canonical_url", _canonical_url)
+    return [
+        canonical_fn("generation_api.serve_recipe_image", recipe_id=owner.id, crop=aspect, v=token)
+        for aspect in CROP_ASPECTS
+    ]
 
 
 def _pin_image_url(owner: Recipe) -> str:
