@@ -71,11 +71,15 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
   with upstream's Capy installer (checkout at `~/.local/share/gstack`), so do
   not clone it again. Capy lists skills only from a repository's
   `.agents/skills/` or `.claude/skills/`, Capy Drive, and plugins, so the gstack
-  skills are not in its skill list: load one by reading
+  skills are not in its skill list. Before a gstack workflow, read upstream's
+  Capy entrypoint in the checkout,
+  `~/.local/share/gstack/capy/skill/gstack/SKILL.md`, and follow it. It names
+  what to load for each workflow: `ship/DRIVER.md` for `/gstack-ship` and
+  `autoplan/DRIVER.md` for `/autoplan`, both in the checkout, and for the others
   `~/.claude/skills/<name>/SKILL.md` (Claude models) or
   `~/.codex/skills/gstack-<name>/SKILL.md` (GPT models; `gstack-ship` keeps its
-  single prefix there, `~/.codex/skills/gstack-ship/`). Before a gstack
-  workflow, refresh and certify the checkout from the repository directory with
+  single prefix there, `~/.codex/skills/gstack-ship/`). Refresh and certify
+  the checkout first, from the repository directory, with
   `GSTACK_CAPY_ROOT="$HOME/.local/share/gstack" bash "$HOME/.local/share/gstack/capy/skill/gstack/scripts/install.sh" --for <skill>`.
   The bootstrapper prints `GSTACK_LAUNCH_FILE`; because each Capy Bash call
   starts a fresh shell, source that file in every call that runs a gstack
