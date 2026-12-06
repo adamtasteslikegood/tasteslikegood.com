@@ -29,6 +29,7 @@ from services.generation_orchestration import (
     _image_mimetype,
     _load_stored_image_bytes,
     _run_image_url_migration,
+    _serve_crop_image,
     _serve_derived_image,
     _serve_image_variant,
     _serve_pin_image,
@@ -37,8 +38,10 @@ from services.generation_orchestration import (
     queue_recipe_image,
 )
 from services.image_variants import (
+    make_crop_variant,
     make_pin_variant,
     make_webp_variant,
+    parse_crop,
     parse_pin_flag,
     parse_variant_width,
 )
@@ -46,6 +49,7 @@ from utils.admin_auth import require_admin
 from utils.cache_utils import (
     TTL_IMAGE,
     invalidate_recipe,
+    recipe_image_crop_key,
     recipe_image_key,
     recipe_image_pin_key,
     recipe_image_variant_key,
@@ -157,6 +161,12 @@ def serve_recipe_image(recipe_id):
     ``create_app`` (images are consumed same-origin through the Express
     proxy; ACAO on them defeated shared caching).
 
+    ``?crop=16x9|4x3|1x1`` (KAN-435) returns a JPEG of the image cropped to
+    that aspect ratio about its centre, for the Recipe JSON-LD ``image``. It
+    requires the current crop version in ``v`` and never falls back to the
+    uncut image. Other ``crop`` values or combinations with ``w`` or ``pin``
+    are a 400.
+
     ``?w=400|600|800|1200`` (KAN-271, KAN-371) returns a WebP resized to that exact width —
     see ``_serve_image_variant``. Any other ``w`` is a 400. ``?pin=1``
     (KAN-284) returns the 1000x1500 Pinterest pin JPEG; ``pin`` with ``w``, or
@@ -165,6 +175,16 @@ def serve_recipe_image(recipe_id):
     # Public recipes bypass ownership scoping so unauthenticated SSR pages
     # and crawlers can still load the image.
     from models import Recipe
+
+    crop_values = request.args.getlist("crop")
+    if len(crop_values) > 1:
+        return jsonify({"error": "Duplicate crop parameter"}), 400
+    if crop_values and any(other in request.args for other in ("w", "pin", "step")):
+        return jsonify({"error": "crop cannot be combined with w, pin or step"}), 400
+    try:
+        crop = parse_crop(crop_values[0] if crop_values else None)
+    except ValueError:
+        return jsonify({"error": "Unsupported crop value"}), 400
 
     try:
         variant_width = parse_variant_width(request.args.get("w"))
@@ -198,12 +218,26 @@ def serve_recipe_image(recipe_id):
     # Cache lookup must stay below the access check: the key is global
     # (same image for everyone), so serving on a hit without the check
     # would expose private/deleted recipes' images to anyone with the UUID.
+    if crop:
+        from services.public_images import crop_version_token
+
+        token = crop_version_token(recipe)
+        if token is not None and request.args.getlist("v") == [token]:
+            gcs_uri = (recipe.data or {}).get("ai_image_gcs")
+            if recipe.is_public and (
+                not isinstance(gcs_uri, str) or not gcs_uri or f"/images/{recipe.id}/" in gcs_uri
+            ):
+                http_cache_control = "public, max-age=31536000, immutable"
+            derived_response = _serve_crop_image(recipe, crop, token, http_cache_control)
+            if derived_response is not None:
+                return derived_response
+        return jsonify({"error": "No image crop available"}), 404, {"Cache-Control": "no-store"}
+
     if variant_width is not None or pin:
-        derived_response = (
-            _serve_pin_image(recipe, http_cache_control)
-            if pin
-            else _serve_image_variant(recipe, variant_width, http_cache_control)
-        )
+        if pin:
+            derived_response = _serve_pin_image(recipe, http_cache_control)
+        else:
+            derived_response = _serve_image_variant(recipe, variant_width, http_cache_control)
         if derived_response is not None:
             return derived_response
         # No derived image (undecodable bytes, or a GCS read failed): serve the
@@ -287,6 +321,7 @@ __all__ = [
     "_image_mimetype",
     "_load_stored_image_bytes",
     "_run_image_url_migration",
+    "_serve_crop_image",
     "_serve_derived_image",
     "_serve_image_variant",
     "_serve_pin_image",
@@ -301,13 +336,16 @@ __all__ = [
     "get_recipe_status",
     "invalidate_recipe",
     "list_recipes_missing_images",
+    "make_crop_variant",
     "make_pin_variant",
     "make_webp_variant",
     "migrate_image_urls",
+    "parse_crop",
     "parse_pin_flag",
     "parse_variant_width",
     "queue_recipe_generation",
     "queue_recipe_image",
+    "recipe_image_crop_key",
     "recipe_image_key",
     "recipe_image_pin_key",
     "recipe_image_variant_key",
