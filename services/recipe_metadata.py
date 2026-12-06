@@ -554,6 +554,9 @@ def fill_cuisine(
             if fresh.cuisine is not None:
                 stored: str = fresh.cuisine
                 return stored
+            # The freshness read opened a transaction; release its pooled
+            # connection before the model request, which can take minutes.
+            db.session.commit()
             text = attempt_generation(client, DEFAULT_MODEL, _cuisine_prompt(inputs))
             cuisine = parse_model_cuisine(text)
             if cuisine is None:
