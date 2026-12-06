@@ -116,6 +116,7 @@ from services.public_seo import (
     _tag_labels,
     _trim_to_words,
 )
+from services.public_step_images import step_sketches
 from services.recipe_metadata import SITE_TITLE_SUFFIX, metadata_for_page
 from services.tag_hubs import (
     HUBS_BY_SLUG,
@@ -221,6 +222,7 @@ def show_public_recipe(slug):
     # line only and leaves the rest of the page as it was.
     feedback = public_feedback_summary(recipe)
     rating = aggregate_rating_json_ld(feedback)
+    sketches = step_sketches(recipe, instructions)  # KAN-472: stored sketches only
 
     return render_template(
         "public/recipe.html",
@@ -243,8 +245,9 @@ def show_public_recipe(slug):
         description=description,
         ingredient_groups=_recipe_ingredient_groups(data),
         instructions=instructions,
+        step_sketches=sketches,
         tags=tags,
-        recipe_json_ld=_recipe_json_ld(recipe, canonical_url, image_url, cuisine, rating),
+        recipe_json_ld=_recipe_json_ld(recipe, canonical_url, image_url, cuisine, rating, sketches),
         feedback=feedback,
         spa_feedback_url=f"{_public_base_url()}/?feedback={recipe.slug}",
         pinterest_share_url=(

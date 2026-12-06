@@ -49,10 +49,16 @@ class PublicPagesMarkdown:
             cache_responses=False,
             # Convert the page content, not the site header and footer around
             # it. Inside it, drop what only a browser needs: the breadcrumb and
-            # the browse page's label (the eyebrow), the sort and tag form, and
-            # the template's step numbers, which the Markdown list repeats.
+            # the browse page's label (the eyebrow), the sort and tag form, the
+            # template's step numbers, which the Markdown list repeats, and a
+            # step's sketch with its show/hide control (KAN-472).
             content_selector="main",
-            strip_selectors=(".public-eyebrow", ".public-browse-filter", ".public-step-number"),
+            strip_selectors=(
+                ".public-eyebrow",
+                ".public-browse-filter",
+                ".public-step-number",
+                ".public-step-sketch",
+            ),
             # KAN-356 (R16): cooks' feedback notes are user-written text. Escape
             # stray Markdown across the page, and render each note (marked
             # ``data-md="plain"`` in the template) as literal text, so a note

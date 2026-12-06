@@ -339,18 +339,22 @@ def _recipe_json_ld(
     image_url: str | None,
     cuisine: str | None = None,
     aggregate_rating: dict[str, Any] | None = None,
+    step_sketches: list[dict[str, Any] | None] | None = None,
 ) -> dict[str, Any]:
     """The page's Recipe JSON-LD.
 
     ``cuisine`` is the stored decision for ``recipeCuisine`` (KAN-423), None
     while there is none. ``aggregate_rating`` is the cooks' feedback block
-    (KAN-356), added as built when there is one.
+    (KAN-356), added as built when there is one. ``step_sketches`` has one
+    entry per instruction (KAN-472): a step with a stored sketch carries its
+    URL as ``HowToStep.image``, and a step without one has no ``image``.
     """
     data = recipe.data or {}
     prep_minutes = _safe_minutes(data.get("prepTime"))
     cook_minutes = _safe_minutes(data.get("cookTime"))
     total_minutes = (prep_minutes or 0) + (cook_minutes or 0)
     instructions = _recipe_instructions(data)
+    sketches = step_sketches or [None] * len(instructions)
 
     ingredient_lines = [
         formatted
@@ -389,6 +393,7 @@ def _recipe_json_ld(
                 "name": _step_name(text),
                 "text": text,
                 "url": f"{canonical_url}#step-{index + 1}",
+                "image": (sketches[index] or {}).get("url"),
             }
             for index, text in enumerate(instructions)
         ]

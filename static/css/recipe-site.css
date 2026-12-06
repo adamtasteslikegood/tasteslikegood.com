@@ -661,6 +661,72 @@ img {
   line-height: var(--leading-relaxed);
 }
 
+/* KAN-472: a step's sketch sits under its text, closed until asked for. The
+   control is the <summary> of a <details>: 44px tall to be a touch target,
+   set like the site's other small labels. */
+.public-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.public-step-sketch summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--fg-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.public-step-sketch summary::-webkit-details-marker {
+  display: none;
+}
+
+.public-step-sketch summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: var(--ar-border);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.public-step-sketch[open] summary::before {
+  content: '\2212';
+}
+
+.public-step-sketch summary:hover {
+  text-decoration: underline;
+}
+
+.public-step-sketch summary:focus-visible {
+  outline: 2px solid var(--ar-black);
+  outline-offset: 2px;
+}
+
+.public-step-sketch[open] .public-step-sketch-show,
+.public-step-sketch:not([open]) .public-step-sketch-hide {
+  display: none;
+}
+
+.public-step-sketch img {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-bottom: var(--space-2);
+  border: var(--ar-border);
+  background: var(--bg-surface);
+}
+
 .public-recipe-notes {
   background: var(--color-accent-bg);
 }

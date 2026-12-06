@@ -42,6 +42,7 @@ from services.image_variants import (
     parse_pin_flag,
     parse_variant_width,
 )
+from services.public_step_images import parse_step_version, serve_step_image
 from utils.admin_auth import require_admin
 from utils.cache_utils import (
     TTL_IMAGE,
@@ -160,7 +161,9 @@ def serve_recipe_image(recipe_id):
     ``?w=400|600|800|1200`` (KAN-271, KAN-371) returns a WebP resized to that exact width —
     see ``_serve_image_variant``. Any other ``w`` is a 400. ``?pin=1``
     (KAN-284) returns the 1000x1500 Pinterest pin JPEG; ``pin`` with ``w``, or
-    any other ``pin`` value, is a 400.
+    any other ``pin`` value, is a 400. ``?step=<version>`` (KAN-472) returns one
+    step's sketch as a JPEG under the same access rules; it cannot be combined
+    with ``w`` or ``pin``.
     """
     # Public recipes bypass ownership scoping so unauthenticated SSR pages
     # and crawlers can still load the image.
@@ -179,6 +182,12 @@ def serve_recipe_image(recipe_id):
         return jsonify({"error": "Unsupported pin value"}), 400
     if pin and variant_width is not None:
         return jsonify({"error": "pin and w cannot be combined"}), 400
+    try:
+        step_version = parse_step_version(request.args.get("step"))
+    except ValueError:
+        return jsonify({"error": "Unsupported step value"}), 400
+    if step_version and (pin or variant_width is not None):
+        return jsonify({"error": "step cannot be combined with w or pin"}), 400
 
     recipe = Recipe.query.filter_by(id=recipe_id).first()
     if recipe is None:
@@ -194,6 +203,9 @@ def serve_recipe_image(recipe_id):
         recipe = db_recipe_repository.get_recipe_by_id(recipe_id, user_id, guest_session_id)
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
+
+    if step_version:
+        return serve_step_image(recipe, step_version, http_cache_control)
 
     # Cache lookup must stay below the access check: the key is global
     # (same image for everyone), so serving on a hit without the check
