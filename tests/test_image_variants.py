@@ -680,6 +680,16 @@ def test_json_ld_image_crops_follow_saved_copy_source(app, client):
     _assert_image_crops(client, client.get("/r/saved-crop"), source_id)
 
 
+def test_json_ld_omits_image_without_a_hero(app, client):
+    db.session.add(
+        Recipe(id=str(uuid.uuid4()), name="No photo", slug="no-photo", is_public=True, data={})
+    )
+    db.session.commit()
+    page = client.get("/r/no-photo")
+    assert page.status_code == 200
+    assert "image" not in _recipe_markup(page.get_data(as_text=True))
+
+
 def test_image_crops_cannot_serve_new_bytes_under_an_old_version(app, client):
     recipe_id = _add_image_recipe("crop-regenerated", _jpeg())
     url = _assert_image_crops(client, client.get("/r/crop-regenerated"), recipe_id)[0]
