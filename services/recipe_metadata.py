@@ -514,6 +514,22 @@ def parse_model_cuisine(text: str) -> Optional[str]:
     return _CUISINE_BY_ANSWER.get(answer) or _CUISINE_BY_ANSWER.get(answer.replace(" ", "-"))
 
 
+def _store_cuisine_once(row_id: int, cuisine: str) -> Optional[str]:
+    """Atomically store the first cuisine decision and return the winner."""
+    RecipeMetadata.query.filter(
+        RecipeMetadata.id == row_id,
+        RecipeMetadata.cuisine.is_(None),
+    ).update({"cuisine": cuisine}, synchronize_session=False)
+    db.session.commit()
+    # The bulk update deliberately bypasses the identity map. Reload so a
+    # caller holding a stale row gets the decision that actually won.
+    db.session.expire_all()
+    fresh = db.session.get(RecipeMetadata, row_id)
+    stored = fresh.cuisine if fresh is not None else None
+    db.session.commit()
+    return stored
+
+
 def fill_cuisine(
     row: RecipeMetadata, inputs: dict[str, Any], *, use_model: bool = True
 ) -> Optional[str]:
@@ -565,22 +581,10 @@ def fill_cuisine(
                     sanitize_log_value(recipe_id),
                 )
                 return None
-            fresh = db.session.get(RecipeMetadata, row_id)
-            if fresh is None:
-                return None
-            if fresh.cuisine is not None:
-                # Written meanwhile by a person, or after an expired claim:
-                # theirs stands.
-                stored = fresh.cuisine
-                return stored
-            fresh.cuisine = cuisine
-            db.session.commit()
-            return cuisine
+            return _store_cuisine_once(row_id, cuisine)
         finally:
             safe_compare_delete(claim, token)
-    row.cuisine = cuisine
-    db.session.commit()
-    return cuisine
+    return _store_cuisine_once(row.id, cuisine)
 
 
 def _model_prompt(inputs: dict[str, Any]) -> str:
