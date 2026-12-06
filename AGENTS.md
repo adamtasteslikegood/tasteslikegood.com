@@ -61,6 +61,7 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
   - `AskUserQuestion` → `ask_question`
 
   Tool names follow the [official supported-tools list](https://antigravity.google/docs/hooks#supported-tools).
+
 - **Gemini CLI (`gemini`):** Reads `GEMINI.md` and loads skills from
   `~/.gemini/skills/` and `.agents/skills/`. In GitHub Actions
   (`run-gemini-cli`), `GEMINI_CLI_TRUST_WORKSPACE: 'true'` is required.
