@@ -91,6 +91,14 @@ class Food:
     portions: Mapping[str, float]
     portions_from: Mapping[str, str]
     product: Optional[str] = None
+    # A dry staple (lentils, rice, pasta): a line that says "cooked" is not this food.
+    dry: bool = False
+    # Canned in liquid that is poured away: a drained line is not the listed weight.
+    canned: bool = False
+    # The drained food's key, and the share of a listed can weight that is eaten
+    # (None when no source states it: a drained line by weight then has no answer).
+    drained_food: Optional[str] = None
+    drained_share: Optional[float] = None
 
 
 @dataclass(frozen=True)
@@ -287,6 +295,10 @@ def _food(
         portions=portions,
         portions_from=portions_from,
         product=record.get("product"),
+        dry=bool(spec.get("dry")),
+        canned=bool(spec.get("canned")),
+        drained_food=(spec.get("drained") or {}).get("food"),
+        drained_share=(spec.get("drained") or {}).get("share"),
     )
 
 
@@ -315,6 +327,12 @@ def load_tables() -> Tables:
                 if not normalised or normalised in names:
                     raise TableError(f"{key}: name {name!r} is empty or already mapped")
                 names[normalised] = Match(food, stand_in)
+    for food in foods.values():
+        if food.drained_food is None:
+            continue
+        share = food.drained_share
+        if food.drained_food not in foods or (share is not None and not 0 < share <= 1):
+            raise TableError(f"{food.key}: drained form {food.drained_food!r} is not declared")
     not_food = frozenset(normalise_name(n, ignored) for n in ingredient_map.get("not_food", []))
     if not_food & names.keys():
         raise TableError(f"both a food and not a food: {sorted(not_food & names.keys())}")

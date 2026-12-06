@@ -292,6 +292,39 @@
     }
    ]
   },
+  "167767": {
+   "description": "Pineapple, canned, juice pack, drained",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 60.0,
+    "protein_g": 0.51,
+    "fat_g": 0.11,
+    "saturated_fat_g": 0.008,
+    "carbohydrate_g": 15.56,
+    "fiber_g": 1.3,
+    "sugars_g": 14.26,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chunks",
+     "g": 181.0
+    },
+    {
+     "label": "1 cup, crushed",
+     "g": 195.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 162.0
+    },
+    {
+     "label": "1 spear",
+     "g": 26.0
+    }
+   ]
+  },
   "167959": {
    "description": "Snacks, popcorn, air-popped",
    "data_type": "sr_legacy_food",
@@ -990,6 +1023,26 @@
     {
      "label": "1 pepper",
      "g": 14.0
+    }
+   ]
+  },
+  "168577": {
+   "description": "Peppers, chili, green, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 21.0,
+    "protein_g": 0.72,
+    "fat_g": 0.27,
+    "saturated_fat_g": 0.028,
+    "carbohydrate_g": 4.6,
+    "fiber_g": 1.7,
+    "sodium_mg": 397.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 139.0
     }
    ]
   },
@@ -1761,6 +1814,31 @@
     }
    ]
   },
+  "169330": {
+   "description": "Broccoli, flower clusters, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 28.0,
+    "protein_g": 2.98,
+    "fat_g": 0.35,
+    "saturated_fat_g": 0.054,
+    "carbohydrate_g": 5.06,
+    "fiber_g": 2.3,
+    "sugars_g": 1.48,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 cup flowerets",
+     "g": 71.0
+    },
+    {
+     "label": "1 floweret",
+     "g": 11.0
+    }
+   ]
+  },
   "169384": {
    "description": "Tomatoes, sun-dried, packed in oil, drained",
    "data_type": "sr_legacy_food",
@@ -2039,6 +2117,27 @@
     {
      "label": "1 cup",
      "g": 315.0
+    }
+   ]
+  },
+  "169697": {
+   "description": "Cornmeal, whole-grain, yellow",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 362.0,
+    "protein_g": 8.12,
+    "fat_g": 3.59,
+    "saturated_fat_g": 0.505,
+    "carbohydrate_g": 76.89,
+    "fiber_g": 7.3,
+    "sugars_g": 0.64,
+    "sodium_mg": 35.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 122.0
     }
    ]
   },
@@ -5225,6 +5324,31 @@
     }
    ]
   },
+  "172421": {
+   "description": "Lentils, mature seeds, cooked, boiled, without salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 116.0,
+    "protein_g": 9.02,
+    "fat_g": 0.38,
+    "saturated_fat_g": 0.053,
+    "carbohydrate_g": 20.13,
+    "fiber_g": 7.9,
+    "sugars_g": 1.8,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 198.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 12.3
+    }
+   ]
+  },
   "172428": {
    "description": "Peas, green, split, mature seeds, raw",
    "data_type": "sr_legacy_food",
@@ -5272,6 +5396,31 @@
     {
      "label": "0.2 block",
      "g": 91.0
+    }
+   ]
+  },
+  "172470": {
+   "description": "Peanut butter, smooth style, without salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 598.0,
+    "protein_g": 22.21,
+    "fat_g": 51.36,
+    "saturated_fat_g": 10.325,
+    "carbohydrate_g": 22.31,
+    "fiber_g": 5.0,
+    "sugars_g": 10.49,
+    "sodium_mg": 17.0
+   },
+   "portions": [
+    {
+     "label": "2 tbsp",
+     "g": 32.0
+    },
+    {
+     "label": "1 cup",
+     "g": 258.0
     }
    ]
   },
@@ -5790,24 +5939,28 @@
     }
    ]
   },
-  "173800": {
-   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids",
+  "173801": {
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water",
    "data_type": "sr_legacy_food",
    "release": "2018-04",
    "per_100g": {
-    "kcal": 139.0,
-    "protein_g": 7.05,
-    "fat_g": 2.77,
-    "saturated_fat_g": 0.214,
-    "carbohydrate_g": 22.53,
-    "fiber_g": 6.4,
-    "sugars_g": 4.01,
-    "sodium_mg": 246.0
+    "kcal": 138.0,
+    "protein_g": 7.04,
+    "fat_g": 2.47,
+    "saturated_fat_g": 0.213,
+    "carbohydrate_g": 22.87,
+    "fiber_g": 6.3,
+    "sugars_g": 4.0,
+    "sodium_mg": 212.0
    },
    "portions": [
     {
-     "label": "1 can drained",
-     "g": 253.0
+     "label": "1 can drained, rinsed",
+     "g": 254.0
+    },
+    {
+     "label": "1 cup drained, rinsed",
+     "g": 152.0
     }
    ]
   },
@@ -6780,6 +6933,30 @@
     }
    ]
   },
+  "175206": {
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, solids and liquids",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 88.0,
+    "protein_g": 4.92,
+    "fat_g": 1.95,
+    "saturated_fat_g": 0.204,
+    "carbohydrate_g": 13.49,
+    "fiber_g": 4.4,
+    "sodium_mg": 278.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 240.0
+    },
+    {
+     "label": "1 can (total can contents)",
+     "g": 448.0
+    }
+   ]
+  },
   "175215": {
    "description": "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D",
    "data_type": "sr_legacy_food",
@@ -6801,27 +6978,6 @@
     }
    ]
   },
-  "175254": {
-   "description": "Lentils, mature seeds, cooked, boiled, with salt",
-   "data_type": "sr_legacy_food",
-   "release": "2018-04",
-   "per_100g": {
-    "kcal": 114.0,
-    "protein_g": 9.02,
-    "fat_g": 0.38,
-    "saturated_fat_g": 0.053,
-    "carbohydrate_g": 19.54,
-    "fiber_g": 7.9,
-    "sugars_g": 1.8,
-    "sodium_mg": 238.0
-   },
-   "portions": [
-    {
-     "label": "1 cup",
-     "g": 198.0
-    }
-   ]
-  },
   "1105547": {
    "description": "Apples, honeycrisp, with skin, raw",
    "data_type": "foundation_food",
@@ -6836,6 +6992,21 @@
     "sodium_mg": 0.0
    },
    "portions": []
+  },
+  "2003599": {
+   "description": "Mushroom, king oyster",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 46.3951,
+    "protein_g": 2.40625,
+    "fat_g": 0.3075,
+    "carbohydrate_g": 8.50065,
+    "fiber_g": 3.009,
+    "sodium_mg": 0.7713
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
   },
   "2257046": {
    "description": "Oat milk, unsweetened, plain, refrigerated",
@@ -6894,6 +7065,21 @@
     "carbohydrate_g": 68.65755,
     "fiber_g": 10.42,
     "sodium_mg": 0.6675
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
+  },
+  "2644285": {
+   "description": "Beans, black, canned, sodium added, drained and rinsed",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 118.361,
+    "protein_g": 6.9125,
+    "fat_g": 1.273,
+    "carbohydrate_g": 19.8135,
+    "fiber_g": 6.688,
+    "sodium_mg": 217.9
    },
    "portions": [],
    "energy_nutrient_id": 2047

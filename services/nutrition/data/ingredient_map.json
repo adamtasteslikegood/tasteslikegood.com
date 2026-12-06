@@ -360,23 +360,29 @@
    "group": "oil",
    "names": [
     "vegetable oil",
+    "soybean oil",
+    "high heat vegetable oil"
+   ],
+   "stand_in_for": [
     "neutral oil",
     "neutral cooking oil",
     "cooking oil",
-    "high heat vegetable oil",
     "high heat neutral oil",
     "neutral frying oil",
     "high smoke point oil",
-    "canola or vegetable oil for frying",
-    "neutral cooking oil spray",
-    "soybean oil"
+    "neutral cooking oil spray"
    ]
   },
   "canola_oil": {
    "fdc_id": 172336,
+   "label": "canola oil",
    "group": "oil",
    "names": [
     "canola oil"
+   ],
+   "stand_in_for": [
+    "canola or vegetable oil for frying",
+    "canola or vegetable oil"
    ]
   },
   "sesame_oil": {
@@ -423,8 +429,6 @@
    "names": [
     "vegan butter",
     "vegan buttery spread",
-    "unsalted vegan butter",
-    "cold unsalted vegan butter",
     "vegan butter spread"
    ],
    "stand_in_for": [
@@ -496,8 +500,19 @@
    "fdc_id": 168867,
    "names": [
     "yellow cornmeal",
-    "cornmeal",
-    "stone ground yellow cornmeal"
+    "cornmeal"
+   ]
+  },
+  "cornmeal_whole_grain": {
+   "fdc_id": 169697,
+   "label": "whole-grain yellow cornmeal",
+   "names": [
+    "whole grain yellow cornmeal",
+    "whole grain cornmeal"
+   ],
+   "stand_in_for": [
+    "stone ground yellow cornmeal",
+    "stone ground cornmeal"
    ]
   },
   "buckwheat_flour": {
@@ -648,7 +663,6 @@
     "rich vegetable broth"
    ],
    "stand_in_for": [
-    "low sodium vegetable broth",
     "vegan 'no chicken' or rich vegetable broth",
     "vegan 'no chicken' broth"
    ]
@@ -657,11 +671,11 @@
    "fdc_id": 174277,
    "label": "soy sauce",
    "names": [
-    "soy sauce",
-    "dark soy sauce"
+    "soy sauce"
    ],
    "stand_in_for": [
-    "soy sauce or tamari"
+    "soy sauce or tamari",
+    "dark soy sauce"
    ]
   },
   "tamari": {
@@ -672,7 +686,8 @@
     "gluten free tamari"
    ],
    "stand_in_for": [
-    "tamari or soy sauce"
+    "tamari or soy sauce",
+    "tamari or low sodium soy sauce"
    ]
   },
   "soy_sauce_low_sodium": {
@@ -683,7 +698,6 @@
     "reduced sodium soy sauce"
    ],
    "stand_in_for": [
-    "tamari or low sodium soy sauce",
     "low sodium tamari or soy sauce",
     "low sodium tamari"
    ]
@@ -848,6 +862,15 @@
     "natural peanut butter"
    ]
   },
+  "peanut_butter_unsalted": {
+   "fdc_id": 172470,
+   "label": "peanut butter without salt",
+   "names": [
+    "unsalted peanut butter",
+    "unsalted creamy peanut butter",
+    "unsalted smooth peanut butter"
+   ]
+  },
   "jam": {
    "fdc_id": 169641,
    "names": [
@@ -963,13 +986,20 @@
    "fdc_id": 170182,
    "label": "pecans",
    "names": [
-    "pecans",
-    "pecan halves"
+    "pecans"
    ],
    "stand_in_for": [
     "pecans or walnuts"
    ],
    "volume": "1 cup, chopped"
+  },
+  "pecan_halves": {
+   "fdc_id": 170182,
+   "label": "pecans",
+   "names": [
+    "pecan halves"
+   ],
+   "volume": "1 cup, halves"
   },
   "walnuts": {
    "fdc_id": 170187,
@@ -981,6 +1011,10 @@
   },
   "black_beans_canned": {
    "fdc_id": 175188,
+   "canned": true,
+   "drained": {
+    "food": "black_beans_drained"
+   },
    "label": "canned black beans",
    "names": [
     "canned black beans"
@@ -989,8 +1023,22 @@
     "black beans"
    ]
   },
+  "black_beans_drained": {
+   "fdc_id": 2644285,
+   "label": "canned black beans, drained and rinsed",
+   "names": [
+    "drained black beans",
+    "drained canned black beans",
+    "rinsed black beans"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 172,
+    "source": "FoodData Central SR Legacy 173735 (black beans, cooked, boiled): 1 cup = 172 g"
+   }
+  },
   "lentils_cooked": {
-   "fdc_id": 175254,
+   "fdc_id": 172421,
    "label": "cooked lentils",
    "names": [
     "cooked lentils",
@@ -1003,6 +1051,7 @@
   },
   "lentils_dry": {
    "fdc_id": 172420,
+   "dry": true,
    "label": "dry lentils",
    "names": [
     "dry lentils",
@@ -1018,6 +1067,7 @@
   },
   "red_lentils_dry": {
    "fdc_id": 174284,
+   "dry": true,
    "names": [
     "red lentils",
     "dry split red lentils",
@@ -1054,7 +1104,8 @@
     "vegan chocolate chips",
     "vegan dark chocolate chips",
     "vegan semi sweet chocolate chips",
-    "dairy free chocolate chips"
+    "dairy free chocolate chips",
+    "dark chocolate chips"
    ],
    "volume": "1 cup chips (6 oz package)"
   },
@@ -1336,10 +1387,21 @@
   "broccoli": {
    "fdc_id": 170379,
    "names": [
-    "broccoli florets",
     "broccoli"
    ],
    "volume": "1 cup chopped"
+  },
+  "broccoli_florets": {
+   "fdc_id": 169330,
+   "label": "broccoli florets",
+   "names": [
+    "broccoli florets",
+    "fresh broccoli florets"
+   ],
+   "volume": "1 cup flowerets",
+   "portions": {
+    "each": "1 floweret"
+   }
   },
   "mushrooms_cremini": {
    "fdc_id": 168434,
@@ -1527,11 +1589,6 @@
    "names": [
     "medjool dates"
    ],
-   "volume": {
-    "unit": "cup",
-    "g": 147,
-    "source": "FoodData Central SR Legacy 171726 (dates, deglet noor): 1 cup, chopped = 147 g"
-   },
    "portions": {
     "each": "1 date, pitted"
    }
@@ -1648,14 +1705,11 @@
    "names": [
     "frozen raspberries"
    ],
-   "volume": {
-    "unit": "cup",
-    "g": 123,
-    "source": "FoodData Central SR Legacy 167755 (raspberries, raw): 1 cup = 123 g"
-   }
+   "volume": "1 cup, unthawed"
   },
   "pasta_dry": {
    "fdc_id": 169736,
+   "dry": true,
    "label": "dry pasta",
    "names": [
     "ziti pasta",
@@ -1697,6 +1751,7 @@
   },
   "rice_white_dry": {
    "fdc_id": 168877,
+   "dry": true,
    "label": "long-grain white rice, dry",
    "names": [
     "jasmine white rice",
@@ -1717,6 +1772,7 @@
   },
   "rice_parboiled_dry": {
    "fdc_id": 169707,
+   "dry": true,
    "names": [
     "parboiled rice"
    ]
@@ -1762,6 +1818,18 @@
    ],
    "volume": "1 cup, chunks"
   },
+  "pineapple_canned": {
+   "fdc_id": 167767,
+   "label": "canned pineapple, drained",
+   "names": [
+    "canned pineapple chunks",
+    "drained pineapple chunks",
+    "canned pineapple",
+    "drained pineapple",
+    "canned pineapple chunks in juice"
+   ],
+   "volume": "1 cup, chunks"
+  },
   "dill_pickles": {
    "fdc_id": 168558,
    "names": [
@@ -1783,6 +1851,7 @@
   },
   "chickpeas_dry": {
    "fdc_id": 173756,
+   "dry": true,
    "names": [
     "dried chickpeas",
     "dry chickpeas"
@@ -1790,6 +1859,7 @@
   },
   "white_beans_canned": {
    "fdc_id": 175204,
+   "canned": true,
    "label": "canned white beans",
    "names": [
     "cannellini beans",
@@ -1811,6 +1881,7 @@
   },
   "great_northern_dry": {
    "fdc_id": 175190,
+   "dry": true,
    "names": [
     "dry great northern beans",
     "dried great northern beans"
@@ -1953,6 +2024,7 @@
   },
   "hearts_of_palm": {
    "fdc_id": 168569,
+   "canned": true,
    "names": [
     "hearts of palm",
     "canned hearts of palm"
@@ -2006,10 +2078,13 @@
   },
   "pumpkin_seeds": {
    "fdc_id": 170556,
+   "label": "pumpkin seed kernels",
    "names": [
     "pumpkin seeds",
-    "raw pumpkin seeds",
-    "pepitas"
+    "pepitas",
+    "shelled pumpkin seeds",
+    "hulled pumpkin seeds",
+    "raw pepitas"
    ]
   },
   "sunflower_seeds": {
@@ -2091,12 +2166,12 @@
    "fdc_id": 174924,
    "label": "white bread",
    "names": [
-    "sandwich bread",
     "white sandwich bread",
     "white bread"
    ],
    "stand_in_for": [
-    "bread"
+    "bread",
+    "sandwich bread"
    ],
    "portions": {
     "slice": "1 slice, large"
@@ -2205,6 +2280,7 @@
   },
   "couscous_dry": {
    "fdc_id": 169699,
+   "dry": true,
    "label": "dry couscous",
    "names": [
     "couscous"
@@ -2349,13 +2425,18 @@
   },
   "oyster_mushrooms": {
    "fdc_id": 168580,
-   "label": "oyster mushrooms",
    "names": [
     "oyster mushrooms"
-   ],
-   "stand_in_for": [
+   ]
+  },
+  "king_oyster_mushrooms": {
+   "fdc_id": 2003599,
+   "label": "king oyster mushrooms",
+   "names": [
     "king trumpet mushrooms",
-    "king oyster mushrooms"
+    "king oyster mushrooms",
+    "king trumpet mushroom",
+    "king oyster mushroom"
    ]
   },
   "coconut_cream": {
@@ -2378,11 +2459,19 @@
     "each": "1 pepper"
    }
   },
+  "green_chiles_canned": {
+   "fdc_id": 168577,
+   "label": "canned green chiles",
+   "names": [
+    "canned green chilies",
+    "canned green chiles",
+    "canned green chili"
+   ]
+  },
   "plums": {
    "fdc_id": 169949,
    "names": [
-    "plums",
-    "wild plums"
+    "plums"
    ],
    "volume": "1 cup, sliced",
    "portions": {
@@ -2390,13 +2479,35 @@
    }
   },
   "chickpeas_canned": {
-   "fdc_id": 173800,
-   "label": "canned chickpeas",
+   "fdc_id": 175206,
+   "canned": true,
+   "drained": {
+    "food": "chickpeas_drained",
+    "share": 0.567,
+    "source": "FoodData Central SR Legacy 175206 (chickpeas, canned, solids and liquids): 1 can (total can contents) = 448 g; SR Legacy 173801 (chickpeas, canned, drained, rinsed): 1 can drained, rinsed = 254 g"
+   },
+   "label": "canned chickpeas with their liquid",
    "names": [
     "chickpeas",
     "canned chickpeas",
     "garbanzo beans"
-   ]
+   ],
+   "portions": {
+    "can": "1 can (total can contents)"
+   }
+  },
+  "chickpeas_drained": {
+   "fdc_id": 173801,
+   "label": "canned chickpeas, drained and rinsed",
+   "names": [
+    "drained chickpeas",
+    "drained canned chickpeas",
+    "rinsed chickpeas"
+   ],
+   "volume": "1 cup drained, rinsed",
+   "portions": {
+    "can": "1 can drained, rinsed"
+   }
   },
   "pineapple_juice": {
    "fdc_id": 168187,
@@ -2421,7 +2532,7 @@
    "names": [
     "raisins"
    ],
-   "volume": "1 cup, packed"
+   "volume": "1 cup (not packed)"
   },
   "chia_seeds": {
    "fdc_id": 170554,
@@ -2517,12 +2628,7 @@
    "names": [
     "vegan mini marshmallows",
     "mini vegan marshmallows"
-   ],
-   "volume": {
-    "unit": "cup",
-    "g": 50,
-    "source": "FoodData Central SR Legacy 167995 (Candies, marshmallows): 1 cup of miniature = 50 g"
-   }
+   ]
   },
   "vegan_deli_slices": {
    "fdc_id": 2632223,
@@ -2547,6 +2653,7 @@
   },
   "rice_noodles_dry": {
    "fdc_id": 169742,
+   "dry": true,
    "label": "dry rice noodles",
    "names": [
     "flat rice noodles",
@@ -2793,6 +2900,7 @@
   },
   "split_peas_dry": {
    "fdc_id": 172428,
+   "dry": true,
    "label": "dry split peas",
    "names": [
     "dry yellow split peas",

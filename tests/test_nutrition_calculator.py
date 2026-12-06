@@ -253,6 +253,102 @@ def test_nutrition_boiling_or_simmering_liquid_emits_nothing():
         assert compute(recipe(4, dry=[gluten], wet=[line]))["status"] == "ok", line
 
 
+def counted(line, servings=1):
+    result = compute(recipe(servings, a=[line]))
+    assert result["status"] == "ok", result
+    return result["lines"][0]
+
+
+@pytest.mark.parametrize(
+    "line, food",
+    [
+        (ing("Peanut butter", 1, "Tbsp", "creamy, unsalted"), "peanut_butter_unsalted"),
+        (ing("Soy sauce", 1, "Tbsp", "reduced-sodium"), "soy_sauce_low_sodium"),
+        (ing("Diced green chilies (canned)", 4, "oz"), "green_chiles_canned"),
+        (ing("Brown lentils", 1.5, "cup", "Cooked and well-drained"), "lentils_cooked"),
+        (ing("White rice", 2, "cup", "cooked"), "rice_white_cooked"),
+        (ing("Brown lentils", 1, "cup", "rinsed"), "lentils_dry"),
+        (ing("Raw cashews", 1, "cup", "soaked for 30 minutes, then drained"), "cashews"),
+    ],
+)
+def test_nutrition_notes_can_name_a_more_specific_food(line, food):
+    assert counted(line)["food"] == food
+
+
+def test_nutrition_low_sodium_or_unsalted_line_never_counts_the_salted_food():
+    flour = ing("All-purpose flour", 1, "cup")
+
+    for line in [
+        ing("Vegetable broth", 4, "cup", "low-sodium"),
+        ing("Vegetable broth", 2, "cup", "low sodium preferred"),
+        ing("Vegetable broth", 1.25, "cup", "unsalted or low-sodium"),
+        ing("Vegan butter", 4, "Tbsp", "unsalted"),
+        ing("Vegetable broth (no salt added)", 1, "cup"),
+    ]:
+        assert codes(recipe(4, dry=[flour], wet=[line])) == ["sodium_variant"], line
+    assert codes(recipe(4, dry=[flour], wet=[ing("Low-sodium vegetable broth", 1, "cup")])) == [
+        "ingredient_unmatched"
+    ]
+    assert counted(ing("Vegetable broth", 1, "cup"))["food"] == "vegetable_broth"
+
+
+def test_nutrition_cooked_measure_of_a_food_mapped_only_dry_emits_nothing():
+    for line in [
+        ing("Elbow macaroni", 2, "cup", "cooked"),
+        ing("Penne pasta", 8, "oz", "cooked according to package directions"),
+        ing("Israeli couscous", 1, "cup", "pre-cooked"),
+    ]:
+        assert codes(recipe(4, a=[line])) == ["cooked_or_dry"], line
+    assert counted(ing("Spaghetti", 8, "oz", "uncooked"))["food"] == "pasta_dry"
+    assert counted(ing("Cooked spaghetti or linguine", 4, "cup"))["food"] == "pasta_cooked"
+
+
+def test_nutrition_drained_can_counts_the_drained_food_and_only_the_part_eaten():
+    """SR Legacy: a can of chickpeas is 448 g in all, 254 g once drained and rinsed."""
+    by_weight = counted(ing("Chickpeas", 15, "oz", "1 can, drained and rinsed"))
+    assert by_weight["food"] == "chickpeas_drained"
+    assert by_weight["grams"] == pytest.approx(15 * 28.349523125 * 254 / 448, rel=0.001)
+    assert by_weight["note"] == "counted as 241 g drained for the nutrition figures"
+
+    by_cup = counted(ing("Chickpeas", 1, "cup", "drained"))
+    assert (by_cup["food"], by_cup["grams"], "note" in by_cup) == ("chickpeas_drained", 152, False)
+    by_can = counted(ing("Chickpeas", 1, "can", "rinsed"))
+    assert (by_can["food"], by_can["grams"]) == ("chickpeas_drained", 254)
+
+    for notes in [None, "do not drain", "undrained, with their liquid"]:
+        whole = counted(ing("Chickpeas", 15, "oz", notes))
+        assert (whole["food"], "note" in whole) == ("chickpeas_canned", False)
+        assert whole["grams"] == pytest.approx(425.24, abs=0.01)
+
+
+def test_nutrition_drained_can_with_no_declared_drained_weight_emits_nothing():
+    for line in [
+        ing("Hearts of palm", 28, "oz", "drained, rinsed, and chopped"),
+        ing("Cannellini beans", 15, "oz", "canned, rinsed and drained"),
+        ing("Canned black beans", 15, "oz", "rinsed, drained, and patted very dry"),
+    ]:
+        assert codes(recipe(4, a=[line])) == ["drained_weight"], line
+    # A cup of drained black beans is a measure of the drained food itself.
+    by_cup = counted(ing("Black beans", 1.5, "cup", "rinsed and drained"))
+    assert (by_cup["food"], by_cup["fdc_id"], by_cup["grams"]) == (
+        "black_beans_drained",
+        "2644285",
+        258,
+    )
+
+
+def test_nutrition_line_that_uses_only_part_of_what_is_listed_emits_nothing():
+    flour = ing("All-purpose flour", 1, "cup")
+    cream = ing("Full-fat coconut milk", 14, "oz", "Chilled overnight, scoop out the solid cream")
+    brine = ing("Canned coconut milk", 1, "cup", "liquid discarded")
+
+    assert codes(recipe(4, dry=[flour], other=[cream])) == ["part_used"]
+    assert codes(recipe(4, dry=[flour], other=[brine])) == ["part_used"]
+    assert compute(recipe(4, dry=[flour], other=[ing("Coconut milk", 1, "cup", "well-shaken")]))[
+        "status"
+    ] == ("ok")
+
+
 def test_nutrition_reports_every_reason_not_only_the_first():
     data = recipe(
         None,

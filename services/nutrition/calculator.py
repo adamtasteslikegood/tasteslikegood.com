@@ -21,7 +21,7 @@ import re
 from fractions import Fraction
 from typing import Any, Mapping, Optional
 
-from services.nutrition.tables import NUTRIENTS, Food, Tables, Unit, load_tables
+from services.nutrition.tables import NUTRIENTS, Food, Match, Tables, Unit, load_tables
 
 # Oil a recipe fries in is mostly left in the pan. From this much oil on a line
 # that mentions frying, the amount eaten is unknown, so the recipe is skipped.
@@ -34,6 +34,24 @@ _SIZE_WORDS = ("small", "medium", "large")
 # for boiling" does not match: there the stated amount is the part that is eaten.
 _COOKING_LIQUID = re.compile(r"^\W*for (?:par)?(?:boiling|simmering|poaching|brining|blanching)\b")
 
+# A word in the notes, or in brackets in the name, that names a more specific
+# food: "vegetable broth (low-sodium)" is looked up as "low sodium vegetable
+# broth" first. With no such entry the plain name stands, except for the two
+# sodium words: the salted food's figures are not the low-sodium food's.
+_QUALIFIERS = (
+    ("low sodium", re.compile(r"\b(?:low|reduced|lower)[- ]sodium\b")),
+    ("unsalted", re.compile(r"\b(?:unsalted|no salt added)\b")),
+    ("canned", re.compile(r"\bcanned\b")),
+    ("drained", re.compile(r"\b(?:drained|rinsed)\b")),
+    ("cooked", re.compile(r"\b(?:pre-?)?cooked\b")),
+)
+# Notes that say only part of the listed amount ends up in the dish.
+_PART_USED = re.compile(r"\b(?:scoop(?:ed)? out|discard\w*)\b")
+_SODIUM_QUALIFIERS = ("low sodium", "unsalted")
+_COOKED = re.compile(r"\b(?:pre-?)?cooked\b")
+_DRAINED = re.compile(r"\b(?:drain(?:ed)?|rinsed?)\b")
+_UNDRAINED = re.compile(r"\b(?:undrained|(?:not|don't|without) (?:drain|rins)\w*)\b")
+
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
     "no_ingredients": "no ingredient that counts",
@@ -44,6 +62,10 @@ REASON_TEXT = {
     "unit_not_convertible": "no declared weight for this unit of this food",
     "frying_oil": "frying oil: the amount absorbed is unknown",
     "cooking_liquid": "used for boiling or simmering: the amount eaten is unknown",
+    "cooked_or_dry": "listed as cooked, but only the dry food is in the map",
+    "drained_weight": "canned and drained: the weight eaten is unknown",
+    "part_used": "only part of the listed amount is used: the amount eaten is unknown",
+    "sodium_variant": "low-sodium or unsalted, but only the salted food is in the map",
 }
 
 
@@ -112,6 +134,35 @@ def _skip(code: str, name: str = "", detail: str = "") -> dict[str, str]:
     return {k: v for k, v in reason.items() if v}
 
 
+def _refine(
+    tables: Tables, name: str, said: str, base: Match, unit: Unit
+) -> tuple[Optional[Match], Optional[float], Optional[str]]:
+    """The food the line's own words narrow it to, and the share of a listed weight eaten.
+
+    ``said`` is the name and the notes. Returns ``(None, None, reason)`` when the
+    words rule the mapped food out and nothing declared takes its place.
+    """
+    food = base.food
+    if food.canned and _DRAINED.search(said) and not _UNDRAINED.search(said):
+        by_weight = unit.kind == "weight"
+        if food.drained_food is None or (by_weight and food.drained_share is None):
+            return None, None, "drained_weight"
+        drained = Match(tables.foods[food.drained_food], base.stand_in)
+        return drained, (food.drained_share if by_weight else 1.0), None
+    plain = tables.normalise(name)
+    for qualifier, pattern in _QUALIFIERS:
+        if not pattern.search(said) or qualifier in plain:
+            continue
+        found = tables.match(f"{qualifier} {name}")
+        if found is not None:
+            return found, 1.0, None
+        if qualifier in _SODIUM_QUALIFIERS:
+            return None, None, "sodium_variant"  # the salted food would overstate sodium
+    if food.dry and _COOKED.search(said):
+        return None, None, "cooked_or_dry"
+    return base, 1.0, None
+
+
 def _line(
     tables: Tables, ingredient: Mapping[str, Any], servings: int
 ) -> tuple[Optional[dict[str, Any]], Optional[dict[str, str]]]:
@@ -119,14 +170,14 @@ def _line(
     name = str(ingredient.get("name", "") or "").strip()
     if tables.is_not_food(name):
         return {"name": name, "grams": 0.0}, None
-    match = tables.match(name)
-    if match is None:
+    said = f"{name} {ingredient.get('notes') or ''}".lower()
+    base = tables.match(name)
+    if base is None:
         words = tables.normalise(name).split()
         if words and words[0] in _SIZE_WORDS:
-            match = tables.match(" ".join(words[1:]))  # "small yellow onion" is an onion
-    if match is None:
+            base = tables.match(" ".join(words[1:]))  # "small yellow onion" is an onion
+    if base is None:
         return None, _skip("ingredient_unmatched", name)
-    food = match.food
     amount = _amount(ingredient.get("amount"))
     if amount is None:
         return None, _skip("amount_unparseable", name, repr(ingredient.get("amount")))
@@ -134,15 +185,18 @@ def _line(
     unit = tables.unit(raw_unit if raw_unit is not None else "")
     if unit is None:
         return None, _skip("unit_unknown", name, str(raw_unit))
+    match, share, problem = _refine(tables, name, said, base, unit)
+    if match is None or share is None:
+        return None, _skip(problem or "ingredient_unmatched", name)
+    food = match.food
     if unit.kind == "count" and unit.name == "each":
         # "2 qty Large yellow onions" are two large onions, not two medium ones.
         sizes = [word for word in _SIZE_WORDS if word in tables.normalise(name).split()]
         if len(sizes) == 1:
             unit = tables.units[sizes[0]]
     if unit.kind == "count" and food.group == "oil" and "spray" in tables.normalise(name).split():
-        unit = tables.units[
-            "spray"
-        ]  # "1 can of olive oil spray" is cooking spray, not a can of oil
+        # "1 can of olive oil spray" is cooking spray, not a can of oil.
+        unit = tables.units["spray"]
     line: dict[str, Any] = {"name": name, "food": food.key, "fdc_id": food.fdc_id}
     if unit.kind == "vague":
         counted = _vague(tables, food, amount, unit, servings)
@@ -153,17 +207,22 @@ def _line(
         grams = _grams(food, amount, unit)
         if grams is None:
             return None, _skip("unit_not_convertible", name, str(raw_unit))
+        if share != 1.0:
+            # A can's listed weight includes the liquid that was poured away.
+            grams *= share
+            line["note"] = f"counted as {grams:.0f} g drained for the nutrition figures"
         line["grams"] = grams
-        words = f"{name} {ingredient.get('notes') or ''}".lower()
         if (
             food.group == "oil"
             and grams >= FRYING_OIL_MIN_GRAMS
-            and any(word in words for word in _FRYING_WORDS)
+            and any(word in said for word in _FRYING_WORDS)
         ):
             return None, _skip("frying_oil", name, f"{amount:g} {raw_unit}")
         notes = str(ingredient.get("notes") or "").lower()
         if _COOKING_LIQUID.match(notes) and food.key != "water":
             return None, _skip("cooking_liquid", name, f"{amount:g} {raw_unit}")
+        if _PART_USED.search(notes) and food.key != "water":
+            return None, _skip("part_used", name, f"{amount:g} {raw_unit}")
     if match.stand_in:
         line["stand_in"] = food.label
     if food.product:

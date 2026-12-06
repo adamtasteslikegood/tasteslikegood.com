@@ -166,8 +166,8 @@ def test_nutrition_brands_picked_on_kan_424_match_their_labels():
     assert (marshmallows.fdc_id, minis.fdc_id) == ("2053512", "2020039")
     assert marshmallows.portions == {"each": 14.0, "large": 14.0}  # 2 pieces = 28 g = 100 kcal
     assert marshmallows.per_100g["kcal"] * 0.28 == pytest.approx(100, abs=0.1)
-    assert minis.grams_per_ml * cup == pytest.approx(50)  # FoodData Central: 1 cup of miniature
-    assert "SR Legacy 167995" in minis.grams_per_ml_from
+    # The label gives 18 pieces = 28 g and no cup: a cup of minis has no declared weight.
+    assert minis.grams_per_ml is None and minis.portions == {}
 
     deli = tables.match("vegan deli turkey slices").food
     assert (deli.fdc_id, deli.product) == ("2632223", "Tofurky Roasted Turk'y Deli Slices")
@@ -265,6 +265,32 @@ def test_nutrition_declared_weights_say_where_they_come_from():
     assert all(ref["g"] > 0 and "FoodData Central" in ref["source"] for ref in declared)
 
 
+def test_nutrition_drained_share_of_a_can_comes_from_two_fdc_portions():
+    """SR Legacy: one can of chickpeas is 448 g in all and 254 g drained and rinsed."""
+    tables = load_tables()
+    spec = _json("ingredient_map.json")["foods"]["chickpeas_canned"]
+    canned = tables.foods["chickpeas_canned"]
+
+    assert (canned.fdc_id, canned.canned) == ("175206", True)
+    assert canned.portions["can"] == 448
+    assert tables.foods[canned.drained_food].portions["can"] == 254
+    assert canned.drained_share == pytest.approx(254 / 448, abs=0.0005)
+    assert "FoodData Central" in spec["drained"]["source"]
+    shares = [f for f in tables.foods.values() if f.drained_share is not None]
+    assert [f.key for f in shares] == ["chickpeas_canned"]
+
+
+def test_nutrition_low_sodium_and_unsalted_foods_are_their_own_records():
+    tables = load_tables()
+
+    assert tables.match("low sodium vegetable broth") is None  # no brand chosen yet
+    assert tables.match("unsalted vegan butter") is None
+    assert tables.match("low sodium soy sauce").food.fdc_id == "172473"
+    assert tables.match("unsalted peanut butter").food.fdc_id == "172470"
+    regular, unsalted = tables.foods["peanut_butter"], tables.foods["peanut_butter_unsalted"]
+    assert regular.per_100g["sodium_mg"] > 20 * unsalted.per_100g["sodium_mg"]
+
+
 def test_nutrition_name_normalisation():
     ignored = load_tables().ignored_words
     assert normalise_name("  Extra-Firm TOFU (pressed) ", ignored) == "extra firm tofu"
@@ -310,6 +336,33 @@ def test_nutrition_map_naming_a_missing_portion_is_refused(monkeypatch, tmp_path
         lambda m: m["foods"]["garlic"]["portions"].update(clove="1 bulb"),
     )
     with pytest.raises(TableError, match="no portion '1 bulb'"):
+        load_tables()
+
+
+def test_nutrition_map_naming_an_undeclared_drained_food_is_refused(
+    monkeypatch, tmp_path, fresh_tables
+):
+    _broken(
+        monkeypatch,
+        tmp_path,
+        "ingredient_map.json",
+        lambda m: m["foods"]["chickpeas_canned"]["drained"].update(food="chickpeas_dried_out"),
+    )
+    with pytest.raises(TableError, match="drained form"):
+        load_tables()
+
+
+@pytest.mark.parametrize("share", [0, 1.2, -0.5])
+def test_nutrition_map_with_an_impossible_drained_share_is_refused(
+    monkeypatch, tmp_path, fresh_tables, share
+):
+    _broken(
+        monkeypatch,
+        tmp_path,
+        "ingredient_map.json",
+        lambda m: m["foods"]["chickpeas_canned"]["drained"].update(share=share),
+    )
+    with pytest.raises(TableError, match="drained form"):
         load_tables()
 
 
