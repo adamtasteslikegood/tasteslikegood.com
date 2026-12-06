@@ -1,4 +1,4 @@
-"""Which published recipes still have no stored cuisine (KAN-423).
+r"""Which published recipes still have no stored cuisine (KAN-423).
 
 A recipe's cuisine is decided once by the metadata engine and stored on its
 current ``recipe_metadata`` version: a name from ``CUISINES``, or ``none`` when
@@ -14,10 +14,17 @@ Locally::
 
     uv run python scripts/recipe_cuisine_report.py
 
-Against production, run the same question in Cloud SQL Studio::
+Against production, run the same question in Cloud SQL Studio. ``ws`` is the
+whitespace Python's ``str.strip()`` removes, so a tag is trimmed here exactly
+as the engine trimmed it when it stored the version's inputs::
 
+    WITH ws AS (
+      SELECT E' \t\n\x0b\f\r\x1c\x1d\x1e\x1f\u0085\u00a0\u1680\u2000\u2001\u2002\u2003'
+          || E'\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000' AS chars
+    )
     SELECT r.slug, current.cuisine
     FROM recipe r
+    CROSS JOIN ws
     LEFT JOIN LATERAL (
       SELECT m.cuisine
       FROM recipe_metadata m
@@ -36,12 +43,12 @@ Against production, run the same question in Cloud SQL Studio::
               CASE
                 WHEN jsonb_typeof(r.data::jsonb -> 'tags') = 'array'
                 THEN (
-                  SELECT coalesce(jsonb_agg(to_jsonb(btrim(e.value #>> '{}'))
+                  SELECT coalesce(jsonb_agg(to_jsonb(btrim(e.value #>> '{}', ws.chars))
                                                  ORDER BY e.ordinality), '[]'::jsonb)
                   FROM jsonb_array_elements(r.data::jsonb -> 'tags')
                        WITH ORDINALITY AS e(value, ordinality)
                   WHERE jsonb_typeof(e.value) = 'string'
-                    AND btrim(e.value #>> '{}') <> ''
+                    AND btrim(e.value #>> '{}', ws.chars) <> ''
                 )
                 ELSE '[]'::jsonb
               END

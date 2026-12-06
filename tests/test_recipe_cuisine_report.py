@@ -5,6 +5,7 @@ lists the undecided ones and exits 1 while any remain.
 """
 
 import importlib.util
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -147,3 +148,15 @@ def test_cuisine_report_site_exits_0_when_every_page_has_recipe_cuisine(monkeypa
     monkeypatch.setattr(report, "_get", lambda url: pages[url])
 
     assert report.report_site(base) == 0
+
+
+def test_cuisine_report_sql_trims_tags_with_the_whitespace_python_strips():
+    # The production SQL rebuilds a recipe's inputs to find its current
+    # version. A tag trimmed differently from metadata_inputs (str.strip)
+    # would list a decided recipe as undecided.
+    literals = re.findall(r"E'([^']*)'", report.__doc__)
+    assert literals, "the docstring SQL no longer declares its whitespace set"
+    chars = "".join(literals).encode("ascii").decode("unicode_escape")
+
+    assert set(chars) == {chr(c) for c in range(sys.maxunicode + 1) if chr(c).isspace()}
+    assert len(chars) == len(set(chars))
