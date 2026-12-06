@@ -939,6 +939,26 @@ def test_a_cuisine_tag_decides_the_cuisine_without_a_model_call(app, no_model):
     assert engine.build_metadata(recipe).cuisine == "Southern"
 
 
+def test_storing_a_cuisine_never_overwrites_the_first_decision(app):
+    recipe = _recipe(tags=["vegan", "cornbread"])
+    inputs = engine.metadata_inputs(recipe)
+    row = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=inputs["description"],
+        source="human",
+        inputs_hash=engine.inputs_hash(inputs),
+        inputs=inputs,
+    )
+    db.session.add(row)
+    db.session.commit()
+
+    assert engine._store_cuisine_once(row.id, "Thai") == "Thai"
+    assert engine._store_cuisine_once(row.id, "Southern") == "Thai"
+    assert db.session.get(RecipeMetadata, row.id).cuisine == "Thai"
+
+
 def _title_and_cuisine_model(monkeypatch, cuisine_answer):
     """A model answering the title prompt with GOOD_ANSWER and the cuisine one as given."""
     prompts = []
