@@ -514,8 +514,22 @@ def parse_model_cuisine(text: str) -> Optional[str]:
     return _CUISINE_BY_ANSWER.get(answer) or _CUISINE_BY_ANSWER.get(answer.replace(" ", "-"))
 
 
-def _store_cuisine_once(row_id: int, cuisine: str) -> Optional[str]:
-    """Atomically store the first cuisine decision and return the winner."""
+def _store_cuisine_once(
+    row_id: int, recipe_id: str, expected_digest: str, cuisine: str
+) -> Optional[str]:
+    """Atomically store the first current-content cuisine decision and return the winner."""
+    # Serialize against recipe edits and refresh past any identity-map copy:
+    # an answer prompted from old content must not become the recipe's
+    # permanent, inherited cuisine after that content changes.
+    recipe = (
+        Recipe.query.populate_existing()
+        .filter_by(id=recipe_id)
+        .with_for_update()
+        .one_or_none()
+    )
+    if recipe is None or inputs_hash(metadata_inputs(recipe)) != expected_digest:
+        db.session.commit()
+        return None
     RecipeMetadata.query.filter(
         RecipeMetadata.id == row_id,
         RecipeMetadata.cuisine.is_(None),
@@ -581,10 +595,10 @@ def fill_cuisine(
                     sanitize_log_value(recipe_id),
                 )
                 return None
-            return _store_cuisine_once(row_id, cuisine)
+            return _store_cuisine_once(row_id, recipe_id, inputs_hash(inputs), cuisine)
         finally:
             safe_compare_delete(claim, token)
-    return _store_cuisine_once(row.id, cuisine)
+    return _store_cuisine_once(row.id, row.recipe_id, inputs_hash(inputs), cuisine)
 
 
 def _model_prompt(inputs: dict[str, Any]) -> str:
