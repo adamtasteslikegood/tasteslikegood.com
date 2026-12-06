@@ -986,6 +986,42 @@ def test_a_model_version_written_before_cuisines_gets_one_on_the_next_build(app,
     assert _asked_cuisine(prompts) == [True]
 
 
+def test_a_second_cuisine_build_does_not_call_the_model_while_the_first_holds_the_claim(
+    app, monkeypatch
+):
+    recipe = _recipe(tags=["vegan", "cornbread"])
+    inputs = engine.metadata_inputs(recipe)
+    before = RecipeMetadata(
+        recipe_id=recipe.id,
+        version=1,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=inputs["description"],
+        source="model",
+        model="gemini-test",
+        inputs_hash=engine.inputs_hash(inputs),
+        inputs=inputs,
+    )
+    db.session.add(before)
+    db.session.commit()
+    prompts = []
+    monkeypatch.setattr(engine, "get_genai_client", lambda _credentials: object())
+
+    def overlapping(_client, _model, prompt):
+        prompts.append(prompt)
+        # A duplicate delivery for the same undecided version must be
+        # redelivered, not start a second cuisine request.
+        with pytest.raises(engine.MetadataBuildBusy):
+            engine.build_metadata(db.session.get(Recipe, recipe.id))
+        return "Southern"
+
+    monkeypatch.setattr(engine, "attempt_generation", overlapping)
+
+    row = engine.build_metadata(db.session.get(Recipe, recipe.id))
+
+    assert row.id == before.id and row.cuisine == "Southern"
+    assert _asked_cuisine(prompts) == [True]
+
+
 def test_an_answer_outside_the_list_leaves_the_cuisine_undecided_and_the_page_asks_again(
     app, client, no_metadata_queue, monkeypatch
 ):
