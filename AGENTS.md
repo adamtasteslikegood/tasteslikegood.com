@@ -74,9 +74,11 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
   `~/.claude/skills/<name>/SKILL.md` (Claude models) or
   `~/.codex/skills/gstack-<name>/SKILL.md` (GPT models; `gstack-ship` keeps its
   single prefix there, `~/.codex/skills/gstack-ship/`). Before a gstack
-  workflow, run `~/.local/share/gstack/bin/gstack-capy-install --for <skill>`
-  from the repository directory and source the `GSTACK_LAUNCH_FILE` it prints
-  (`docs/capy-install.md` in the checkout).
+  workflow, refresh and certify the checkout from the repository directory with
+  `GSTACK_CAPY_ROOT="$HOME/.local/share/gstack" bash "$HOME/.local/share/gstack/capy/skill/gstack/scripts/install.sh" --for <skill>`.
+  The bootstrapper prints `GSTACK_LAUNCH_FILE`; because each Capy Bash call
+  starts a fresh shell, source that file in every call that runs a gstack
+  command (`docs/capy-install.md` in the checkout).
 
 ## Skill routing
 
