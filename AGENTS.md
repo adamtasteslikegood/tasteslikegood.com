@@ -62,16 +62,26 @@ cd ~/.claude/skills/gstack
   (`run-gemini-cli`), `GEMINI_CLI_TRUST_WORKSPACE: 'true'` is required.
 - **OpenCode:** Loads skills from `.opencode/skills/` and
   `~/.config/opencode/skills/` via the `skill` tool.
+- **Capy (cloud threads):** the project Setup installs gstack on every machine
+  with upstream's Capy installer (checkout at `~/.local/share/gstack`), so do
+  not clone it again. Capy lists skills only from a repository's
+  `.agents/skills/` or `.claude/skills/`, Capy Drive, and plugins, so the gstack
+  skills are not in its skill list: load one by reading
+  `~/.claude/skills/<name>/SKILL.md` (Claude models) or
+  `~/.codex/skills/gstack-<name>/SKILL.md` (GPT models). Before a gstack
+  workflow, run `~/.local/share/gstack/bin/gstack-capy-install --for <skill>`
+  from the repository directory and source the `GSTACK_LAUNCH_FILE` it prints
+  (`docs/capy-install.md` in the checkout).
 
 ## Skill routing
 
 When the user's request matches an available skill, load it as your FIRST
 action (`skill` tool in OpenCode, `view_file` on the matching `SKILL.md` in
-Antigravity, or `read_file` in Gemini CLI):
+Antigravity, `read_file` in Gemini CLI, or a file read of the matching
+`SKILL.md` in Capy):
 
 - Product ideas, "is this worth building", brainstorming → `office-hours` (`/gstack-office-hours`)
-- Bugs, errors, "why is this broken", 500 errors → `investigate` (`/gstack-investigate`)
-- Ship, deploy, push, create PR → `ship` (`/gstack-ship`)
+- Ship, deploy, push, create PR → `gstack-ship` (`/gstack-ship`)
 - QA, test the site, find bugs → `qa` (`/gstack-qa`)
 - Code review, check my diff → `review` (`/gstack-review`)
 - Update docs after shipping → `document-release` (`/gstack-document-release`)
