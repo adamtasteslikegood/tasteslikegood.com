@@ -8,14 +8,12 @@ Handles routes for:
 
 import datetime
 import json
-import logging
 import re
 import time
 
-from flask import Blueprint, has_app_context, redirect, render_template, request, url_for
+from flask import Blueprint, redirect, render_template, request, url_for
 from google.genai import Client, types
 from jsonschema import ValidationError
-from sqlalchemy.exc import SQLAlchemyError
 
 from config import (
     CONFIG,
@@ -28,16 +26,12 @@ from repositories.recipe_repository import (
     invalidate_cache,
     save_recipe,
 )
-from extensions import db
 from services.gemini_service import GENAI_HTTP_OPTIONS
-from services.public_hubs import _catalog_tag_rows, _row_tags
-from services.tag_hubs import popular_tags
 from utils import normalize_recipe_data
 from utils.session_utils import get_user_metadata
 from validators import validate_recipe_data
 
 generation_bp = Blueprint("generation", __name__)
-logger = logging.getLogger(__name__)
 
 
 def validate_generation_input(prompt):
@@ -67,31 +61,6 @@ def validate_generation_input(prompt):
     return True, None
 
 
-def _tag_vocabulary_instruction():
-    """Prompt line naming the catalog's popular tags (KAN-389); empty when there are none.
-
-    Every tag is a hub page at ``/browse/tag/<slug>``, so a new spelling of a
-    tag the catalog already uses becomes a one-recipe page beside the real
-    one. Generation never fails on this: no app context or a failed catalog
-    read leaves the line out.
-    """
-    if not has_app_context():
-        return ""
-    try:
-        tags = popular_tags(_row_tags(row) for row in _catalog_tag_rows())
-    except SQLAlchemyError:
-        logger.warning("tag vocabulary skipped: catalog read failed", exc_info=True)
-        db.session.rollback()
-        return ""
-    if not tags:
-        return ""
-    return (
-        "For 'tags': where one of these existing tags describes the recipe, use it spelled "
-        f"exactly as written here rather than a variant of it: {', '.join(tags)}. "
-        "Add other tags only for what this list does not cover.\n"
-    )
-
-
 def build_generation_prompt(user_prompt):
     """
     Build the full prompt for the AI model including schema.
@@ -114,7 +83,6 @@ def build_generation_prompt(user_prompt):
         f"stock photo searches (e.g., ['vegan buddha bowl', 'colorful vegetables', "
         f"'healthy lunch']). "
         f"Focus on visual descriptions of the finished dish, not recipe names.\n"
-        f"{_tag_vocabulary_instruction()}"
         f"Do NOT include these fields (we handle them separately): 'stock_image_url', "
         f"'ai_image_url', 'image', 'user_id', 'ai_metadata'. "
         f"Just omit them entirely - do not set them to null.\n"

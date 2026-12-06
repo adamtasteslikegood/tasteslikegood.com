@@ -32,12 +32,7 @@ from functools import lru_cache
 # none has no page. This is the one switch for when that page is indexed: at
 # or above it a hub is ``index,follow``, listed in the sitemap and named among
 # the site's categories; below it the page still lists its recipes, ``noindex``.
-# KAN-389 lowered it from 3 to 1, so every hub that exists is indexable.
-MIN_INDEXABLE_RECIPES = 1
-# The generation prompt's tag vocabulary (KAN-389): tags this many public
-# recipes carry, the most used first.
-MIN_VOCABULARY_RECIPES = 3
-MAX_VOCABULARY_TAGS = 40
+MIN_INDEXABLE_RECIPES = 3
 
 
 @dataclass(frozen=True)
@@ -385,36 +380,3 @@ def hub_intro(hub: TagHub, count: int) -> str:
         f"All {count} vegan recipes on Tasteslikegood.org tagged “{hub.label}”, newest "
         "first. Each has measured ingredients and a step-by-step method."
     )
-
-
-_VOCABULARY_TAG = re.compile(r"[a-z0-9][a-z0-9 '&-]{0,23}")
-
-
-def popular_tags(tag_lists: Iterable[Iterable[object]]) -> list[str]:
-    """Tags ``MIN_VOCABULARY_RECIPES`` or more recipes carry, the most used first.
-
-    One entry per ``tag_slug``, in its most used lower-case spelling, so the
-    generation prompt can ask for "gluten-free" rather than a fourth variant.
-    The list goes into a model prompt, and tags are user-editable: only short
-    tags of plain letters, digits, spaces, hyphens, apostrophes and ``&`` qualify.
-    """
-    recipes: Counter[str] = Counter()
-    spellings: dict[str, Counter[str]] = {}
-    for tags in tag_lists:
-        seen: set[str] = set()
-        for tag in tags:
-            if not isinstance(tag, str):
-                continue
-            spelling = " ".join(tag.split()).lower()
-            slug = tag_slug(spelling)
-            if not slug or not _VOCABULARY_TAG.fullmatch(spelling):
-                continue
-            spellings.setdefault(slug, Counter())[spelling] += 1
-            if slug not in seen:
-                seen.add(slug)
-                recipes[slug] += 1
-    popular = sorted(
-        (slug for slug, count in recipes.items() if count >= MIN_VOCABULARY_RECIPES),
-        key=lambda slug: (-recipes[slug], slug),
-    )
-    return [_most_used(spellings[slug]) for slug in popular[:MAX_VOCABULARY_TAGS]]

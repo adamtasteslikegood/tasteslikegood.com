@@ -187,8 +187,8 @@ def test_hub_refetch_rechecks_visibility(app, client, monkeypatch):
     # KAN-389: two recipes are a hub, and the count is the recipes shown.
     assert len(items) == 2
     assert '<span class="public-hub-count">(2)</span>' in body
-    assert '<meta name="robots" content="index,follow">' in body
-    assert "X-Robots-Tag" not in response.headers
+    assert '<meta name="robots" content="noindex,follow">' in body
+    assert response.headers["X-Robots-Tag"] == "noindex, follow"
 
 
 def test_hub_refetch_rechecks_membership(app, client, monkeypatch):
@@ -215,12 +215,12 @@ def test_hub_refetch_rechecks_membership(app, client, monkeypatch):
     assert all(not item["url"].endswith("/r/retagged-dinner") for item in items)
     assert len(items) == 2
     assert '<span class="public-hub-count">(2)</span>' in body
-    assert '<meta name="robots" content="index,follow">' in body
-    assert "X-Robots-Tag" not in response.headers
+    assert '<meta name="robots" content="noindex,follow">' in body
+    assert response.headers["X-Robots-Tag"] == "noindex, follow"
 
 
-def test_tag_hubs_with_one_recipe_and_two_are_indexable_and_linked(app, client):
-    """KAN-389: the threshold is one recipe, replacing three."""
+def test_tag_hubs_with_one_recipe_and_two_are_noindex_but_linked_by_chips(app, client):
+    """KAN-389: One or two recipes make a hub, but three are needed to index it."""
     with app.app_context():
         _add("only-pancake", ["breakfast"])
         _add("only-waffle", ["brunch"])
@@ -231,14 +231,17 @@ def test_tag_hubs_with_one_recipe_and_two_are_indexable_and_linked(app, client):
     for path in ("/browse/tag/breakfast", "/browse/tag/dessert"):
         response = client.get(path)
         assert response.status_code == 200, path
-        assert '<meta name="robots" content="index,follow">' in response.get_data(as_text=True)
-        assert "X-Robots-Tag" not in response.headers
+        assert '<meta name="robots" content="noindex,follow">' in response.get_data(as_text=True)
+        assert response.headers["X-Robots-Tag"] == "noindex, follow"
 
     sitemap = client.get("/sitemap.xml").get_data(as_text=True)
     browse = client.get("/browse").get_data(as_text=True)
-    for slug in ("breakfast", "dessert", "dinner"):
-        assert f"<loc>http://localhost/browse/tag/{slug}</loc>" in sitemap
-        assert f'href="http://localhost/browse/tag/{slug}"' in browse
+    for slug in ("breakfast", "dessert"):
+        assert f"<loc>http://localhost/browse/tag/{slug}</loc>" not in sitemap
+        assert f'href="http://localhost/browse/tag/{slug}"' not in browse
+        assert f'class="public-tag" href="/browse/tag/{slug}"' in browse
+    assert "<loc>http://localhost/browse/tag/dinner</loc>" in sitemap
+    assert 'href="http://localhost/browse/tag/dinner"' in browse
 
 
 def test_curated_tag_hub_with_no_recipes_is_unlinked_and_renders_no_page(app, client):
@@ -271,11 +274,7 @@ def _recipe_hub_navs(client, slug):
     return [re.findall(r'href="([^"]+)"', nav) for nav in RECIPE_HUBS_NAV.findall(body)]
 
 
-def test_recipe_links_each_of_its_indexable_hubs_top_and_bottom(app, client):
-    """KAN-349: a recipe in k curated hubs links those k under its title and
-    again at its foot. KAN-389: a hub of one recipe counts, a tag no curated
-    hub takes is not a category, and at the foot the linked tag chips are
-    those links, so the hub row is not repeated beside them."""
+def test_recipe_links_indexable_categories_at_the_top_and_every_tag_at_the_foot(app, client):
     with app.app_context():
         _add("two-hub-recipe", ["dinner", "Tofu", "brunch", "weeknight"])
         for index in range(2):
@@ -283,9 +282,7 @@ def test_recipe_links_each_of_its_indexable_hubs_top_and_bottom(app, client):
             _add(f"tofu-{index}", ["tofu"], days=index + 1)
 
     navs = _recipe_hub_navs(client, "two-hub-recipe")
-    # breakfast (via "brunch") has this one recipe, which makes it a hub.
     expected = [
-        "http://localhost/browse/tag/breakfast",
         "http://localhost/browse/tag/dinner",
         "http://localhost/browse/tag/tofu",
     ]
@@ -312,9 +309,9 @@ def test_recipe_in_no_curated_hub_has_no_hub_block(app, client):
         _add("lonely-breakfast", ["breakfast"])
 
     assert _recipe_hub_navs(client, "untagged") == []
-    # KAN-389: one recipe is a hub, so its own recipe links it.
-    lonely = ["http://localhost/browse/tag/breakfast"]
-    assert _recipe_hub_navs(client, "lonely-breakfast") == [lonely]
+    assert _recipe_hub_navs(client, "lonely-breakfast") == []
+    body = client.get("/r/lonely-breakfast").get_data(as_text=True)
+    assert 'class="public-tag" href="/browse/tag/breakfast"' in body
 
 
 def test_unknown_hub_is_404(client):
@@ -392,16 +389,14 @@ def test_public_json_carries_the_ssr_breadcrumb_trail(app, client):
     assert [c["name"] for c in thin] == ["Home", "Browse", "Lonely Pancake Json"]
 
 
-def test_recipe_breadcrumb_runs_through_a_one_recipe_hub(app, client):
-    """KAN-389: a curated hub exists from its first recipe, so the trail uses it.
-    A tag that only has a derived hub is not a breadcrumb category."""
+def test_recipe_breadcrumb_omits_non_indexable_hubs(app, client):
     with app.app_context():
         _add("lonely-pancake", ["breakfast"])
         _add("lonely-seitan", ["seitan"])
 
     body = client.get("/r/lonely-pancake").get_data(as_text=True)
     names = [c["name"] for c in _json_ld(body, "BreadcrumbList")["itemListElement"]]
-    assert names == ["Home", "Browse", "Vegan Breakfast Recipes", "Lonely Pancake"]
+    assert names == ["Home", "Browse", "Lonely Pancake"]
 
     body = client.get("/r/lonely-seitan").get_data(as_text=True)
     names = [c["name"] for c in _json_ld(body, "BreadcrumbList")["itemListElement"]]

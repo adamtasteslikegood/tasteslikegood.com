@@ -479,7 +479,7 @@ def show_tag_hub(hub_slug):
     the same page with text derived from the tag. A tag with no recipe has no
     page (``_no_hub_response``). A slug that is not the hub's own spelling
     ("Gluten-Free", or an alias such as "brunch") 301s to the hub. A hub below
-    ``MIN_INDEXABLE_RECIPES`` (one recipe, so none today) renders ``noindex``.
+    ``MIN_INDEXABLE_RECIPES`` still lists its recipes but renders ``noindex``.
 
     KAN-296: paginated like ``/browse``, ``HUB_PAGE_SIZE`` per page, with the
     same ``?page=`` rules: self-canonical, ``?page=1`` 301s to the bare hub
