@@ -29,6 +29,9 @@ FRYING_OIL_MIN_GRAMS = 100.0
 _FRYING_WORDS = ("fry", "fried")
 # A size in the ingredient's name picks that size's weight when the unit only counts.
 _SIZE_WORDS = ("small", "medium", "large")
+# Notes that open with the size say it of the item ("large, chopped", "medium
+# size, diced"); "small cubes" or "medium-thick sliced" describe the cut.
+_SIZE_IN_NOTES = re.compile(r"^\W*(small|medium|large)(?:[- ]sized?)?\s*(?:[,;]|$)")
 # Broth or salt a recipe boils or simmers something in mostly stays in the pot.
 # A line whose notes begin that way is skipped for the same reason. "Plus extra
 # for boiling" does not match: there the stated amount is the part that is eaten.
@@ -192,6 +195,9 @@ def _line(
     if unit.kind == "count" and unit.name == "each":
         # "2 qty Large yellow onions" are two large onions, not two medium ones.
         sizes = [word for word in _SIZE_WORDS if word in tables.normalise(name).split()]
+        noted = _SIZE_IN_NOTES.match(str(ingredient.get("notes") or "").lower())
+        if not sizes and noted:
+            sizes = [noted.group(1)]
         if len(sizes) == 1:
             unit = tables.units[sizes[0]]
     if unit.kind == "count" and food.group == "oil" and "spray" in tables.normalise(name).split():

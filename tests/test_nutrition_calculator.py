@@ -580,11 +580,37 @@ def test_nutrition_count_units_use_the_weight_of_the_item_named(name, amount, un
     assert line["grams"] == pytest.approx(grams)
 
 
+@pytest.mark.parametrize(
+    "name, amount, unit, notes, grams",
+    [
+        # Notes that open with the size say it of the item.
+        ("Yellow onion", 1, "qty", "large, chopped", 150.0),
+        ("Yellow onion", 2, "qty", "Small, finely chopped", 140.0),
+        ("Yellow onion", 1, "qty", "medium size, diced", 110.0),
+        ("Zucchini", 2, "qty", "large-sized; diced", 646.0),
+        ("Yellow onion", 1, "each", "large", 150.0),
+        # A size word anywhere else describes the cut, and the name's own size wins.
+        ("Yellow onion", 1, "qty", "cut into large wedges", 110.0),
+        ("Yellow onion", 1, "qty", "small dice", 110.0),
+        ("Sourdough bread", 2, "slices", "medium-thick sliced", 98.0),
+        ("Small yellow onion", 1, "qty", "large, rough pieces", 70.0),
+        ("Yellow onion", 1, "cup", "large, chopped", 160.0),
+    ],
+)
+def test_nutrition_count_units_read_a_size_the_notes_open_with(name, amount, unit, notes, grams):
+    line = lines(recipe(1, dry=[ing(name, amount, unit, notes)]))[name]
+
+    assert line["grams"] == pytest.approx(grams)
+
+
 def test_nutrition_size_with_no_declared_weight_emits_nothing():
     # FoodData Central has no large plum tomato, and no size makes an unknown food known.
     assert codes(recipe(1, dry=[ing("Roma tomatoes", 2, "large")])) == ["unit_not_convertible"]
     assert codes(recipe(1, dry=[ing("Large roma tomatoes", 2, "qty")])) == ["unit_not_convertible"]
     assert codes(recipe(1, dry=[ing("Large moon rocks", 2, "qty")])) == ["ingredient_unmatched"]
+    assert codes(recipe(1, dry=[ing("Roma tomatoes", 2, "qty", "large, halved")])) == [
+        "unit_not_convertible"
+    ]
 
 
 def test_nutrition_stand_in_and_brand_are_recorded_on_the_line():

@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from sqlalchemy.orm import Session
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -225,6 +226,101 @@ def test_stored_nutrition_survives_another_request_storing_first(app, monkeypatc
     assert RecipeNutrition.query.filter_by(recipe_id=recipe_id).count() == 1
 
 
+@pytest.fixture
+def file_app(monkeypatch, tmp_path):
+    """An app on a database file, so a second session is a second connection."""
+    monkeypatch.delenv("FRONTEND_URL", raising=False)
+    app = create_app(
+        TESTING=True,
+        SQLALCHEMY_DATABASE_URI=f"sqlite:///{tmp_path / 'nutrition.db'}",
+        WTF_CSRF_ENABLED=False,
+    )
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+def test_slow_request_never_writes_over_the_result_for_a_newer_recipe(file_app, monkeypatch):
+    """A request still working on the old recipe when an edit and its result land.
+
+    The first request loaded the recipe at two servings. While it computes,
+    another session saves the recipe at four servings and stores that result.
+    The first request must not put its two-serving figures back.
+    """
+    recipe = add_recipe(servings=2)
+    recipe_id = recipe.id
+    old_hash = inputs_hash(nutrition_inputs(recipe))
+    edited = {**recipe.data, "servings": 4}
+    new_hash = inputs_hash({"servings": 4, "ingredients": edited["ingredients"]})
+    real = recipe_nutrition.compute
+    computed = []
+
+    def slow_compute(inputs):
+        result = real(inputs)
+        computed.append(inputs["servings"])
+        if len(computed) == 1:
+            with Session(db.engine) as other:
+                other.get(Recipe, recipe_id).data = edited
+                other.add(
+                    RecipeNutrition(
+                        recipe_id=recipe_id,
+                        inputs_hash=new_hash,
+                        status="ok",
+                        servings=4,
+                        per_serving={"kcal": 90.0275},
+                        computed_at=datetime.utcnow(),
+                    )
+                )
+                other.commit()
+        return result
+
+    monkeypatch.setattr(recipe_nutrition, "compute", slow_compute)
+    assert recipe.data["servings"] == 2  # the first request's copy, loaded before the edit
+
+    page = nutrition_for_page(recipe)
+
+    assert computed == [2, 4]
+    assert page["servings"] == 4 and page["json_ld"]["calories"] == "90 calories"
+    with Session(db.engine) as check:
+        rows = check.query(RecipeNutrition).filter_by(recipe_id=recipe_id).all()
+        assert [(row.inputs_hash, row.servings) for row in rows] == [(new_hash, 4)]
+        assert rows[0].inputs_hash != old_hash
+        assert rows[0].per_serving["kcal"] == pytest.approx(180.055 / 2, rel=0.01)
+
+
+def test_recipe_that_keeps_changing_stores_nothing_rather_than_a_stale_result(app, monkeypatch):
+    recipe = add_recipe()
+    recipe_id = recipe.id
+    real = recipe_nutrition.compute
+    servings = iter(range(3, 100))
+
+    def edit_while_computing(inputs):
+        result = real(inputs)
+        db.session.execute(
+            Recipe.__table__.update()
+            .where(Recipe.id == recipe_id)
+            .values(data={**inputs, "servings": next(servings)})
+        )
+        return result
+
+    monkeypatch.setattr(recipe_nutrition, "compute", edit_while_computing)
+
+    with pytest.raises(RuntimeError, match="could not store"):
+        store_nutrition(recipe)
+    db.session.rollback()
+    assert RecipeNutrition.query.count() == 0
+
+
+def test_nutrition_for_a_recipe_that_is_gone_stores_nothing(app):
+    ghost = Recipe(id=str(uuid.uuid4()), name="Gone", slug="gone", is_public=True, data={})
+    ghost.data = {"servings": 2, "ingredients": CHEESE_SAUCE}
+
+    assert nutrition_for_page(ghost) is None
+    assert RecipeNutrition.query.count() == 0
+
+
 def test_stored_nutrition_goes_when_the_recipe_is_deleted(app):
     recipe = add_recipe()
     store_nutrition(recipe)
@@ -331,7 +427,9 @@ def test_recipe_page_says_what_a_stand_in_and_a_vague_amount_counted_as(app, cli
     assert text.count("public-ingredient-counted") == 3
     shown = panel(body)
     assert "Unsweetened plant milk is counted as unsweetened soy milk." in shown
-    assert "* A starred ingredient shows the amount that was counted." in shown
+    assert (
+        "* A starred ingredient says how its amount was handled in the nutrition figures." in shown
+    )
     assert "Figures from a product label" not in shown and BRAND_NOTE not in shown
 
 

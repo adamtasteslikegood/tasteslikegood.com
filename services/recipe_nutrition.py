@@ -17,6 +17,7 @@ import math
 from datetime import datetime
 from typing import Any, Optional
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db
@@ -31,6 +32,9 @@ logger = logging.getLogger(__name__)
 # Part of the inputs hash, with the tables' own version: bump it when the
 # calculation changes and every stored result is recomputed.
 ENGINE_VERSION = 1
+
+# Tries at writing a result that is for the recipe as it is at that moment.
+_STORE_ATTEMPTS = 3
 
 BRAND_NOTE = (
     "Brands are named only as the source of the nutrition figures. "
@@ -50,9 +54,13 @@ _FIELDS = (
 )
 
 
-def nutrition_inputs(recipe: Recipe) -> dict[str, Any]:
-    data = recipe.data if isinstance(recipe.data, dict) else {}
+def _inputs(data: Any) -> dict[str, Any]:
+    data = data if isinstance(data, dict) else {}
     return {"servings": data.get("servings"), "ingredients": data.get("ingredients")}
+
+
+def nutrition_inputs(recipe: Recipe) -> dict[str, Any]:
+    return _inputs(recipe.data)
 
 
 def inputs_hash(inputs: dict[str, Any]) -> str:
@@ -96,23 +104,48 @@ def _stored(recipe_id: str) -> Optional[RecipeNutrition]:
     return row
 
 
+def _inputs_now(recipe_id: str) -> Optional[dict[str, Any]]:
+    """The recipe's inputs as the database has them now, with its row locked.
+
+    The caller's ``Recipe`` was loaded when its request began, and the recipe may
+    have been edited since. Where the database has row locks (PostgreSQL), an
+    edit waits until this transaction ends, so the check and the write that
+    follows it are one step. None when the recipe is gone.
+    """
+    found = db.session.execute(
+        select(Recipe.data).where(Recipe.id == recipe_id).with_for_update()
+    ).first()
+    return None if found is None else _inputs(found[0])
+
+
 def store_nutrition(recipe: Recipe) -> RecipeNutrition:
-    """Compute a recipe's nutrition and write it over any earlier result."""
+    """Compute a recipe's nutrition and write it over any earlier result.
+
+    Only a result for the recipe as it is now is written: when the recipe
+    changed while its figures were being worked out, they are worked out again
+    from the new inputs, so a slow request never writes over a newer result.
+    """
     recipe_id = recipe.id
     inputs = nutrition_inputs(recipe)
-    digest = inputs_hash(inputs)
-    result = compute(inputs)
-    ok = result["status"] == "ok"
-    values = {
-        "inputs_hash": digest,
-        "status": result["status"],
-        "servings": result.get("servings"),
-        "per_serving": result.get("per_serving"),
-        "detail": {"lines": result["lines"]} if ok else {"reasons": result["reasons"]},
-        "source": result.get("sources"),
-        "computed_at": datetime.utcnow(),
-    }
-    for _ in range(2):
+    for _ in range(_STORE_ATTEMPTS):
+        digest = inputs_hash(inputs)
+        result = compute(inputs)
+        ok = result["status"] == "ok"
+        values = {
+            "inputs_hash": digest,
+            "status": result["status"],
+            "servings": result.get("servings"),
+            "per_serving": result.get("per_serving"),
+            "detail": {"lines": result["lines"]} if ok else {"reasons": result["reasons"]},
+            "source": result.get("sources"),
+            "computed_at": datetime.utcnow(),
+        }
+        latest = _inputs_now(recipe_id)
+        if latest is None:
+            raise RuntimeError("recipe no longer exists")
+        if inputs_hash(latest) != digest:
+            inputs = latest
+            continue
         existing = _stored(recipe_id)
         row = existing or RecipeNutrition(recipe_id=recipe_id)
         for name, value in values.items():
