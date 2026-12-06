@@ -89,8 +89,8 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
 
 When the user's request matches an available skill, load it as your FIRST
 action (`skill` tool in OpenCode, `view_file` on the matching `SKILL.md` in
-Antigravity, `read_file` in Gemini CLI, or a file read of the matching
-`SKILL.md` in Capy):
+Antigravity, `read_file` in Gemini CLI, or in Capy the entrypoint named above
+and then the file it points to):
 
 - Product ideas, "is this worth building", brainstorming → `office-hours` (`/gstack-office-hours`)
 - Ship, deploy, push, create PR → `gstack-ship` (`/gstack-ship`)
