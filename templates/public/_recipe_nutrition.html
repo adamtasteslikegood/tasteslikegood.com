@@ -1,0 +1,39 @@
+{# KAN-424: per-serving nutrition computed from the ingredient list against
+   USDA FoodData Central. Rendered only when every ingredient resolved; the
+   same figures are the Recipe JSON-LD's `nutrition`. #}
+<section id="nutrition" class="public-recipe-nutrition" aria-labelledby="nutrition-heading">
+    <div class="public-recipe-panel">
+    <header class="public-recipe-panel-header">
+        <h2 id="nutrition-heading">Nutrition per serving</h2>
+    </header>
+    <div class="public-recipe-panel-body">
+        <ul class="public-nutrition-facts">
+            {% for label, amount in nutrition.rows %}
+            <li><span>{{ label }}</span> <strong>{{ amount }}</strong></li>
+            {% endfor %}
+        </ul>
+        <p class="public-nutrition-source">
+            Computed on {{ nutrition.computed_on }} from the ingredients as listed, divided by
+            {{ nutrition.servings }} {{ "serving" if nutrition.servings == 1 else "servings" }}.
+            Source: {{ nutrition.sources | join("; ") }}. These are calculated figures, not a
+            laboratory analysis.
+        </p>
+        {% if nutrition.stand_ins or nutrition.brands or nutrition.line_notes %}
+        <ul class="public-nutrition-notes">
+            {% for text in nutrition.stand_ins %}
+            <li>{{ text }}</li>
+            {% endfor %}
+            {% if nutrition.line_notes %}
+            <li>* An ingredient with no exact amount shows the amount that was counted.</li>
+            {% endif %}
+            {% if nutrition.brands %}
+            <li>
+                Figures from a product label: {{ nutrition.brands | join("; ") }}.
+                {{ nutrition.brand_note }}
+            </li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+    </div>
+</section>

@@ -184,9 +184,9 @@ TAG_HUBS: tuple[TagHub, ...] = (
         chicken-fried seitan steak, lentil sloppy joes, lentil and tofu tacos and burritos,
         a loaded breakfast burrito, and a full English breakfast. They are here because the
         protein comes from the main ingredients rather than a scoop of powder. Recipes list
-        servings and quantities so you can work out portions for your own goals; nutrition
-        figures are not calculated, so check the labels on the products you use if you are
-        tracking closely.
+        servings and quantities so you can work out portions for your own goals. A recipe page
+        shows nutrition per serving when every ingredient could be counted; where a page
+        shows none, check the labels on the products you use if you are tracking closely.
         """,
     ),
     _hub(

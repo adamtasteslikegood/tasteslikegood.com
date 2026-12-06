@@ -1,0 +1,175 @@
+{
+ "about": "FoodData Central Branded records pinned by hand (KAN-424): label data from the manufacturer, committed here instead of the 3 GB Branded download. Values are per 100 g as FoodData Central publishes them (each record read from fdc.nal.usda.gov on 2026-12-06). Each brand was picked by Adam on KAN-424. A brand is named only as the source of the nutrition figures; it is not endorsed or required.",
+ "licence": "CC0 1.0 Universal",
+ "foods": {
+  "2486564": {
+   "description": "NUTRITIONAL YEAST",
+   "data_type": "branded",
+   "brand": "Bragg",
+   "brand_owner": "Live Food Products Inc.",
+   "product": "Bragg Nutritional Yeast",
+   "gtin": "074305066054",
+   "published": "2023-02-16",
+   "label_serving": "2 tbsp (10 g)",
+   "per_100g": {
+    "kcal": 400,
+    "protein_g": 50,
+    "fat_g": 0,
+    "carbohydrate_g": 30,
+    "fiber_g": 20,
+    "sodium_mg": 200
+   },
+   "portions": [
+    {
+     "label": "2 tbsp",
+     "g": 10
+    }
+   ]
+  },
+  "2779028": {
+   "description": "EARTH BALANCE Original Buttery Spread",
+   "data_type": "branded",
+   "brand": "Earth Balance",
+   "brand_owner": "Conagra Brands, Inc",
+   "product": "Earth Balance Original Buttery Spread",
+   "gtin": "00033776011772",
+   "published": "2026-10-22",
+   "label_serving": "1 tbsp (14 g)",
+   "per_100g": {
+    "kcal": 714,
+    "protein_g": 0,
+    "fat_g": 78.57,
+    "saturated_fat_g": 21.43,
+    "carbohydrate_g": 0,
+    "fiber_g": 0,
+    "sugars_g": 0,
+    "sodium_mg": 750
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14
+    }
+   ]
+  },
+  "2756833": {
+   "description": "Daiya Dairy Free Cheddar Style Vegan Cheese Shreds",
+   "data_type": "branded",
+   "brand": "Daiya",
+   "product": "Daiya Cheddar Style Shreds",
+   "gtin": "00871459003214",
+   "published": "2026-04-23",
+   "label_serving": "30 g",
+   "per_100g": {
+    "kcal": 267,
+    "protein_g": 0,
+    "fat_g": 16.7,
+    "saturated_fat_g": 13.3,
+    "carbohydrate_g": 26.7,
+    "fiber_g": 0,
+    "sodium_mg": 800
+   },
+   "portions": []
+  },
+  "2438556": {
+   "description": "BETTER THAN CREAM CHEESE PLAIN",
+   "data_type": "branded",
+   "brand": "Tofutti",
+   "brand_owner": "Tofutti Brands Inc.",
+   "product": "Tofutti Better Than Cream Cheese Plain",
+   "gtin": "020188050109",
+   "published": "2022-12-22",
+   "label_serving": "2 Tbsp (30 g)",
+   "per_100g": {
+    "kcal": 200,
+    "protein_g": 3.33,
+    "fat_g": 16.7,
+    "saturated_fat_g": 6.67,
+    "carbohydrate_g": 6.67,
+    "fiber_g": 0,
+    "sugars_g": 0,
+    "sodium_mg": 400
+   },
+   "portions": [
+    {
+     "label": "2 tbsp",
+     "g": 30
+    }
+   ]
+  },
+  "2053512": {
+   "description": "ALL NATURAL VANILLA MARSHMALLOWS",
+   "data_type": "branded",
+   "brand": "Dandies",
+   "brand_owner": "We Love Soy, Inc.",
+   "product": "Dandies Vanilla Marshmallows",
+   "gtin": "897581000365",
+   "published": "2021-10-28",
+   "label_serving": "2 pieces (28 g)",
+   "per_100g": {
+    "kcal": 357,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbohydrate_g": 85.7,
+    "sugars_g": 60.7,
+    "sodium_mg": 71
+   },
+   "portions": [
+    {
+     "label": "2 pieces",
+     "g": 28
+    }
+   ]
+  },
+  "2020039": {
+   "description": "MINI VANILLA MARSHMALLOWS",
+   "data_type": "branded",
+   "brand": "Dandies",
+   "brand_owner": "We Love Soy, Inc.",
+   "product": "Dandies Mini Vanilla Marshmallows",
+   "gtin": "897581000372",
+   "published": "2021-10-28",
+   "label_serving": "18 pieces (28 g)",
+   "per_100g": {
+    "kcal": 357,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbohydrate_g": 85.7,
+    "sugars_g": 60.7,
+    "sodium_mg": 71
+   },
+   "portions": [
+    {
+     "label": "18 pieces",
+     "g": 28
+    }
+   ]
+  },
+  "2632223": {
+   "description": "ROASTED TURK'Y PLANT-BASED DELI SLICES, ROASTED TURK'Y",
+   "data_type": "branded",
+   "brand": "Tofurky",
+   "brand_owner": "Turtle Island Foods, Inc.",
+   "product": "Tofurky Roasted Turk'y Deli Slices",
+   "gtin": "025583668737",
+   "published": "2023-09-14",
+   "label_serving": "about 5 slices (52 g)",
+   "per_100g": {
+    "kcal": 192,
+    "protein_g": 25,
+    "fat_g": 6.73,
+    "saturated_fat_g": 0,
+    "carbohydrate_g": 9.62,
+    "fiber_g": 1.9,
+    "sugars_g": 1.92,
+    "sodium_mg": 673
+   },
+   "portions": [
+    {
+     "label": "5 slices",
+     "g": 52
+    }
+   ]
+  }
+ }
+}

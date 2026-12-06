@@ -1,0 +1,490 @@
+"""Per-serving nutrition from ingredients: the calculation contract (KAN-424).
+
+The three fixture recipes carry expected values worked out by hand from the
+pinned FoodData Central figures (the arithmetic is in each fixture's comment),
+and every emitted value must be within 1% of them. The fail-closed fixtures
+are the charter's three (an unknown ingredient, a vague amount, a missing
+yield) plus every other way a line can fail to resolve.
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+from services.nutrition.calculator import compute, serving_count  # noqa: E402
+from services.recipe_nutrition import format_amount  # noqa: E402
+
+
+def ing(name, amount, units, notes=None):
+    line = {"name": name, "amount": amount, "units": units}
+    if notes:
+        line["notes"] = notes
+    return line
+
+
+def recipe(servings, **groups):
+    return {"servings": servings, "ingredients": groups}
+
+
+# Fixture A: the two pinned Branded records, a cup measure and a spoon measure.
+#   nutritional yeast 0.25 cup: Bragg label 2 tbsp = 10 g, so 20 g
+#     400 kcal, 50 g protein, 30 g carbohydrate, 20 g fibre, 0 g fat, 200 mg sodium per 100 g
+#     -> 80 kcal, 10 protein, 6 carbohydrate, 4 fibre, 0 fat, 40 sodium
+#   vegan butter 2 Tbsp: Earth Balance label 1 tbsp = 14 g, so 28 g
+#     714 kcal, 78.57 fat, 21.43 saturated, 750 mg sodium per 100 g
+#     -> 199.92 kcal, 21.9996 fat, 6.0004 saturated, 210 sodium
+#   unsweetened soy milk 1 cup = 243 g (SR Legacy 175215)
+#     33 kcal, 2.86 protein, 1.61 fat, 0.206 saturated, 1.74 carbohydrate, 0.5 fibre, 37 sodium
+#     -> 80.19 kcal, 6.9498 protein, 3.9123 fat, 0.50058 saturated, 4.2282 carb, 1.215 fibre, 89.91
+#   salt 0.5 tsp: 1 tsp = 6 g, so 3 g at 38758 mg sodium per 100 g -> 1162.74 sodium
+#   totals 360.11 kcal, 16.9498 protein, 25.9119 fat, 6.50098 saturated, 10.2282 carbohydrate,
+#   5.215 fibre, 1502.65 sodium; divided by 2 servings.
+#   Sugars are not expected: the Bragg record carries no sugars value.
+CHEESE_SAUCE = recipe(
+    2,
+    wet=[ing("Vegan butter", 2, "Tbsp"), ing("Unsweetened soy milk", 1, "cup")],
+    dry=[ing("Nutritional yeast", 0.25, "cup"), ing("Salt", 0.5, "tsp")],
+)
+CHEESE_SAUCE_PER_SERVING = {
+    "kcal": 180.055,
+    "protein_g": 8.4749,
+    "fat_g": 12.95595,
+    "saturated_fat_g": 3.25049,
+    "carbohydrate_g": 5.1141,
+    "fiber_g": 2.6075,
+    "sodium_mg": 751.325,
+}
+
+# Fixture B: a weight in ounces, a weight in grams, two counts and a spoon of oil.
+#   extra-firm tofu 14 oz = 396.8933 g (SR Legacy 174290: 83 kcal, 9.98 protein, 5.26 fat,
+#     0.919 saturated, 1.18 carbohydrate, 1.0 fibre, 0.71 sugars, 4 sodium per 100 g)
+#     -> 329.4215 kcal, 39.6100 protein, 20.8766 fat, 3.6474 saturated, 4.6833 carbohydrate,
+#        3.9689 fibre, 2.8179 sugars, 15.8757 sodium
+#   garlic 2 cloves = 6 g (169230: 149 kcal, 6.36, 0.5, 0.089, 33.06, 2.1, 1.0, 17)
+#     -> 8.94 kcal, 0.3816 protein, 0.03 fat, 0.00534 saturated, 1.9836 carb, 0.126, 0.06, 1.02
+#   yellow onion 1 medium = 110 g (170000: 40 kcal, 1.1, 0.1, 0.042, 9.34, 1.7, 4.24, 4)
+#     -> 44 kcal, 1.21 protein, 0.11 fat, 0.0462 saturated, 10.274 carb, 1.87, 4.664, 4.4
+#   olive oil 1 Tbsp = 13.5 g (171413: 884 kcal, 100 fat, 13.808 saturated, 2 sodium)
+#     -> 119.34 kcal, 13.5 fat, 1.86408 saturated, 0.27 sodium
+#   all-purpose flour 100 g (168894: 364 kcal, 10.33, 0.98, 0.155, 76.31, 2.7, 0.27, 2)
+#   totals 865.7015 kcal, 51.5316 protein, 35.4966 fat, 5.7181 saturated, 93.2509 carbohydrate,
+#   8.6649 fibre, 7.8119 sugars, 23.5657 sodium; divided by 4 servings.
+TOFU_SCRAMBLE = recipe(
+    4,
+    wet=[ing("Extra-firm tofu", 14, "oz"), ing("Olive oil", 1, "Tbsp")],
+    dry=[
+        ing("Garlic", 2, "cloves"),
+        ing("Yellow onion", 1, "medium"),
+        ing("All-purpose flour", 100, "g"),
+    ],
+)
+TOFU_SCRAMBLE_PER_SERVING = {
+    "kcal": 216.42536,
+    "protein_g": 12.88289,
+    "fat_g": 8.87415,
+    "saturated_fat_g": 1.42952,
+    "carbohydrate_g": 23.31274,
+    "fiber_g": 2.16623,
+    "sugars_g": 1.95299,
+    "sodium_mg": 5.89143,
+}
+
+# Fixture C: every vague amount Adam allowed (KAN-424, comment 11618), 4 servings.
+#   all-purpose flour 200 g -> 728 kcal, 20.66 protein, 1.96 fat, 0.31 saturated, 152.62 carb,
+#     5.4 fibre, 0.54 sugars, 4 sodium
+#   salt, 1 pinch -> 1/8 tsp = 0.75 g -> 290.685 sodium
+#   sea salt, to taste -> 1/8 tsp per serving = 1/2 tsp = 3 g -> 1162.74 sodium
+#   black pepper, 1 pinch -> nothing
+#   cooking spray -> 1/2 tsp of soybean oil = 2.25 g (171411: 1 tsp = 4.5 g; 884 kcal, 100 fat,
+#     15.65 saturated) -> 19.89 kcal, 2.25 fat, 0.352125 saturated
+#   totals 747.89 kcal, 20.66 protein, 4.21 fat, 0.662125 saturated, 152.62 carbohydrate,
+#   5.4 fibre, 0.54 sugars, 1457.425 sodium; divided by 4 servings.
+FLATBREAD = recipe(
+    4,
+    dry=[
+        ing("All-purpose flour", 200, "g"),
+        ing("Salt", 1, "pinch"),
+        ing("Sea salt", 1, "to taste"),
+        ing("Black pepper", 1, "pinch"),
+    ],
+    wet=[ing("Neutral cooking oil spray", 1, "spray")],
+)
+FLATBREAD_PER_SERVING = {
+    "kcal": 186.9725,
+    "protein_g": 5.165,
+    "fat_g": 1.0525,
+    "saturated_fat_g": 0.16553,
+    "carbohydrate_g": 38.155,
+    "fiber_g": 1.35,
+    "sugars_g": 0.135,
+    "sodium_mg": 364.35625,
+}
+
+FIXTURES = [
+    pytest.param(CHEESE_SAUCE, CHEESE_SAUCE_PER_SERVING, id="pinned-brands"),
+    pytest.param(TOFU_SCRAMBLE, TOFU_SCRAMBLE_PER_SERVING, id="weights-and-counts"),
+    pytest.param(FLATBREAD, FLATBREAD_PER_SERVING, id="vague-amounts"),
+]
+
+
+@pytest.mark.parametrize("data, expected", FIXTURES)
+def test_nutrition_fixture_matches_hand_computed_values_within_one_percent(data, expected):
+    result = compute(data)
+
+    assert result["status"] == "ok"
+    assert set(result["per_serving"]) == set(expected)
+    for nutrient, value in expected.items():
+        assert result["per_serving"][nutrient] == pytest.approx(value, rel=0.01), nutrient
+
+
+@pytest.mark.parametrize("data, expected", FIXTURES)
+def test_nutrition_as_shown_is_still_within_one_percent(data, expected):
+    """The page and JSON-LD round to three significant figures; that must not cost the 1%."""
+    per_serving = compute(data)["per_serving"]
+
+    for nutrient, value in expected.items():
+        assert float(format_amount(per_serving[nutrient])) == pytest.approx(value, rel=0.01)
+
+
+def test_nutrition_per_serving_is_the_total_divided_by_the_serving_count():
+    one = compute({**TOFU_SCRAMBLE, "servings": 1})["per_serving"]
+    eight = compute({**TOFU_SCRAMBLE, "servings": 8})["per_serving"]
+
+    for nutrient, total in one.items():
+        assert eight[nutrient] == pytest.approx(total / 8, rel=1e-3)
+
+
+def test_nutrition_names_the_datasets_the_figures_came_from():
+    assert compute(TOFU_SCRAMBLE)["sources"] == ["USDA FoodData Central, SR Legacy 2018-04"]
+    assert compute(CHEESE_SAUCE)["sources"] == [
+        "FoodData Central Branded record 2486564, published 2023-02-16",
+        "FoodData Central Branded record 2779028, published 2026-10-22",
+        "USDA FoodData Central, SR Legacy 2018-04",
+    ]
+
+
+# ── Fail closed: the charter's three fixtures ────────────────────────────────
+
+
+def codes(data):
+    result = compute(data)
+    assert result["status"] == "skipped"
+    assert "per_serving" not in result
+    return [reason["code"] for reason in result["reasons"]]
+
+
+def test_nutrition_unknown_ingredient_emits_nothing():
+    data = recipe(4, dry=[ing("All-purpose flour", 1, "cup"), ing("Moon dust", 1, "tsp")])
+
+    assert codes(data) == ["ingredient_unmatched"]
+    assert compute(data)["reasons"][0]["ingredient"] == "Moon dust"
+
+
+def test_nutrition_vague_amount_emits_nothing():
+    # "Toppings, to taste" is the catalogue's real case: still skipped after the allowance.
+    toppings = ing("Toppings (lettuce, tomato, avocado, vegan mayo)", 1, "to taste")
+    assert codes(recipe(4, dry=[ing("All-purpose flour", 1, "cup"), toppings])) == [
+        "ingredient_unmatched"
+    ]
+    # A known food with a vague amount no rule covers.
+    assert codes(recipe(4, wet=[ing("Maple syrup", 1, "to taste")])) == ["amount_vague"]
+    assert codes(recipe(4, wet=[ing("Olive oil", 1, "pinch")])) == ["amount_vague"]
+    assert codes(recipe(4, dry=[ing("All-purpose flour", 1, "spray")])) == ["amount_vague"]
+
+
+@pytest.mark.parametrize("servings", [None, 0, -2, 2.5, "four", "", True, [4], float("nan")])
+def test_nutrition_missing_or_invalid_yield_emits_nothing(servings):
+    assert codes(recipe(servings, dry=[ing("All-purpose flour", 1, "cup")])) == ["yield_missing"]
+
+
+def test_nutrition_no_yield_key_emits_nothing():
+    assert codes({"ingredients": {"dry": [ing("All-purpose flour", 1, "cup")]}}) == [
+        "yield_missing"
+    ]
+
+
+# ── Fail closed: everything else that does not resolve ───────────────────────
+
+
+@pytest.mark.parametrize("amount", [None, "2", [1, 2], 0, -1, True, float("inf")])
+def test_nutrition_amount_that_is_not_one_positive_number_emits_nothing(amount):
+    assert codes(recipe(4, dry=[ing("All-purpose flour", amount, "cup")])) == ["amount_unparseable"]
+
+
+def test_nutrition_unknown_unit_emits_nothing():
+    assert codes(recipe(4, dry=[ing("All-purpose flour", 1, "handful")])) == ["unit_unknown"]
+    assert codes(recipe(4, dry=[{"name": "All-purpose flour", "amount": 1, "units": 3}])) == [
+        "unit_unknown"
+    ]
+
+
+def test_nutrition_count_or_volume_with_no_declared_weight_emits_nothing():
+    # No weight is declared for "one flour" or for a cup of tempeh slices by the leaf.
+    assert codes(recipe(4, dry=[ing("All-purpose flour", 2, "qty")])) == ["unit_not_convertible"]
+    assert codes(recipe(4, dry=[ing("Garlic", 1, "leaves")])) == ["unit_not_convertible"]
+    assert codes(recipe(4, dry=[ing("Vital wheat gluten", 1, "cloves")])) == [
+        "unit_not_convertible"
+    ]
+
+
+def test_nutrition_frying_oil_emits_nothing_but_a_spoon_for_the_pan_counts():
+    deep = ing("Vegetable oil", 4, "cup", "For deep frying")
+    named = ing("Neutral frying oil", 2, "cup")
+    pan = ing("Olive oil", 2, "Tbsp", "for pan-frying")
+    cake = ing("Vegetable oil", 1, "cup", "for the batter")
+    flour = ing("All-purpose flour", 1, "cup")
+
+    assert codes(recipe(4, dry=[flour], wet=[deep])) == ["frying_oil"]
+    assert codes(recipe(4, dry=[flour], wet=[named])) == ["frying_oil"]
+    assert compute(recipe(4, dry=[flour], wet=[pan]))["status"] == "ok"
+    assert compute(recipe(4, dry=[flour], wet=[cake]))["status"] == "ok"
+
+
+def test_nutrition_boiling_or_simmering_liquid_emits_nothing():
+    gluten = ing("Vital wheat gluten", 2, "cup")
+
+    for line in [
+        ing("Vegetable broth", 4, "cups", "For simmering"),
+        ing("Salt", 1, "Tbsp", "for boiling water"),
+        ing("Salt", 0.5, "tsp", "for parboiling tofu"),
+    ]:
+        assert codes(recipe(4, dry=[gluten], wet=[line])) == ["cooking_liquid"], line
+
+    # Water adds nothing either way, and "plus extra for boiling" leaves the stated amount eaten.
+    for line in [
+        ing("Water", 2.25, "cup", "for boiling the rice"),
+        ing("Salt", 1, "tsp", "plus extra for boiling pasta"),
+        ing("Vegetable broth", 1, "cup", "simmered until reduced"),
+    ]:
+        assert compute(recipe(4, dry=[gluten], wet=[line]))["status"] == "ok", line
+
+
+def test_nutrition_reports_every_reason_not_only_the_first():
+    data = recipe(
+        None,
+        dry=[ing("Moon dust", 1, "tsp"), ing("All-purpose flour", [1, 2], "cup")],
+        wet=[ing("Olive oil", 1, "glug"), "olive oil"],
+    )
+
+    assert sorted(codes(data)) == [
+        "amount_unparseable",
+        "ingredient_unmatched",
+        "ingredient_unmatched",
+        "unit_unknown",
+        "yield_missing",
+    ]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [None, [], "recipe", {}, {"servings": 4}, {"servings": 4, "ingredients": []}]
+    + [{"servings": 4, "ingredients": {"dry": []}}],
+)
+def test_nutrition_malformed_recipe_is_a_reason_not_an_exception(data):
+    assert "no_ingredients" in codes(data)
+
+
+def test_nutrition_group_that_is_not_a_list_emits_nothing():
+    """A group the page cannot list must not be dropped from the sum without a word."""
+    flour = ing("All-purpose flour", 1, "cup")
+
+    for wet in ["2 cups oil", {"name": "Olive oil", "amount": 1, "units": "cup"}, None, 3]:
+        assert codes(recipe(4, dry=[flour], wet=wet)) == ["ingredient_unmatched"], wet
+
+
+def test_nutrition_recipe_of_only_uncounted_lines_emits_nothing():
+    assert codes(recipe(4, dry=[ing("Black pepper", 1, "pinch"), ing("Wooden skewers", 8, "qty")]))
+
+
+# ── Vague amounts: the allowance, case by case ───────────────────────────────
+
+
+def lines(data):
+    return {line["name"]: line for line in compute(data)["lines"]}
+
+
+def test_nutrition_pinch_or_dash_of_salt_counts_as_an_eighth_teaspoon_each():
+    flour = ing("All-purpose flour", 1, "cup")
+    counted = lines(recipe(4, dry=[flour, ing("Salt", 1, "pinch"), ing("Kosher salt", 2, "dash")]))
+
+    assert counted["Salt"]["grams"] == pytest.approx(0.75)
+    assert counted["Salt"]["note"] == "counted as 1/8 tsp for the nutrition figures"
+    # Two dashes are two eighths; kosher salt is lighter by the spoon (1.2 g per 1/4 tsp).
+    assert counted["Kosher salt"]["grams"] == pytest.approx(1.2)
+    assert counted["Kosher salt"]["note"] == "counted as 1/4 tsp for the nutrition figures"
+
+
+def test_nutrition_salt_to_taste_counts_as_an_eighth_teaspoon_per_serving():
+    flour = ing("All-purpose flour", 1, "cup")
+    for servings, grams, text in [(4, 3.0, "1/2 tsp"), (6, 4.5, "3/4 tsp"), (1, 0.75, "1/8 tsp")]:
+        salt = lines(recipe(servings, dry=[flour, ing("Salt", 1, "to taste")]))["Salt"]
+        assert salt["grams"] == pytest.approx(grams)
+        assert salt["note"] == (
+            f"counted as {text} (1/8 tsp per serving) for the nutrition figures"
+        )
+
+
+def test_nutrition_cooking_spray_counts_as_half_a_teaspoon_of_the_named_oil():
+    flour = ing("All-purpose flour", 1, "cup")
+    counted = lines(
+        recipe(
+            4, dry=[flour], wet=[ing("Olive oil spray", 3, "spray"), ing("Canola oil", 1, "spray")]
+        )
+    )
+
+    # Half a teaspoon however many sprays: FoodData Central has 1 tsp of either oil at 4.5 g.
+    assert counted["Olive oil spray"]["grams"] == pytest.approx(2.25)
+    assert counted["Olive oil spray"]["food"] == "olive_oil"
+    assert counted["Canola oil"]["food"] == "canola_oil"
+    assert counted["Canola oil"]["note"] == "counted as 1/2 tsp for the nutrition figures"
+
+
+@pytest.mark.parametrize("unit", ["pinch", "dash", "to taste"])
+@pytest.mark.parametrize("name", ["Black pepper", "Ground cumin", "Fresh parsley", "Dried oregano"])
+def test_nutrition_vague_herb_or_spice_counts_as_nothing(name, unit):
+    flour = ing("All-purpose flour", 1, "cup")
+    with_spice = compute(recipe(4, dry=[flour, ing(name, 1, unit)]))
+    without = compute(recipe(4, dry=[flour]))
+
+    assert with_spice["per_serving"] == without["per_serving"]
+    spice = next(line for line in with_spice["lines"] if line["name"] == name)
+    assert spice["grams"] == 0
+    assert spice["note"] == "not counted in the nutrition figures"
+
+
+def test_nutrition_measured_spice_is_counted_like_any_ingredient():
+    flour = ing("All-purpose flour", 1, "cup")
+    with_spice = compute(recipe(1, dry=[flour, ing("Ground cumin", 1, "Tbsp")]))["per_serving"]
+    without = compute(recipe(1, dry=[flour]))["per_serving"]
+
+    # 1 tsp of cumin seed is 2.1 g, so a tablespoon is 6.3 g, at 375 kcal per 100 g.
+    assert with_spice["kcal"] - without["kcal"] == pytest.approx(23.625, rel=0.01)
+
+
+# ── Only fields whose inputs all resolved ────────────────────────────────────
+
+
+def test_nutrition_field_is_left_out_when_one_food_has_no_value_for_it():
+    with_sugars = compute(recipe(2, dry=[ing("All-purpose flour", 1, "cup")]))["per_serving"]
+    # The Bragg record has no sugars value; tempeh has neither fibre nor sugars.
+    no_sugars = compute(
+        recipe(2, dry=[ing("All-purpose flour", 1, "cup"), ing("Nutritional yeast", 1, "Tbsp")])
+    )["per_serving"]
+    tempeh = compute(recipe(2, dry=[ing("Tempeh", 8, "oz")]))["per_serving"]
+
+    assert "sugars_g" in with_sugars
+    assert "sugars_g" not in no_sugars and "fiber_g" in no_sugars
+    assert "sugars_g" not in tempeh and "fiber_g" not in tempeh
+    assert {"kcal", "protein_g", "fat_g", "carbohydrate_g"} <= set(tempeh)
+
+
+def test_nutrition_fat_free_food_with_no_saturated_fat_value_counts_as_zero():
+    # Bragg lists 0 g fat and no saturated fat line: none at all, not unknown.
+    result = compute(recipe(1, dry=[ing("Nutritional yeast", 2, "Tbsp")]))["per_serving"]
+
+    assert result["fat_g"] == 0
+    assert result["saturated_fat_g"] == 0
+
+
+def test_nutrition_line_uncounted_as_zero_does_not_cost_a_field():
+    # Dried rosemary has no sugars value, but a pinch of it counts as nothing.
+    flour = ing("All-purpose flour", 1, "cup")
+    result = compute(recipe(2, dry=[flour, ing("Dried rosemary", 1, "pinch")]))["per_serving"]
+
+    assert "sugars_g" in result
+
+
+# ── Names, units and stand-ins ───────────────────────────────────────────────
+
+
+def test_nutrition_name_matching_ignores_case_brackets_accents_and_declared_words():
+    names = [
+        "  ALL-PURPOSE Flour (for breading) ",
+        "Organic all purpose flour",
+        "all‑purpose flour",
+    ]
+    grams = {
+        lines(recipe(1, dry=[ing(name, 1, "cup")]))[name.strip()]["grams"] for name in names[:2]
+    }
+
+    assert grams == {125.0}
+    assert compute(recipe(1, dry=[ing("Jalapeño", 1, "qty")]))["status"] == "ok"
+    # Not the same food: nothing strips "vegan", "dried" or "cooked".
+    assert codes(recipe(1, dry=[ing("Butter", 1, "Tbsp")])) == ["ingredient_unmatched"]
+    assert lines(recipe(1, dry=[ing("Dried basil", 1, "tsp")]))["Dried basil"]["food"] == (
+        "basil_dried"
+    )
+
+
+@pytest.mark.parametrize(
+    "amount, unit, grams",
+    [
+        (1, "tsp", 4.2),
+        (3, "teaspoons", 12.6),
+        (1, "Tbsp", 12.5),
+        (2, "tablespoons", 25.0),
+        (0.5, "cups", 100.0),
+        (8, "oz", 226.796),
+        (1, "lb", 453.592),
+        (250, "g", 250.0),
+        (0.5, "kg", 500.0),
+        (100, "ml", 84.535),
+    ],
+)
+def test_nutrition_units_convert_to_grams_through_the_declared_table(amount, unit, grams):
+    # Granulated sugar: FoodData Central has 1 tsp = 4.2 g and 1 cup = 200 g.
+    sugar = lines(recipe(1, dry=[ing("Granulated sugar", amount, unit)]))["Granulated sugar"]
+
+    assert sugar["grams"] == pytest.approx(grams, rel=1e-4)
+
+
+def test_nutrition_stand_in_and_brand_are_recorded_on_the_line():
+    counted = lines(
+        recipe(
+            2,
+            wet=[ing("Unsweetened plant milk", 1, "cup"), ing("Soy milk", 1, "cup")],
+            dry=[ing("Nutritional yeast", 1, "Tbsp"), ing("Vegan butter", 1, "Tbsp")],
+        )
+    )
+
+    assert counted["Unsweetened plant milk"]["stand_in"] == "unsweetened soy milk"
+    assert "stand_in" not in counted["Soy milk"]
+    assert counted["Nutritional yeast"]["product"] == "Bragg Nutritional Yeast"
+    assert counted["Vegan butter"]["product"] == "Earth Balance Original Buttery Spread"
+    assert counted["Vegan butter"]["fdc_id"] == "2779028"
+
+
+def test_nutrition_non_food_line_counts_as_nothing():
+    flour = ing("All-purpose flour", 1, "cup")
+    with_skewers = compute(recipe(2, dry=[flour, ing("Wooden skewers", 8, "qty")]))
+
+    assert with_skewers["per_serving"] == compute(recipe(2, dry=[flour]))["per_serving"]
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(4, 4), (4.0, 4), ("12", 12), (" 6 ", 6), (1, 1), (0, None), ("4 servings", None)],
+)
+def test_nutrition_serving_count(value, expected):
+    assert serving_count(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value, text",
+    [
+        (312.4, "312"),
+        (31.24, "31.2"),
+        (3.124, "3.12"),
+        (0.3124, "0.312"),
+        (1234.6, "1235"),
+        (99.96, "100"),
+        (12.0, "12"),
+        (0.0, "0"),
+        (0.0004, "0"),
+    ],
+)
+def test_nutrition_amounts_are_shown_to_three_significant_figures(value, text):
+    assert format_amount(value) == text

@@ -1,0 +1,2424 @@
+{
+ "about": "Which ingredient names mean which FoodData Central food (KAN-424). 'names' are the food itself; 'stand_in_for' are ingredients counted as this food because no generic record exists for them, and the recipe page says so. 'volume' is the portion that gives the food's weight per cup or spoon: a FoodData Central portion label, or a declared weight with its source; when absent, the food's own '1 cup', '1 tbsp' or '1 tsp' portion is used. 'portions' give the weight of one item for count units. A name that is not here is unmatched and the recipe emits no nutrition. Mapping written by the S19 build thread (Capy TASA-6), 2026-12-06.",
+ "ignored_words": [
+  "organic",
+  "pure",
+  "ripe",
+  "melted",
+  "softened",
+  "minced",
+  "chopped",
+  "diced",
+  "sliced",
+  "peeled",
+  "finely",
+  "roughly",
+  "thinly",
+  "freshly"
+ ],
+ "not_food": [
+  "wooden skewers",
+  "hickory wood chunks or chips",
+  "cylindrical popcorn tin"
+ ],
+ "foods": {
+  "salt": {
+   "fdc_id": 173468,
+   "label": "table salt",
+   "group": "salt",
+   "names": [
+    "salt",
+    "sea salt",
+    "fine sea salt",
+    "table salt",
+    "iodized salt"
+   ],
+   "stand_in_for": [
+    "kala namak",
+    "black salt",
+    "kala namak salt",
+    "fine celtic grey sea salt",
+    "pink himalayan salt",
+    "himalayan pink salt"
+   ]
+  },
+  "kosher_salt": {
+   "fdc_id": 173468,
+   "label": "table salt",
+   "group": "salt",
+   "names": [
+    "kosher salt"
+   ],
+   "volume": {
+    "unit": "tsp",
+    "g": 4.8,
+    "source": "FoodData Central Branded 2617978 (Morton kosher coarse salt) label serving: 1/4 tsp = 1.2 g"
+   }
+  },
+  "black_pepper": {
+   "fdc_id": 170931,
+   "group": "herb_or_spice",
+   "names": [
+    "black pepper",
+    "ground black pepper",
+    "cracked black pepper",
+    "coarsely ground black pepper",
+    "crushed black pepper",
+    "pepper"
+   ],
+   "volume": "1 tsp, ground"
+  },
+  "white_pepper": {
+   "fdc_id": 170933,
+   "group": "herb_or_spice",
+   "names": [
+    "white pepper",
+    "ground white pepper"
+   ],
+   "volume": "1 tsp, ground"
+  },
+  "garlic_powder": {
+   "fdc_id": 171325,
+   "group": "herb_or_spice",
+   "names": [
+    "garlic powder",
+    "granulated garlic"
+   ]
+  },
+  "onion_powder": {
+   "fdc_id": 171327,
+   "group": "herb_or_spice",
+   "names": [
+    "onion powder",
+    "granulated onion"
+   ]
+  },
+  "paprika": {
+   "fdc_id": 171329,
+   "group": "herb_or_spice",
+   "names": [
+    "paprika",
+    "smoked paprika",
+    "sweet paprika",
+    "hungarian paprika"
+   ]
+  },
+  "chili_powder": {
+   "fdc_id": 171319,
+   "group": "herb_or_spice",
+   "names": [
+    "chili powder"
+   ]
+  },
+  "cayenne": {
+   "fdc_id": 170932,
+   "label": "ground red pepper",
+   "group": "herb_or_spice",
+   "names": [
+    "cayenne pepper",
+    "cayenne",
+    "ground cayenne pepper",
+    "red pepper flakes",
+    "crushed red pepper flakes",
+    "crushed red pepper",
+    "chili flakes",
+    "red chili flakes"
+   ]
+  },
+  "cumin": {
+   "fdc_id": 170923,
+   "group": "herb_or_spice",
+   "names": [
+    "ground cumin",
+    "cumin",
+    "cumin seeds",
+    "cumin powder"
+   ],
+   "volume": "1 tsp, whole"
+  },
+  "coriander_ground": {
+   "fdc_id": 170922,
+   "group": "herb_or_spice",
+   "names": [
+    "ground coriander",
+    "coriander",
+    "coriander powder",
+    "crushed coriander seeds",
+    "coriander seeds"
+   ]
+  },
+  "turmeric": {
+   "fdc_id": 172231,
+   "group": "herb_or_spice",
+   "names": [
+    "ground turmeric",
+    "turmeric powder",
+    "turmeric"
+   ]
+  },
+  "cinnamon": {
+   "fdc_id": 171320,
+   "group": "herb_or_spice",
+   "names": [
+    "ground cinnamon",
+    "cinnamon"
+   ]
+  },
+  "nutmeg": {
+   "fdc_id": 171326,
+   "group": "herb_or_spice",
+   "names": [
+    "ground nutmeg",
+    "nutmeg"
+   ]
+  },
+  "ginger_ground": {
+   "fdc_id": 170926,
+   "group": "herb_or_spice",
+   "names": [
+    "ground ginger",
+    "ginger powder"
+   ]
+  },
+  "allspice": {
+   "fdc_id": 171315,
+   "group": "herb_or_spice",
+   "names": [
+    "ground allspice",
+    "allspice"
+   ]
+  },
+  "cloves": {
+   "fdc_id": 171321,
+   "group": "herb_or_spice",
+   "names": [
+    "ground cloves"
+   ]
+  },
+  "curry_powder": {
+   "fdc_id": 170924,
+   "label": "curry powder",
+   "group": "herb_or_spice",
+   "names": [
+    "curry powder"
+   ],
+   "stand_in_for": [
+    "garam masala"
+   ]
+  },
+  "mustard_powder": {
+   "fdc_id": 170929,
+   "group": "herb_or_spice",
+   "names": [
+    "mustard powder",
+    "dry mustard",
+    "ground mustard"
+   ]
+  },
+  "poultry_seasoning": {
+   "fdc_id": 171331,
+   "group": "herb_or_spice",
+   "names": [
+    "poultry seasoning",
+    "dried poultry seasoning"
+   ]
+  },
+  "oregano_dried": {
+   "fdc_id": 171328,
+   "label": "dried oregano",
+   "group": "herb_or_spice",
+   "names": [
+    "dried oregano",
+    "oregano"
+   ],
+   "stand_in_for": [
+    "italian seasoning",
+    "dried italian seasoning"
+   ],
+   "volume": "1 tsp, leaves"
+  },
+  "thyme_dried": {
+   "fdc_id": 170938,
+   "group": "herb_or_spice",
+   "names": [
+    "dried thyme",
+    "thyme"
+   ],
+   "volume": "1 tsp, leaves"
+  },
+  "basil_dried": {
+   "fdc_id": 171317,
+   "group": "herb_or_spice",
+   "names": [
+    "dried basil"
+   ],
+   "volume": "1 tsp, leaves"
+  },
+  "rosemary_dried": {
+   "fdc_id": 171333,
+   "group": "herb_or_spice",
+   "names": [
+    "dried rosemary"
+   ]
+  },
+  "sage_dried": {
+   "fdc_id": 170935,
+   "group": "herb_or_spice",
+   "names": [
+    "dried sage",
+    "ground sage",
+    "rubbed sage"
+   ]
+  },
+  "dill_dried": {
+   "fdc_id": 171322,
+   "group": "herb_or_spice",
+   "names": [
+    "dried dill",
+    "dried dill weed"
+   ]
+  },
+  "baking_powder": {
+   "fdc_id": 172803,
+   "names": [
+    "baking powder"
+   ]
+  },
+  "baking_soda": {
+   "fdc_id": 175040,
+   "names": [
+    "baking soda"
+   ]
+  },
+  "cream_of_tartar": {
+   "fdc_id": 175041,
+   "names": [
+    "cream of tartar"
+   ]
+  },
+  "yeast_dry": {
+   "fdc_id": 175043,
+   "names": [
+    "active dry yeast",
+    "instant yeast"
+   ]
+  },
+  "vanilla": {
+   "fdc_id": 173471,
+   "label": "vanilla extract",
+   "names": [
+    "vanilla extract",
+    "vanilla"
+   ],
+   "stand_in_for": [
+    "almond extract"
+   ]
+  },
+  "olive_oil": {
+   "fdc_id": 171413,
+   "group": "oil",
+   "names": [
+    "olive oil",
+    "extra virgin olive oil",
+    "olive oil spray"
+   ]
+  },
+  "vegetable_oil": {
+   "fdc_id": 171411,
+   "label": "soybean oil",
+   "group": "oil",
+   "names": [
+    "vegetable oil",
+    "neutral oil",
+    "neutral cooking oil",
+    "cooking oil",
+    "high heat vegetable oil",
+    "high heat neutral oil",
+    "neutral frying oil",
+    "high smoke point oil",
+    "canola or vegetable oil for frying",
+    "neutral cooking oil spray",
+    "soybean oil"
+   ]
+  },
+  "canola_oil": {
+   "fdc_id": 172336,
+   "group": "oil",
+   "names": [
+    "canola oil"
+   ]
+  },
+  "sesame_oil": {
+   "fdc_id": 171016,
+   "group": "oil",
+   "names": [
+    "sesame oil",
+    "toasted sesame oil"
+   ]
+  },
+  "coconut_oil": {
+   "fdc_id": 171412,
+   "label": "coconut oil",
+   "group": "oil",
+   "names": [
+    "coconut oil",
+    "refined coconut oil"
+   ],
+   "stand_in_for": [
+    "refined coconut oil or olive oil"
+   ]
+  },
+  "peanut_oil": {
+   "fdc_id": 171410,
+   "group": "oil",
+   "names": [
+    "peanut oil"
+   ]
+  },
+  "avocado_oil": {
+   "fdc_id": 173573,
+   "group": "oil",
+   "names": [
+    "avocado oil"
+   ]
+  },
+  "vegan_butter": {
+   "fdc_id": 2779028,
+   "label": "vegan butter",
+   "names": [
+    "vegan butter",
+    "vegan buttery spread",
+    "unsalted vegan butter",
+    "cold unsalted vegan butter",
+    "vegan butter spread"
+   ],
+   "stand_in_for": [
+    "vegan butter or refined coconut oil"
+   ]
+  },
+  "shortening": {
+   "fdc_id": 173584,
+   "names": [
+    "vegetable shortening"
+   ]
+  },
+  "flour": {
+   "fdc_id": 168894,
+   "label": "all-purpose flour",
+   "names": [
+    "all purpose flour",
+    "unbleached all purpose flour",
+    "flour",
+    "plain flour"
+   ]
+  },
+  "whole_wheat_flour": {
+   "fdc_id": 168893,
+   "names": [
+    "whole wheat flour",
+    "hard red spring whole wheat flour",
+    "soft white winter whole wheat flour"
+   ]
+  },
+  "cornstarch": {
+   "fdc_id": 169698,
+   "names": [
+    "cornstarch",
+    "corn starch"
+   ]
+  },
+  "vital_wheat_gluten": {
+   "fdc_id": 168147,
+   "names": [
+    "vital wheat gluten"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 120,
+    "source": "FoodData Central Branded 2030660 (Bob's Red Mill Vital Wheat Gluten) label serving: 1/4 cup = 30 g"
+   }
+  },
+  "chickpea_flour": {
+   "fdc_id": 174288,
+   "names": [
+    "chickpea flour",
+    "besan",
+    "gram flour"
+   ]
+  },
+  "almond_flour": {
+   "fdc_id": 2261420,
+   "names": [
+    "almond flour"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 112,
+    "source": "FoodData Central Branded 2671897 (Bob's Red Mill Super-Fine Almond Flour) label serving: 1/4 cup = 28 g"
+   }
+  },
+  "cornmeal": {
+   "fdc_id": 168867,
+   "names": [
+    "yellow cornmeal",
+    "cornmeal",
+    "stone ground yellow cornmeal"
+   ]
+  },
+  "buckwheat_flour": {
+   "fdc_id": 170687,
+   "names": [
+    "buckwheat flour"
+   ]
+  },
+  "bread_crumbs": {
+   "fdc_id": 174928,
+   "label": "plain dry bread crumbs",
+   "names": [
+    "bread crumbs",
+    "breadcrumbs",
+    "plain breadcrumbs",
+    "dry bread crumbs"
+   ]
+  },
+  "panko": {
+   "fdc_id": 174928,
+   "label": "plain dry bread crumbs",
+   "names": [],
+   "stand_in_for": [
+    "panko breadcrumbs",
+    "panko",
+    "vegan panko breadcrumbs",
+    "panko bread crumbs"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 64,
+    "source": "FoodData Central Branded 2280188 (Jason plain panko bread crumbs) label serving: 1/2 cup = 32 g"
+   }
+  },
+  "rolled_oats": {
+   "fdc_id": 2346396,
+   "names": [
+    "rolled oats",
+    "old fashioned oats",
+    "old fashioned rolled oats"
+   ],
+   "stand_in_for": [
+    "gluten free rolled oats"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 80,
+    "source": "FoodData Central Branded 2741705 (Quaker Old Fashioned Oats) label serving: 1/2 cup = 40 g"
+   }
+  },
+  "sugar": {
+   "fdc_id": 169655,
+   "label": "granulated sugar",
+   "names": [
+    "granulated sugar",
+    "sugar",
+    "cane sugar",
+    "granulated cane sugar",
+    "vegan cane sugar",
+    "white sugar",
+    "superfine or caster sugar",
+    "caster sugar"
+   ]
+  },
+  "brown_sugar": {
+   "fdc_id": 168833,
+   "names": [
+    "brown sugar",
+    "light brown sugar",
+    "dark brown sugar",
+    "packed brown sugar"
+   ],
+   "volume": "1 cup packed"
+  },
+  "powdered_sugar": {
+   "fdc_id": 169656,
+   "names": [
+    "powdered sugar",
+    "confectioners' sugar",
+    "icing sugar"
+   ],
+   "volume": "1 cup unsifted"
+  },
+  "maple_syrup": {
+   "fdc_id": 169661,
+   "names": [
+    "maple syrup",
+    "grade b maple syrup"
+   ]
+  },
+  "agave": {
+   "fdc_id": 170277,
+   "names": [
+    "agave nectar",
+    "agave syrup",
+    "agave"
+   ]
+  },
+  "molasses": {
+   "fdc_id": 168820,
+   "names": [
+    "molasses",
+    "blackstrap molasses"
+   ]
+  },
+  "water": {
+   "fdc_id": 173647,
+   "label": "water",
+   "names": [
+    "water",
+    "warm water",
+    "hot water",
+    "cold water",
+    "ice water",
+    "lukewarm water",
+    "filtered water",
+    "ice cubes",
+    "ice",
+    "boiling water"
+   ],
+   "stand_in_for": [
+    "liquid smoke",
+    "liquid hickory smoke",
+    "hickory liquid smoke",
+    "water or unsweetened plant milk",
+    "sparkling water",
+    "club soda",
+    "warm water or club soda"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 237,
+    "source": "FoodData Central portion: 1 serving 8 fl oz = 237 g"
+   }
+  },
+  "vegetable_broth": {
+   "fdc_id": 171583,
+   "label": "vegetable broth",
+   "names": [
+    "vegetable broth",
+    "vegetable stock",
+    "rich vegetable broth"
+   ],
+   "stand_in_for": [
+    "low sodium vegetable broth"
+   ]
+  },
+  "soy_sauce": {
+   "fdc_id": 174277,
+   "label": "soy sauce",
+   "names": [
+    "soy sauce",
+    "dark soy sauce"
+   ],
+   "stand_in_for": [
+    "soy sauce or tamari"
+   ]
+  },
+  "tamari": {
+   "fdc_id": 174278,
+   "label": "tamari",
+   "names": [
+    "tamari",
+    "gluten free tamari"
+   ],
+   "stand_in_for": [
+    "tamari or soy sauce"
+   ]
+  },
+  "soy_sauce_low_sodium": {
+   "fdc_id": 172473,
+   "label": "low-sodium soy sauce",
+   "names": [
+    "low sodium soy sauce",
+    "reduced sodium soy sauce"
+   ],
+   "stand_in_for": [
+    "tamari or low sodium soy sauce",
+    "low sodium tamari or soy sauce",
+    "low sodium tamari"
+   ]
+  },
+  "cider_vinegar": {
+   "fdc_id": 173469,
+   "names": [
+    "apple cider vinegar",
+    "cider vinegar"
+   ]
+  },
+  "distilled_vinegar": {
+   "fdc_id": 172237,
+   "label": "distilled vinegar",
+   "names": [
+    "white vinegar",
+    "distilled white vinegar",
+    "distilled vinegar"
+   ],
+   "stand_in_for": [
+    "rice vinegar",
+    "unseasoned rice vinegar",
+    "rice wine vinegar"
+   ]
+  },
+  "red_wine_vinegar": {
+   "fdc_id": 172240,
+   "names": [
+    "red wine vinegar"
+   ]
+  },
+  "balsamic_vinegar": {
+   "fdc_id": 172241,
+   "names": [
+    "balsamic vinegar"
+   ]
+  },
+  "lemon_juice": {
+   "fdc_id": 167747,
+   "names": [
+    "lemon juice",
+    "fresh lemon juice",
+    "freshly squeezed lemon juice"
+   ]
+  },
+  "lime_juice": {
+   "fdc_id": 168156,
+   "names": [
+    "lime juice",
+    "fresh lime juice",
+    "freshly squeezed lime juice"
+   ]
+  },
+  "orange_juice": {
+   "fdc_id": 169098,
+   "names": [
+    "orange juice",
+    "fresh orange juice"
+   ]
+  },
+  "tomato_paste": {
+   "fdc_id": 170459,
+   "names": [
+    "tomato paste"
+   ]
+  },
+  "ketchup": {
+   "fdc_id": 168556,
+   "names": [
+    "ketchup",
+    "tomato ketchup"
+   ]
+  },
+  "yellow_mustard": {
+   "fdc_id": 172234,
+   "label": "yellow mustard",
+   "names": [
+    "yellow mustard",
+    "prepared yellow mustard",
+    "mustard"
+   ],
+   "stand_in_for": [
+    "dijon mustard",
+    "spicy brown mustard",
+    "whole grain mustard",
+    "vegan deli mustard"
+   ]
+  },
+  "worcestershire": {
+   "fdc_id": 171610,
+   "label": "Worcestershire sauce",
+   "names": [
+    "worcestershire sauce"
+   ],
+   "stand_in_for": [
+    "vegan worcestershire sauce"
+   ]
+  },
+  "hot_sauce": {
+   "fdc_id": 174527,
+   "names": [
+    "hot sauce",
+    "hot pepper sauce"
+   ]
+  },
+  "sriracha": {
+   "fdc_id": 171186,
+   "names": [
+    "sriracha",
+    "sriracha sauce"
+   ]
+  },
+  "marinara": {
+   "fdc_id": 171192,
+   "names": [
+    "marinara sauce",
+    "marinara",
+    "tomato pasta sauce",
+    "pasta sauce"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 264,
+    "source": "FoodData Central portion: 1 serving 1/2 cup = 132 g"
+   }
+  },
+  "vegan_mayo": {
+   "fdc_id": 167736,
+   "label": "egg-free mayonnaise dressing",
+   "names": [],
+   "stand_in_for": [
+    "vegan mayonnaise",
+    "vegan mayo"
+   ]
+  },
+  "sweet_relish": {
+   "fdc_id": 168561,
+   "names": [
+    "sweet pickle relish",
+    "pickle relish"
+   ]
+  },
+  "peanut_butter": {
+   "fdc_id": 174266,
+   "names": [
+    "creamy peanut butter",
+    "peanut butter",
+    "smooth peanut butter",
+    "natural peanut butter"
+   ]
+  },
+  "jam": {
+   "fdc_id": 169641,
+   "names": [
+    "strawberry jam",
+    "jam",
+    "raspberry jam"
+   ]
+  },
+  "capers": {
+   "fdc_id": 172238,
+   "label": "canned capers",
+   "names": [
+    "capers"
+   ],
+   "stand_in_for": [
+    "caper brine"
+   ],
+   "volume": "1 tbsp, drained"
+  },
+  "soy_milk": {
+   "fdc_id": 175215,
+   "label": "unsweetened soy milk",
+   "names": [
+    "unsweetened soy milk",
+    "soy milk",
+    "unsweetened plain soy milk"
+   ],
+   "stand_in_for": [
+    "unsweetened plant milk",
+    "plant milk",
+    "non dairy milk",
+    "unsweetened plain plant milk",
+    "unsweetened plant based milk",
+    "plant based milk",
+    "unsweetened non dairy milk",
+    "soy milk or almond milk"
+   ]
+  },
+  "almond_milk": {
+   "fdc_id": 174832,
+   "names": [
+    "unsweetened almond milk",
+    "almond milk"
+   ]
+  },
+  "coconut_milk": {
+   "fdc_id": 170173,
+   "label": "canned coconut milk",
+   "names": [
+    "full fat coconut milk",
+    "coconut milk",
+    "canned coconut milk",
+    "canned full fat coconut milk"
+   ]
+  },
+  "nutritional_yeast": {
+   "fdc_id": 2486564,
+   "names": [
+    "nutritional yeast",
+    "nutritional yeast flakes"
+   ],
+   "volume": "2 tbsp"
+  },
+  "tofu_firm": {
+   "fdc_id": 172448,
+   "names": [
+    "firm tofu"
+   ],
+   "volume": "0.5 cup"
+  },
+  "tofu_extra_firm": {
+   "fdc_id": 174290,
+   "label": "extra-firm tofu",
+   "names": [
+    "extra firm tofu",
+    "super firm tofu"
+   ],
+   "stand_in_for": [
+    "firm or extra firm tofu"
+   ]
+  },
+  "tofu_silken": {
+   "fdc_id": 174292,
+   "label": "soft silken tofu",
+   "names": [
+    "silken tofu",
+    "soft silken tofu"
+   ],
+   "stand_in_for": [
+    "soft tofu"
+   ]
+  },
+  "tempeh": {
+   "fdc_id": 174272,
+   "names": [
+    "tempeh"
+   ]
+  },
+  "cashews": {
+   "fdc_id": 170162,
+   "names": [
+    "cashews",
+    "raw cashews",
+    "raw unsalted cashews"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 137,
+    "source": "FoodData Central SR Legacy 169421 (cashew nuts, dry roasted): 1 cup, halves and whole = 137 g"
+   }
+  },
+  "pecans": {
+   "fdc_id": 170182,
+   "label": "pecans",
+   "names": [
+    "pecans",
+    "pecan halves"
+   ],
+   "stand_in_for": [
+    "pecans or walnuts"
+   ],
+   "volume": "1 cup, chopped"
+  },
+  "walnuts": {
+   "fdc_id": 170187,
+   "names": [
+    "walnuts",
+    "raw walnuts"
+   ],
+   "volume": "1 cup, chopped"
+  },
+  "black_beans_canned": {
+   "fdc_id": 175188,
+   "label": "canned black beans",
+   "names": [
+    "canned black beans"
+   ],
+   "stand_in_for": [
+    "black beans"
+   ]
+  },
+  "lentils_cooked": {
+   "fdc_id": 175254,
+   "label": "cooked lentils",
+   "names": [
+    "cooked lentils",
+    "cooked brown lentils",
+    "cooked green lentils"
+   ],
+   "stand_in_for": [
+    "cooked brown or green lentils"
+   ]
+  },
+  "lentils_dry": {
+   "fdc_id": 172420,
+   "label": "dry lentils",
+   "names": [
+    "dry lentils",
+    "brown lentils",
+    "green lentils",
+    "dried brown lentils",
+    "dry brown lentils",
+    "dry green lentils"
+   ],
+   "stand_in_for": [
+    "brown or green lentils"
+   ]
+  },
+  "red_lentils_dry": {
+   "fdc_id": 174284,
+   "names": [
+    "red lentils",
+    "dry split red lentils",
+    "split red lentils",
+    "dry red lentils"
+   ]
+  },
+  "flaxseed_ground": {
+   "fdc_id": 169414,
+   "names": [
+    "ground flaxseed",
+    "flaxseed meal",
+    "ground flax",
+    "ground flaxseeds"
+   ],
+   "volume": "1 tbsp, ground"
+  },
+  "sesame_seeds": {
+   "fdc_id": 170150,
+   "names": [
+    "sesame seeds",
+    "toasted sesame seeds",
+    "white sesame seeds"
+   ]
+  },
+  "chocolate_chips": {
+   "fdc_id": 167976,
+   "label": "semisweet chocolate chips",
+   "names": [
+    "semi sweet chocolate chips",
+    "semisweet chocolate chips"
+   ],
+   "stand_in_for": [
+    "vegan chocolate chips",
+    "vegan dark chocolate chips",
+    "vegan semi sweet chocolate chips",
+    "dairy free chocolate chips"
+   ],
+   "volume": "1 cup chips (6 oz package)"
+  },
+  "cocoa": {
+   "fdc_id": 169593,
+   "names": [
+    "unsweetened cocoa powder",
+    "cocoa powder"
+   ]
+  },
+  "cocoa_dutch": {
+   "fdc_id": 169594,
+   "names": [
+    "dutch process cocoa powder",
+    "dutch processed cocoa powder",
+    "unsweetened dutch process cocoa powder"
+   ]
+  },
+  "garlic": {
+   "fdc_id": 169230,
+   "names": [
+    "garlic",
+    "garlic cloves",
+    "fresh garlic",
+    "garlic clove"
+   ],
+   "portions": {
+    "clove": "1 clove"
+   }
+  },
+  "onion": {
+   "fdc_id": 170000,
+   "label": "onion",
+   "names": [
+    "yellow onion",
+    "onion",
+    "white onion",
+    "yellow onions",
+    "onions",
+    "large yellow onion",
+    "large yellow onions",
+    "brown onion"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "each": "1 medium (2-1/2\" dia)",
+    "medium": "1 medium (2-1/2\" dia)",
+    "large": "1 large",
+    "small": "1 small"
+   }
+  },
+  "red_onion": {
+   "fdc_id": 170000,
+   "label": "onion",
+   "names": [
+    "red onion",
+    "red onions"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "each": "1 medium (2-1/2\" dia)",
+    "medium": "1 medium (2-1/2\" dia)",
+    "large": "1 large",
+    "small": "1 small",
+    "slice": "1 slice, medium (1/8\" thick)"
+   }
+  },
+  "scallions": {
+   "fdc_id": 170005,
+   "names": [
+    "green onions",
+    "scallions",
+    "green onion",
+    "scallion",
+    "green scallions",
+    "spring onions"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "stalk": "1 medium (4-1/8\" long)",
+    "each": "1 medium (4-1/8\" long)"
+   }
+  },
+  "shallot": {
+   "fdc_id": 170499,
+   "names": [
+    "shallot",
+    "shallots"
+   ],
+   "volume": "1 tbsp chopped"
+  },
+  "red_bell_pepper": {
+   "fdc_id": 170108,
+   "names": [
+    "red bell pepper",
+    "red bell peppers"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "each": "1 medium (approx 2-3/4\" long, 2-1/2 dia.)",
+    "medium": "1 medium (approx 2-3/4\" long, 2-1/2 dia.)",
+    "large": "1 large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+    "small": "1 small"
+   }
+  },
+  "green_bell_pepper": {
+   "fdc_id": 170427,
+   "names": [
+    "green bell pepper",
+    "green bell peppers",
+    "bell pepper"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "each": "1 medium (approx 2-3/4\" long, 2-1/2\" dia)",
+    "medium": "1 medium (approx 2-3/4\" long, 2-1/2\" dia)",
+    "large": "1 large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+    "small": "1 small"
+   }
+  },
+  "jalapeno": {
+   "fdc_id": 168576,
+   "names": [
+    "jalapeno",
+    "jalapeno pepper",
+    "fresh jalapeno",
+    "jalapeno peppers"
+   ],
+   "volume": "1 cup, sliced",
+   "portions": {
+    "each": "1 pepper",
+    "medium": "1 pepper"
+   }
+  },
+  "ginger": {
+   "fdc_id": 169231,
+   "names": [
+    "fresh ginger",
+    "ginger",
+    "grated fresh ginger",
+    "fresh ginger root",
+    "ginger root"
+   ]
+  },
+  "carrots": {
+   "fdc_id": 170393,
+   "names": [
+    "carrots",
+    "carrot",
+    "shredded carrots",
+    "grated carrots"
+   ],
+   "volume": "1 cup chopped",
+   "portions": {
+    "each": "1 medium",
+    "medium": "1 medium",
+    "large": "1 large (7-1/4\" to 8-/1/2\" long)",
+    "small": "1 small (5-1/2\" long)"
+   }
+  },
+  "celery": {
+   "fdc_id": 169988,
+   "names": [
+    "celery",
+    "celery stalks",
+    "celery stalk",
+    "celery ribs"
+   ],
+   "volume": "1 cup chopped",
+   "portions": {
+    "stalk": "1 stalk, medium (7-1/2\" - 8\" long)",
+    "each": "1 stalk, medium (7-1/2\" - 8\" long)"
+   }
+  },
+  "tomato": {
+   "fdc_id": 170457,
+   "label": "tomato",
+   "names": [
+    "tomato",
+    "tomatoes",
+    "beefsteak tomato",
+    "vine tomatoes",
+    "heirloom tomato",
+    "roma tomatoes",
+    "roma tomato",
+    "plum tomatoes"
+   ],
+   "stand_in_for": [
+    "beefsteak or heirloom tomato"
+   ],
+   "volume": "1 cup, chopped or sliced",
+   "portions": {
+    "each": "1 medium whole (2-3/5\" dia)",
+    "medium": "1 medium whole (2-3/5\" dia)",
+    "large": "1 large whole (3\" dia)",
+    "slice": "1 slice, medium (1/4\" thick)"
+   }
+  },
+  "cherry_tomatoes": {
+   "fdc_id": 170457,
+   "names": [
+    "cherry tomatoes",
+    "grape tomatoes"
+   ],
+   "volume": "1 cup cherry tomatoes",
+   "portions": {
+    "each": "1 cherry"
+   }
+  },
+  "crushed_tomatoes": {
+   "fdc_id": 170501,
+   "names": [
+    "crushed tomatoes",
+    "canned crushed tomatoes"
+   ],
+   "volume": "0.5 cup"
+  },
+  "avocado": {
+   "fdc_id": 171705,
+   "names": [
+    "avocado",
+    "avocados"
+   ],
+   "volume": "1 cup, cubes",
+   "portions": {
+    "each": "1 avocado, NS as to Florida or California",
+    "medium": "1 avocado, NS as to Florida or California"
+   }
+  },
+  "potato_russet": {
+   "fdc_id": 170027,
+   "names": [
+    "russet potatoes",
+    "russet potato"
+   ],
+   "volume": "0.5 cup, diced",
+   "portions": {
+    "each": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+    "medium": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+    "large": "1 potato large (3\" to 4-1/4\" dia)",
+    "small": "1 Potato small (1-3/4\" to 2-1/4\" dia)"
+   }
+  },
+  "zucchini": {
+   "fdc_id": 169291,
+   "names": [
+    "zucchini"
+   ],
+   "volume": "1 cup, chopped",
+   "portions": {
+    "each": "1 medium",
+    "medium": "1 medium",
+    "large": "1 large",
+    "small": "1 small"
+   }
+  },
+  "spinach": {
+   "fdc_id": 168462,
+   "names": [
+    "baby spinach",
+    "fresh baby spinach",
+    "fresh spinach",
+    "spinach"
+   ]
+  },
+  "broccoli": {
+   "fdc_id": 170379,
+   "names": [
+    "broccoli florets",
+    "broccoli"
+   ],
+   "volume": "1 cup chopped"
+  },
+  "mushrooms_cremini": {
+   "fdc_id": 168434,
+   "names": [
+    "cremini mushrooms",
+    "baby bella mushrooms",
+    "crimini mushrooms"
+   ],
+   "volume": "1 cup sliced"
+  },
+  "romaine": {
+   "fdc_id": 169247,
+   "names": [
+    "romaine lettuce",
+    "romaine lettuce leaves",
+    "romaine"
+   ],
+   "volume": "1 cup shredded",
+   "portions": {
+    "leaf": "1 leaf outer"
+   }
+  },
+  "iceberg": {
+   "fdc_id": 169248,
+   "label": "iceberg lettuce",
+   "names": [
+    "iceberg lettuce",
+    "shredded lettuce"
+   ],
+   "stand_in_for": [
+    "iceberg or green leaf lettuce"
+   ],
+   "volume": "1 cup shredded",
+   "portions": {
+    "leaf": "1 leaf, medium"
+   }
+  },
+  "cabbage": {
+   "fdc_id": 169975,
+   "names": [
+    "green cabbage",
+    "cabbage"
+   ],
+   "volume": "1 cup, shredded"
+  },
+  "cucumber": {
+   "fdc_id": 168409,
+   "names": [
+    "cucumber",
+    "english cucumber"
+   ],
+   "volume": "0.5 cup slices",
+   "portions": {
+    "each": "1 cucumber (8-1/4\")",
+    "medium": "1 cucumber (8-1/4\")"
+   }
+  },
+  "bean_sprouts": {
+   "fdc_id": 169957,
+   "names": [
+    "fresh bean sprouts",
+    "bean sprouts",
+    "fresh mung bean sprouts",
+    "mung bean sprouts"
+   ]
+  },
+  "daikon": {
+   "fdc_id": 168451,
+   "names": [
+    "daikon radish",
+    "daikon"
+   ],
+   "volume": "1 cup slices"
+  },
+  "cilantro": {
+   "fdc_id": 169997,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh cilantro",
+    "cilantro",
+    "fresh cilantro leaves"
+   ],
+   "volume": "0.25 cup"
+  },
+  "parsley": {
+   "fdc_id": 170416,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh parsley",
+    "fresh flat leaf parsley",
+    "parsley",
+    "flat leaf parsley",
+    "fresh italian parsley"
+   ],
+   "volume": "1 cup chopped"
+  },
+  "basil": {
+   "fdc_id": 172232,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh basil",
+    "fresh basil leaves",
+    "basil leaves"
+   ],
+   "volume": "0.25 cup leaves, whole",
+   "portions": {
+    "leaf": "5 leaves"
+   }
+  },
+  "dill": {
+   "fdc_id": 172233,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh dill"
+   ],
+   "volume": "1 cup sprigs"
+  },
+  "thyme_fresh": {
+   "fdc_id": 173470,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh thyme",
+    "fresh thyme leaves"
+   ]
+  },
+  "blueberries": {
+   "fdc_id": 171711,
+   "names": [
+    "blueberries",
+    "fresh blueberries"
+   ]
+  },
+  "strawberries": {
+   "fdc_id": 167762,
+   "names": [
+    "fresh strawberries",
+    "strawberries"
+   ],
+   "volume": "1 cup, sliced"
+  },
+  "dates": {
+   "fdc_id": 168191,
+   "names": [
+    "medjool dates"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 147,
+    "source": "FoodData Central SR Legacy 171726 (dates, deglet noor): 1 cup, chopped = 147 g"
+   },
+   "portions": {
+    "each": "1 date, pitted"
+   }
+  },
+  "dried_cranberries": {
+   "fdc_id": 171723,
+   "names": [
+    "dried cranberries"
+   ],
+   "volume": "0.25 cup"
+  },
+  "corn_tortillas": {
+   "fdc_id": 175036,
+   "names": [
+    "corn tortillas",
+    "corn tortilla"
+   ],
+   "portions": {
+    "each": "1 tortilla"
+   }
+  },
+  "flour_tortillas": {
+   "fdc_id": 167535,
+   "names": [
+    "flour tortillas",
+    "large flour tortillas",
+    "small flour tortillas"
+   ]
+  },
+  "sauerkraut": {
+   "fdc_id": 169279,
+   "names": [
+    "sauerkraut"
+   ]
+  },
+  "olives_black": {
+   "fdc_id": 169094,
+   "label": "canned ripe olives",
+   "names": [
+    "black olives",
+    "ripe olives"
+   ],
+   "stand_in_for": [
+    "kalamata olives"
+   ]
+  },
+  "sweet_potato": {
+   "fdc_id": 168482,
+   "label": "sweet potato",
+   "names": [
+    "sweet potatoes",
+    "sweet potato",
+    "yams",
+    "yam"
+   ],
+   "stand_in_for": [
+    "garnet yam or sweet potato"
+   ],
+   "volume": "1 cup, cubes",
+   "portions": {
+    "each": "1 sweetpotato, 5\" long",
+    "medium": "1 sweetpotato, 5\" long"
+   }
+  },
+  "banana": {
+   "fdc_id": 173944,
+   "names": [
+    "banana",
+    "bananas",
+    "frozen banana",
+    "frozen bananas"
+   ],
+   "volume": "1 cup, mashed",
+   "portions": {
+    "each": "1 medium (7\" to 7-7/8\" long)",
+    "medium": "1 medium (7\" to 7-7/8\" long)",
+    "large": "1 large (8\" to 8-7/8\" long)",
+    "small": "1 small (6\" to 6-7/8\" long)"
+   }
+  },
+  "peaches": {
+   "fdc_id": 169928,
+   "label": "raw peaches",
+   "names": [
+    "fresh peaches",
+    "peaches",
+    "peach"
+   ],
+   "stand_in_for": [
+    "frozen peaches"
+   ],
+   "volume": "1 cup slices",
+   "portions": {
+    "each": "1 medium (2-2/3\" dia)",
+    "medium": "1 medium (2-2/3\" dia)",
+    "large": "1 large (2-3/4\" dia)",
+    "small": "1 small (2-1/2\" dia)"
+   }
+  },
+  "raspberries": {
+   "fdc_id": 167755,
+   "names": [
+    "fresh raspberries",
+    "raspberries"
+   ]
+  },
+  "raspberries_frozen": {
+   "fdc_id": 168209,
+   "names": [
+    "frozen raspberries"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 123,
+    "source": "FoodData Central SR Legacy 167755 (raspberries, raw): 1 cup = 123 g"
+   }
+  },
+  "pasta_dry": {
+   "fdc_id": 169736,
+   "label": "dry pasta",
+   "names": [
+    "ziti pasta",
+    "linguine pasta",
+    "linguine",
+    "fettuccine",
+    "elbow macaroni",
+    "spaghetti",
+    "rigatoni pasta",
+    "jumbo pasta shells",
+    "penne pasta",
+    "vegan penne pasta",
+    "pasta",
+    "ziti",
+    "penne",
+    "rigatoni",
+    "macaroni"
+   ],
+   "stand_in_for": [
+    "ziti or penne pasta"
+   ]
+  },
+  "pasta_cooked": {
+   "fdc_id": 169737,
+   "label": "cooked pasta",
+   "names": [
+    "cooked pasta",
+    "cooked spaghetti",
+    "cooked linguine"
+   ],
+   "stand_in_for": [
+    "cooked spaghetti or linguine"
+   ],
+   "volume": "1 cup spaghetti not packed"
+  },
+  "rice_white_dry": {
+   "fdc_id": 168877,
+   "label": "long-grain white rice, dry",
+   "names": [
+    "jasmine white rice",
+    "long grain white rice",
+    "white rice",
+    "jasmine rice",
+    "basmati rice"
+   ]
+  },
+  "rice_white_cooked": {
+   "fdc_id": 168878,
+   "label": "cooked long-grain white rice",
+   "names": [
+    "cooked rice",
+    "cooked white rice",
+    "cooked jasmine rice"
+   ]
+  },
+  "rice_parboiled_dry": {
+   "fdc_id": 169707,
+   "names": [
+    "parboiled rice"
+   ]
+  },
+  "rice_parboiled_cooked": {
+   "fdc_id": 169708,
+   "names": [
+    "cooked parboiled rice"
+   ]
+  },
+  "peanuts_roasted": {
+   "fdc_id": 174262,
+   "names": [
+    "roasted peanuts",
+    "crushed roasted peanuts",
+    "roasted salted peanuts"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 146,
+    "source": "FoodData Central SR Legacy 172430 (peanuts, all types, raw): 1 cup = 146 g"
+   }
+  },
+  "peanuts_roasted_unsalted": {
+   "fdc_id": 173806,
+   "names": [
+    "roasted unsalted peanuts",
+    "unsalted roasted peanuts"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 146,
+    "source": "FoodData Central SR Legacy 172430 (peanuts, all types, raw): 1 cup = 146 g"
+   }
+  },
+  "pineapple": {
+   "fdc_id": 169124,
+   "names": [
+    "pineapple chunks",
+    "fresh pineapple chunks",
+    "fresh pineapple",
+    "pineapple"
+   ],
+   "volume": "1 cup, chunks"
+  },
+  "dill_pickles": {
+   "fdc_id": 168558,
+   "names": [
+    "dill pickles",
+    "dill pickle slices",
+    "pickles",
+    "dill pickle chips"
+   ],
+   "volume": "1 cup, chopped or diced",
+   "portions": {
+    "slice": "1 slice"
+   }
+  },
+  "tahini": {
+   "fdc_id": 168604,
+   "names": [
+    "tahini"
+   ]
+  },
+  "chickpeas_dry": {
+   "fdc_id": 173756,
+   "names": [
+    "dried chickpeas",
+    "dry chickpeas"
+   ]
+  },
+  "white_beans_canned": {
+   "fdc_id": 175204,
+   "label": "canned white beans",
+   "names": [
+    "cannellini beans",
+    "canned cannellini beans",
+    "canned white beans"
+   ]
+  },
+  "black_beans_cooked": {
+   "fdc_id": 173735,
+   "names": [
+    "cooked black beans"
+   ]
+  },
+  "pinto_beans_cooked": {
+   "fdc_id": 175200,
+   "names": [
+    "cooked pinto beans"
+   ]
+  },
+  "great_northern_dry": {
+   "fdc_id": 175190,
+   "names": [
+    "dry great northern beans",
+    "dried great northern beans"
+   ]
+  },
+  "tomato_sauce": {
+   "fdc_id": 170054,
+   "names": [
+    "tomato sauce",
+    "canned tomato sauce"
+   ]
+  },
+  "tomatoes_canned_whole": {
+   "fdc_id": 170051,
+   "label": "canned whole tomatoes",
+   "names": [
+    "canned whole san marzano tomatoes",
+    "whole tomatoes",
+    "canned whole tomatoes"
+   ]
+  },
+  "pizza_sauce": {
+   "fdc_id": 172880,
+   "names": [
+    "pizza sauce",
+    "vegan pizza sauce"
+   ],
+   "volume": "0.25 cup"
+  },
+  "green_peas": {
+   "fdc_id": 170419,
+   "names": [
+    "fresh green peas",
+    "green peas",
+    "peas"
+   ]
+  },
+  "kale": {
+   "fdc_id": 168421,
+   "names": [
+    "kale",
+    "red kale",
+    "curly kale"
+   ]
+  },
+  "collards": {
+   "fdc_id": 170406,
+   "names": [
+    "collard greens"
+   ],
+   "volume": "1 cup, chopped"
+  },
+  "butternut_squash": {
+   "fdc_id": 169295,
+   "names": [
+    "butternut squash"
+   ],
+   "volume": "1 cup, cubes"
+  },
+  "parsnips": {
+   "fdc_id": 170417,
+   "names": [
+    "parsnips"
+   ],
+   "volume": "1 cup slices"
+  },
+  "cauliflower": {
+   "fdc_id": 169986,
+   "names": [
+    "cauliflower",
+    "cauliflower florets"
+   ],
+   "volume": "1 cup chopped (1/2\" pieces)",
+   "portions": {
+    "large head": "1 head large (6-7\" dia.)",
+    "head": "1 head medium (5-6\" dia.)"
+   }
+  },
+  "napa_cabbage": {
+   "fdc_id": 169979,
+   "names": [
+    "napa cabbage"
+   ],
+   "volume": "1 cup, shredded"
+  },
+  "red_cabbage": {
+   "fdc_id": 169977,
+   "label": "red cabbage",
+   "names": [
+    "red cabbage",
+    "purple cabbage"
+   ],
+   "stand_in_for": [
+    "shredded green and red cabbage"
+   ],
+   "volume": "1 cup, shredded"
+  },
+  "radishes": {
+   "fdc_id": 169276,
+   "names": [
+    "radishes",
+    "radish"
+   ],
+   "volume": "1 cup slices",
+   "portions": {
+    "each": "1 medium (3/4\" to 1\" dia)",
+    "medium": "1 medium (3/4\" to 1\" dia)"
+   }
+  },
+  "mushrooms_white": {
+   "fdc_id": 169251,
+   "label": "white mushrooms",
+   "names": [
+    "button mushrooms",
+    "white mushrooms",
+    "white button mushrooms"
+   ],
+   "stand_in_for": [
+    "portobello or button mushrooms"
+   ],
+   "volume": "1 cup, pieces or slices"
+  },
+  "yellow_squash": {
+   "fdc_id": 170487,
+   "names": [
+    "yellow squash",
+    "summer squash"
+   ],
+   "volume": "1 cup, sliced",
+   "portions": {
+    "each": "1 medium",
+    "medium": "1 medium",
+    "large": "1 large",
+    "small": "1 small"
+   }
+  },
+  "hearts_of_palm": {
+   "fdc_id": 168569,
+   "names": [
+    "hearts of palm",
+    "canned hearts of palm"
+   ]
+  },
+  "potato": {
+   "fdc_id": 170026,
+   "names": [
+    "yukon gold potato",
+    "yukon gold potatoes",
+    "potatoes",
+    "potato",
+    "gold potatoes"
+   ],
+   "volume": "0.5 cup, diced",
+   "portions": {
+    "each": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+    "medium": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+    "large": "1 Potato large (3\" to 4-1/4\" dia)",
+    "small": "1 Potato small (1-3/4\" to 2-1/2\" dia)"
+   }
+  },
+  "red_potatoes": {
+   "fdc_id": 170029,
+   "names": [
+    "red potatoes",
+    "red potato"
+   ],
+   "volume": "0.5 cup, diced",
+   "portions": {
+    "each": "1 potato medium (2-1/4\" to 3-1/4\" dia)",
+    "medium": "1 potato medium (2-1/4\" to 3-1/4\" dia)"
+   }
+  },
+  "almonds": {
+   "fdc_id": 170567,
+   "names": [
+    "almonds",
+    "raw almonds",
+    "whole almonds"
+   ],
+   "volume": "1 cup, whole"
+  },
+  "hazelnuts": {
+   "fdc_id": 170581,
+   "names": [
+    "hazelnuts",
+    "toasted hazelnuts"
+   ],
+   "volume": "1 cup, whole"
+  },
+  "pumpkin_seeds": {
+   "fdc_id": 170556,
+   "names": [
+    "pumpkin seeds",
+    "raw pumpkin seeds",
+    "pepitas"
+   ]
+  },
+  "sunflower_seeds": {
+   "fdc_id": 170562,
+   "names": [
+    "sunflower seeds",
+    "raw sunflower seeds"
+   ]
+  },
+  "coconut_water": {
+   "fdc_id": 170174,
+   "names": [
+    "coconut water"
+   ]
+  },
+  "lemon_zest": {
+   "fdc_id": 167749,
+   "label": "lemon peel",
+   "names": [
+    "lemon zest"
+   ],
+   "stand_in_for": [
+    "lime zest"
+   ]
+  },
+  "orange_zest": {
+   "fdc_id": 169103,
+   "label": "orange peel",
+   "names": [
+    "orange zest"
+   ],
+   "stand_in_for": [
+    "mandarin orange zest"
+   ]
+  },
+  "rosemary_fresh": {
+   "fdc_id": 173473,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh rosemary"
+   ]
+  },
+  "mint": {
+   "fdc_id": 173475,
+   "group": "herb_or_spice",
+   "names": [
+    "fresh mint leaves",
+    "fresh mint",
+    "mint leaves"
+   ],
+   "volume": "2 tbsp",
+   "portions": {
+    "leaf": "2 leaves"
+   }
+  },
+  "white_wine": {
+   "fdc_id": 174837,
+   "names": [
+    "dry white wine",
+    "white wine",
+    "dry vegan white wine"
+   ]
+  },
+  "beer": {
+   "fdc_id": 168746,
+   "names": [
+    "beer",
+    "vegan beer"
+   ]
+  },
+  "espresso": {
+   "fdc_id": 171891,
+   "names": [
+    "brewed espresso",
+    "espresso"
+   ]
+  },
+  "white_bread": {
+   "fdc_id": 174924,
+   "label": "white bread",
+   "names": [
+    "sandwich bread",
+    "white sandwich bread",
+    "white bread"
+   ],
+   "stand_in_for": [
+    "bread"
+   ],
+   "portions": {
+    "slice": "1 slice, large"
+   }
+  },
+  "rye_bread": {
+   "fdc_id": 172684,
+   "names": [
+    "rye bread"
+   ],
+   "portions": {
+    "slice": "1 slice, regular"
+   }
+  },
+  "burger_buns": {
+   "fdc_id": 172796,
+   "label": "hamburger or hot dog roll",
+   "names": [
+    "vegan hamburger buns",
+    "vegan burger buns",
+    "burger buns",
+    "hamburger buns",
+    "sesame seed burger buns",
+    "hot dog bun",
+    "hot dog buns",
+    "vegan hot dog buns"
+   ],
+   "portions": {
+    "each": "1 roll 1 serving",
+    "bun": "1 roll 1 serving"
+   }
+  },
+  "taco_shells": {
+   "fdc_id": 172800,
+   "names": [
+    "hard taco shells",
+    "taco shells"
+   ],
+   "portions": {
+    "each": "1 shell"
+   }
+  },
+  "salsa_verde": {
+   "fdc_id": 171824,
+   "names": [
+    "salsa verde"
+   ],
+   "volume": "2 Tbsp"
+  },
+  "salsa": {
+   "fdc_id": 174524,
+   "names": [
+    "salsa",
+    "salsa ranchera",
+    "red salsa"
+   ]
+  },
+  "refried_beans": {
+   "fdc_id": 174296,
+   "label": "vegetarian refried beans",
+   "names": [
+    "refried beans",
+    "vegetarian refried beans"
+   ],
+   "stand_in_for": [
+    "refried black beans"
+   ]
+  },
+  "bbq_sauce": {
+   "fdc_id": 174523,
+   "names": [
+    "barbecue sauce",
+    "vegan barbecue sauce",
+    "bbq sauce"
+   ]
+  },
+  "horseradish": {
+   "fdc_id": 173472,
+   "names": [
+    "prepared horseradish"
+   ]
+  },
+  "turbinado": {
+   "fdc_id": 170674,
+   "names": [
+    "turbinado sugar",
+    "coarse crystal turbinado sugar"
+   ]
+  },
+  "jelly": {
+   "fdc_id": 169642,
+   "names": [
+    "strawberry jelly",
+    "grape jelly",
+    "jelly"
+   ],
+   "volume": {
+    "unit": "tbsp",
+    "g": 21,
+    "source": "FoodData Central portion: 1 serving 1 tbsp = 21 g"
+   }
+  },
+  "couscous_dry": {
+   "fdc_id": 169699,
+   "label": "dry couscous",
+   "names": [
+    "couscous"
+   ],
+   "stand_in_for": [
+    "israeli couscous"
+   ]
+  },
+  "wheat_bran": {
+   "fdc_id": 169722,
+   "names": [
+    "wheat bran"
+   ]
+  },
+  "cherries": {
+   "fdc_id": 171719,
+   "names": [
+    "fresh sweet cherries",
+    "sweet cherries",
+    "cherries"
+   ],
+   "volume": "1 cup, without pits"
+  },
+  "creamed_corn": {
+   "fdc_id": 169215,
+   "names": [
+    "creamed corn",
+    "cream style corn"
+   ]
+  },
+  "sun_dried_tomatoes_oil": {
+   "fdc_id": 169384,
+   "names": [
+    "sun dried tomatoes packed in oil",
+    "oil packed sun dried tomatoes"
+   ]
+  },
+  "oat_milk": {
+   "fdc_id": 2257046,
+   "label": "unsweetened oat milk",
+   "names": [
+    "oat milk",
+    "unsweetened oat milk"
+   ],
+   "stand_in_for": [
+    "unsweetened oat or almond milk"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 243,
+    "source": "FoodData Central SR Legacy 175215 (soymilk, unsweetened): 1 cup = 243 g"
+   }
+  },
+  "grapes": {
+   "fdc_id": 174683,
+   "names": [
+    "red grapes",
+    "red seedless grapes",
+    "grapes",
+    "green grapes"
+   ]
+  },
+  "apple": {
+   "fdc_id": 1105547,
+   "names": [
+    "honeycrisp apples",
+    "honeycrisp apple"
+   ],
+   "portions": {
+    "each": {
+     "g": 182,
+     "source": "FoodData Central SR Legacy 171688 (apples, raw, with skin): 1 medium (3 in dia) = 182 g"
+    },
+    "medium": {
+     "g": 182,
+     "source": "FoodData Central SR Legacy 171688 (apples, raw, with skin): 1 medium (3 in dia) = 182 g"
+    }
+   }
+  },
+  "butter_lettuce": {
+   "fdc_id": 168429,
+   "names": [
+    "butterhead lettuce",
+    "butter lettuce"
+   ],
+   "volume": "1 cup, shredded or chopped",
+   "portions": {
+    "leaf": "1 leaf, medium"
+   }
+  },
+  "tater_tots": {
+   "fdc_id": 170047,
+   "label": "frozen potato puffs",
+   "names": [
+    "frozen tater tots",
+    "tater tots"
+   ]
+  },
+  "baked_beans": {
+   "fdc_id": 175182,
+   "names": [
+    "baked beans in tomato sauce",
+    "vegan baked beans",
+    "vegetarian baked beans"
+   ]
+  },
+  "taco_seasoning": {
+   "fdc_id": 172243,
+   "group": "herb_or_spice",
+   "names": [
+    "taco seasoning",
+    "vegan taco seasoning"
+   ],
+   "volume": "2 tsp"
+  },
+  "bay_leaf": {
+   "fdc_id": 170917,
+   "group": "herb_or_spice",
+   "names": [
+    "bay leaves",
+    "dried bay leaves",
+    "bay leaf"
+   ],
+   "volume": "1 tsp, crumbled"
+  },
+  "sour_cream_imitation": {
+   "fdc_id": 170869,
+   "label": "non-dairy imitation sour cream",
+   "names": [],
+   "stand_in_for": [
+    "vegan sour cream"
+   ]
+  },
+  "alfalfa_sprouts": {
+   "fdc_id": 168384,
+   "label": "alfalfa sprouts",
+   "names": [
+    "alfalfa sprouts"
+   ],
+   "stand_in_for": [
+    "alfalfa or clover sprouts"
+   ]
+  },
+  "tangerine_juice": {
+   "fdc_id": 169925,
+   "names": [
+    "mandarin orange juice",
+    "tangerine juice",
+    "mandarin juice"
+   ]
+  },
+  "oyster_mushrooms": {
+   "fdc_id": 168580,
+   "label": "oyster mushrooms",
+   "names": [
+    "oyster mushrooms"
+   ],
+   "stand_in_for": [
+    "king trumpet mushrooms",
+    "king oyster mushrooms"
+   ]
+  },
+  "coconut_cream": {
+   "fdc_id": 170580,
+   "names": [
+    "coconut cream",
+    "full fat coconut cream",
+    "canned coconut cream"
+   ]
+  },
+  "green_chili": {
+   "fdc_id": 170497,
+   "names": [
+    "green chili",
+    "green chilies",
+    "green chili pepper",
+    "serrano pepper"
+   ],
+   "volume": "0.5 cup, chopped or diced",
+   "portions": {
+    "each": "1 pepper"
+   }
+  },
+  "plums": {
+   "fdc_id": 169949,
+   "names": [
+    "plums",
+    "wild plums"
+   ],
+   "volume": "1 cup, sliced",
+   "portions": {
+    "each": "1 fruit (2-1/8\" dia)"
+   }
+  },
+  "chickpeas_canned": {
+   "fdc_id": 173800,
+   "label": "canned chickpeas",
+   "names": [
+    "chickpeas",
+    "canned chickpeas",
+    "garbanzo beans"
+   ]
+  },
+  "pineapple_juice": {
+   "fdc_id": 168187,
+   "names": [
+    "pineapple juice",
+    "unsweetened pineapple juice"
+   ]
+  },
+  "apple_juice": {
+   "fdc_id": 173933,
+   "label": "unsweetened apple juice",
+   "names": [
+    "apple juice",
+    "unsweetened apple juice"
+   ],
+   "stand_in_for": [
+    "apple cider"
+   ]
+  },
+  "raisins": {
+   "fdc_id": 168165,
+   "names": [
+    "raisins"
+   ],
+   "volume": "1 cup, packed"
+  },
+  "chia_seeds": {
+   "fdc_id": 170554,
+   "names": [
+    "chia seeds",
+    "whole chia seeds"
+   ],
+   "volume": {
+    "unit": "tbsp",
+    "g": 13,
+    "source": "FoodData Central Branded 2671803 (Bob's Red Mill Organic Whole Chia Seeds) label serving: 2 Tbsp = 26 g"
+   }
+  },
+  "oat_flour": {
+   "fdc_id": 2261421,
+   "label": "whole grain oat flour",
+   "names": [
+    "oat flour",
+    "whole grain oat flour"
+   ],
+   "stand_in_for": [
+    "gluten free oat flour"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 120,
+    "source": "FoodData Central Branded 2673404 (Bob's Red Mill Gluten Free Whole Grain Oat Flour) label serving: 1/4 cup = 30 g"
+   }
+  },
+  "sourdough_bread": {
+   "fdc_id": 172675,
+   "names": [
+    "sourdough bread",
+    "french bread"
+   ],
+   "portions": {
+    "slice": {
+     "g": 49,
+     "source": "FoodData Central Branded 2794300 (Pepperidge Farm Farmhouse Sourdough Bread) label serving: 1 slice = 49 g"
+    }
+   }
+  },
+  "vegan_cheddar": {
+   "fdc_id": 2756833,
+   "label": "vegan cheddar",
+   "names": [
+    "vegan cheddar cheese",
+    "vegan cheddar",
+    "vegan cheddar cheese shreds",
+    "vegan cheddar shreds",
+    "vegan cheddar cheese slices",
+    "vegan cheddar slices",
+    "shredded vegan cheddar cheese",
+    "shredded vegan cheddar"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 120,
+    "source": "FoodData Central Branded 2391022 (Daiya Cheddar Style Shreds) label serving: 1/4 cup = 30 g"
+   },
+   "portions": {
+    "slice": {
+     "g": 22,
+     "source": "FoodData Central Branded 2757834 (Daiya Cheddar Style Slices) label serving: 22 g, one slice"
+    }
+   }
+  },
+  "vegan_cream_cheese": {
+   "fdc_id": 2438556,
+   "label": "vegan cream cheese",
+   "names": [
+    "vegan cream cheese",
+    "plain vegan cream cheese"
+   ],
+   "volume": "2 tbsp"
+  },
+  "vegan_marshmallows": {
+   "fdc_id": 2053512,
+   "label": "vegan marshmallows",
+   "names": [
+    "vegan marshmallows",
+    "vegan vanilla marshmallows",
+    "large vegan marshmallows"
+   ],
+   "portions": {
+    "each": "2 pieces",
+    "large": "2 pieces"
+   }
+  },
+  "vegan_mini_marshmallows": {
+   "fdc_id": 2020039,
+   "label": "vegan mini marshmallows",
+   "names": [
+    "vegan mini marshmallows",
+    "mini vegan marshmallows"
+   ],
+   "volume": {
+    "unit": "cup",
+    "g": 50,
+    "source": "FoodData Central SR Legacy 167995 (Candies, marshmallows): 1 cup of miniature = 50 g"
+   }
+  },
+  "vegan_deli_slices": {
+   "fdc_id": 2632223,
+   "label": "vegan deli slices",
+   "names": [
+    "vegan deli turkey slices",
+    "vegan faux turkey deli slices",
+    "vegan turkey deli slices",
+    "vegan deli slices",
+    "vegan turkey slices"
+   ],
+   "portions": {
+    "slice": "5 slices"
+   }
+  }
+ }
+}

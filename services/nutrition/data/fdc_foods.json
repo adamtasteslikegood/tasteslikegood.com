@@ -1,0 +1,6263 @@
+{
+ "about": "Built by scripts/build_nutrition_table.py from the pinned FoodData Central files. Do not edit by hand: change ingredient_map.json and rebuild.",
+ "licence": "CC0 1.0 Universal (public domain)",
+ "citation": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. fdc.nal.usda.gov.",
+ "sources": [
+  {
+   "dataset": "USDA FoodData Central, SR Legacy",
+   "release": "2018-04",
+   "data_type": "sr_legacy_food",
+   "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+   "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+  },
+  {
+   "dataset": "USDA FoodData Central, Foundation Foods",
+   "release": "2026-10",
+   "data_type": "foundation_food",
+   "file": "FoodData_Central_foundation_food_csv_2026-10-29.zip",
+   "sha256": "c3158a5d1b758f56ef20ec76d93603d2bf872e739d51f5f3079e3ef46181351a"
+  }
+ ],
+ "foods": {
+  "167535": {
+   "description": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 297.0,
+    "protein_g": 8.01,
+    "fat_g": 7.58,
+    "saturated_fat_g": 1.225,
+    "carbohydrate_g": 49.27,
+    "fiber_g": 2.4,
+    "sugars_g": 2.66,
+    "sodium_mg": 742.0
+   },
+   "portions": [
+    {
+     "label": "1 tortilla",
+     "g": 49.0
+    },
+    {
+     "label": "1 package",
+     "g": 484.0
+    }
+   ]
+  },
+  "167736": {
+   "description": "Mayonnaise dressing, no cholesterol",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 688.0,
+    "protein_g": 0.0,
+    "fat_g": 77.8,
+    "saturated_fat_g": 10.784,
+    "carbohydrate_g": 0.3,
+    "fiber_g": 0.0,
+    "sugars_g": 0.3,
+    "sodium_mg": 486.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    },
+    {
+     "label": "1 cup",
+     "g": 239.0
+    }
+   ]
+  },
+  "167747": {
+   "description": "Lemon juice, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 22.0,
+    "protein_g": 0.35,
+    "fat_g": 0.24,
+    "saturated_fat_g": 0.04,
+    "carbohydrate_g": 6.9,
+    "fiber_g": 0.3,
+    "sugars_g": 2.52,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 244.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 30.5
+    },
+    {
+     "label": "1 lemon yields",
+     "g": 48.0
+    },
+    {
+     "label": "1 wedge yields",
+     "g": 5.9
+    }
+   ]
+  },
+  "167749": {
+   "description": "Lemon peel, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 47.0,
+    "protein_g": 1.5,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.039,
+    "carbohydrate_g": 16.0,
+    "fiber_g": 10.6,
+    "sugars_g": 4.17,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 6.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 2.0
+    }
+   ]
+  },
+  "167755": {
+   "description": "Raspberries, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 52.0,
+    "protein_g": 1.2,
+    "fat_g": 0.65,
+    "saturated_fat_g": 0.019,
+    "carbohydrate_g": 11.94,
+    "fiber_g": 6.5,
+    "sugars_g": 4.42,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 123.0
+    },
+    {
+     "label": "1 pint as purchased, yields",
+     "g": 312.0
+    },
+    {
+     "label": "10 raspberries",
+     "g": 19.0
+    }
+   ]
+  },
+  "167762": {
+   "description": "Strawberries, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 0.67,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.015,
+    "carbohydrate_g": 7.68,
+    "fiber_g": 2.0,
+    "sugars_g": 4.89,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, halves",
+     "g": 152.0
+    },
+    {
+     "label": "1 cup, pureed",
+     "g": 232.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 166.0
+    },
+    {
+     "label": "1 cup, whole",
+     "g": 144.0
+    },
+    {
+     "label": "1 extra large (1-5/8\" dia)",
+     "g": 27.0
+    },
+    {
+     "label": "1 large (1-3/8\" dia)",
+     "g": 18.0
+    },
+    {
+     "label": "1 medium (1-1/4\" dia)",
+     "g": 12.0
+    },
+    {
+     "label": "1 pint as purchased, yields",
+     "g": 357.0
+    },
+    {
+     "label": "1 small (1\" dia)",
+     "g": 7.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 147.0
+    }
+   ]
+  },
+  "167976": {
+   "description": "Candies, semisweet chocolate",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 480.0,
+    "protein_g": 4.2,
+    "fat_g": 30.0,
+    "saturated_fat_g": 17.75,
+    "carbohydrate_g": 63.9,
+    "fiber_g": 5.9,
+    "sugars_g": 54.5,
+    "sodium_mg": 11.0
+   },
+   "portions": [
+    {
+     "label": "1 serving",
+     "g": 14.5
+    },
+    {
+     "label": "1 cup large chips",
+     "g": 182.0
+    },
+    {
+     "label": "1 cup mini chips",
+     "g": 173.0
+    },
+    {
+     "label": "1 oz (approx 60 pcs)",
+     "g": 28.35
+    },
+    {
+     "label": "1 cup chips (6 oz package)",
+     "g": 168.0
+    }
+   ]
+  },
+  "168147": {
+   "description": "Vital wheat gluten",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 370.0,
+    "protein_g": 75.16,
+    "fat_g": 1.85,
+    "saturated_fat_g": 0.272,
+    "carbohydrate_g": 13.79,
+    "fiber_g": 0.6,
+    "sugars_g": 0.0,
+    "sodium_mg": 29.0
+   },
+   "portions": []
+  },
+  "168156": {
+   "description": "Lime juice, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 25.0,
+    "protein_g": 0.42,
+    "fat_g": 0.07,
+    "saturated_fat_g": 0.008,
+    "carbohydrate_g": 8.42,
+    "fiber_g": 0.4,
+    "sugars_g": 1.69,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 242.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 30.8
+    },
+    {
+     "label": "1 lime yields",
+     "g": 44.0
+    }
+   ]
+  },
+  "168165": {
+   "description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 299.0,
+    "protein_g": 3.3,
+    "fat_g": 0.25,
+    "saturated_fat_g": 0.094,
+    "carbohydrate_g": 79.32,
+    "fiber_g": 4.5,
+    "sugars_g": 65.18,
+    "sodium_mg": 26.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, packed",
+     "g": 165.0
+    },
+    {
+     "label": "1 cup (not packed)",
+     "g": 145.0
+    },
+    {
+     "label": "1 miniature box (.5 oz)",
+     "g": 14.0
+    },
+    {
+     "label": "1 small box (1.5 oz)",
+     "g": 43.0
+    },
+    {
+     "label": "50 raisins",
+     "g": 26.0
+    },
+    {
+     "label": "1 oz (60 raisins)",
+     "g": 28.35
+    }
+   ]
+  },
+  "168187": {
+   "description": "Pineapple juice, canned or bottled, unsweetened, with added ascorbic acid",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 53.0,
+    "protein_g": 0.36,
+    "fat_g": 0.12,
+    "saturated_fat_g": 0.008,
+    "carbohydrate_g": 12.87,
+    "fiber_g": 0.2,
+    "sugars_g": 9.98,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 250.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 31.3
+    }
+   ]
+  },
+  "168191": {
+   "description": "Dates, medjool",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 277.0,
+    "protein_g": 1.81,
+    "fat_g": 0.15,
+    "carbohydrate_g": 74.97,
+    "fiber_g": 6.7,
+    "sugars_g": 66.47,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 date, pitted",
+     "g": 24.0
+    }
+   ]
+  },
+  "168209": {
+   "description": "Raspberries, frozen, red, unsweetened",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 56.0,
+    "protein_g": 1.15,
+    "fat_g": 0.81,
+    "saturated_fat_g": 0.064,
+    "carbohydrate_g": 12.55,
+    "fiber_g": 4.3,
+    "sugars_g": 6.54,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, unthawed",
+     "g": 140.0
+    }
+   ]
+  },
+  "168384": {
+   "description": "Alfalfa seeds, sprouted, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 23.0,
+    "protein_g": 3.99,
+    "fat_g": 0.69,
+    "saturated_fat_g": 0.069,
+    "carbohydrate_g": 2.1,
+    "fiber_g": 1.9,
+    "sugars_g": 0.2,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 33.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 3.0
+    }
+   ]
+  },
+  "168409": {
+   "description": "Cucumber, with peel, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 15.0,
+    "protein_g": 0.65,
+    "fat_g": 0.11,
+    "saturated_fat_g": 0.037,
+    "carbohydrate_g": 3.63,
+    "fiber_g": 0.5,
+    "sugars_g": 1.67,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup slices",
+     "g": 52.0
+    },
+    {
+     "label": "1 cucumber (8-1/4\")",
+     "g": 301.0
+    }
+   ]
+  },
+  "168421": {
+   "description": "Kale, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 35.0,
+    "protein_g": 2.92,
+    "fat_g": 1.49,
+    "saturated_fat_g": 0.178,
+    "carbohydrate_g": 4.42,
+    "fiber_g": 4.1,
+    "sugars_g": 0.99,
+    "sodium_mg": 53.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 21.0
+    }
+   ]
+  },
+  "168429": {
+   "description": "Lettuce, butterhead (includes boston and bibb types), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 13.0,
+    "protein_g": 1.35,
+    "fat_g": 0.22,
+    "saturated_fat_g": 0.029,
+    "carbohydrate_g": 2.23,
+    "fiber_g": 1.1,
+    "sugars_g": 0.94,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, shredded or chopped",
+     "g": 55.0
+    },
+    {
+     "label": "1 head (5\" dia)",
+     "g": 163.0
+    },
+    {
+     "label": "1 leaf, large",
+     "g": 15.0
+    },
+    {
+     "label": "1 leaf, medium",
+     "g": 7.5
+    },
+    {
+     "label": "1 leaf",
+     "g": 5.0
+    }
+   ]
+  },
+  "168434": {
+   "description": "Mushrooms, brown, italian, or crimini, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 22.0,
+    "protein_g": 2.5,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.014,
+    "carbohydrate_g": 4.3,
+    "fiber_g": 0.6,
+    "sugars_g": 1.72,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup whole",
+     "g": 87.0
+    },
+    {
+     "label": "1 cup sliced",
+     "g": 72.0
+    },
+    {
+     "label": "1 piece whole",
+     "g": 20.0
+    }
+   ]
+  },
+  "168451": {
+   "description": "Radishes, oriental, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.6,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.03,
+    "carbohydrate_g": 4.1,
+    "fiber_g": 1.6,
+    "sugars_g": 2.5,
+    "sodium_mg": 21.0
+   },
+   "portions": [
+    {
+     "label": "1 cup slices",
+     "g": 116.0
+    },
+    {
+     "label": "1 radish (7\" long)",
+     "g": 338.0
+    }
+   ]
+  },
+  "168462": {
+   "description": "Spinach, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 23.0,
+    "protein_g": 2.86,
+    "fat_g": 0.39,
+    "saturated_fat_g": 0.063,
+    "carbohydrate_g": 3.63,
+    "fiber_g": 2.2,
+    "sugars_g": 0.42,
+    "sodium_mg": 79.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 30.0
+    },
+    {
+     "label": "1 bunch",
+     "g": 340.0
+    },
+    {
+     "label": "1 leaf",
+     "g": 10.0
+    },
+    {
+     "label": "1 package (10 oz)",
+     "g": 284.0
+    }
+   ]
+  },
+  "168482": {
+   "description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 86.0,
+    "protein_g": 1.57,
+    "fat_g": 0.05,
+    "saturated_fat_g": 0.018,
+    "carbohydrate_g": 20.12,
+    "fiber_g": 3.0,
+    "sugars_g": 4.18,
+    "sodium_mg": 55.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, cubes",
+     "g": 133.0
+    },
+    {
+     "label": "1 sweetpotato, 5\" long",
+     "g": 130.0
+    }
+   ]
+  },
+  "168556": {
+   "description": "Catsup",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 101.0,
+    "protein_g": 1.04,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.014,
+    "carbohydrate_g": 27.4,
+    "fiber_g": 0.3,
+    "sugars_g": 21.27,
+    "sodium_mg": 907.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 17.0
+    },
+    {
+     "label": "1 packet",
+     "g": 9.0
+    },
+    {
+     "label": "1 cup",
+     "g": 240.0
+    }
+   ]
+  },
+  "168558": {
+   "description": "Pickles, cucumber, dill or kosher dill",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 12.0,
+    "protein_g": 0.5,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.079,
+    "carbohydrate_g": 2.41,
+    "fiber_g": 1.0,
+    "sugars_g": 1.07,
+    "sodium_mg": 809.0
+   },
+   "portions": [
+    {
+     "label": "1 spear, small",
+     "g": 35.0
+    },
+    {
+     "label": "1 slice",
+     "g": 7.0
+    },
+    {
+     "label": "1 large (4\" long)",
+     "g": 135.0
+    },
+    {
+     "label": "1 cup, chopped or diced",
+     "g": 143.0
+    },
+    {
+     "label": "1 cup (about 23 slices)",
+     "g": 155.0
+    }
+   ]
+  },
+  "168561": {
+   "description": "Pickle relish, sweet",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 130.0,
+    "protein_g": 0.37,
+    "fat_g": 0.47,
+    "saturated_fat_g": 0.054,
+    "carbohydrate_g": 35.06,
+    "fiber_g": 1.1,
+    "sugars_g": 29.13,
+    "sodium_mg": 811.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    },
+    {
+     "label": "1 packet (2/3 tbsp)",
+     "g": 10.0
+    },
+    {
+     "label": "1 cup",
+     "g": 245.0
+    }
+   ]
+  },
+  "168569": {
+   "description": "Hearts of palm, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 28.0,
+    "protein_g": 2.52,
+    "fat_g": 0.62,
+    "saturated_fat_g": 0.13,
+    "carbohydrate_g": 4.62,
+    "fiber_g": 2.4,
+    "sodium_mg": 426.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 146.0
+    },
+    {
+     "label": "1 piece",
+     "g": 33.0
+    }
+   ]
+  },
+  "168576": {
+   "description": "Peppers, jalapeno, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 29.0,
+    "protein_g": 0.91,
+    "fat_g": 0.37,
+    "saturated_fat_g": 0.092,
+    "carbohydrate_g": 6.5,
+    "fiber_g": 2.8,
+    "sugars_g": 4.12,
+    "sodium_mg": 3.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, sliced",
+     "g": 90.0
+    },
+    {
+     "label": "1 pepper",
+     "g": 14.0
+    }
+   ]
+  },
+  "168580": {
+   "description": "Mushrooms, oyster, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 33.0,
+    "protein_g": 3.31,
+    "fat_g": 0.41,
+    "saturated_fat_g": 0.062,
+    "carbohydrate_g": 6.09,
+    "fiber_g": 2.3,
+    "sugars_g": 1.11,
+    "sodium_mg": 18.0
+   },
+   "portions": [
+    {
+     "label": "1 large",
+     "g": 148.0
+    },
+    {
+     "label": "1 small",
+     "g": 15.0
+    },
+    {
+     "label": "1 cup sliced",
+     "g": 86.0
+    }
+   ]
+  },
+  "168604": {
+   "description": "Seeds, sesame butter, tahini, type of kernels unspecified",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 592.0,
+    "protein_g": 17.4,
+    "fat_g": 53.01,
+    "saturated_fat_g": 7.423,
+    "carbohydrate_g": 21.5,
+    "fiber_g": 4.7,
+    "sodium_mg": 35.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    }
+   ]
+  },
+  "168746": {
+   "description": "Alcoholic beverage, beer, regular, all",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 43.0,
+    "protein_g": 0.46,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 3.55,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.7
+    },
+    {
+     "label": "1 can",
+     "g": 356.0
+    }
+   ]
+  },
+  "168820": {
+   "description": "Molasses",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 290.0,
+    "protein_g": 0.0,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.018,
+    "carbohydrate_g": 74.73,
+    "fiber_g": 0.0,
+    "sugars_g": 74.72,
+    "sodium_mg": 37.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 337.0
+    },
+    {
+     "label": "1 serving 1 tbsp",
+     "g": 20.0
+    }
+   ]
+  },
+  "168833": {
+   "description": "Sugars, brown",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 380.0,
+    "protein_g": 0.12,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 98.09,
+    "fiber_g": 0.0,
+    "sugars_g": 97.02,
+    "sodium_mg": 28.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp unpacked",
+     "g": 3.0
+    },
+    {
+     "label": "1 cup packed",
+     "g": 220.0
+    },
+    {
+     "label": "1 cup unpacked",
+     "g": 145.0
+    },
+    {
+     "label": "1 tsp packed",
+     "g": 4.6
+    },
+    {
+     "label": "1 tsp brownulated",
+     "g": 3.2
+    }
+   ]
+  },
+  "168867": {
+   "description": "Cornmeal, degermed, enriched, yellow",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 370.0,
+    "protein_g": 7.11,
+    "fat_g": 1.75,
+    "saturated_fat_g": 0.22,
+    "carbohydrate_g": 79.45,
+    "fiber_g": 3.9,
+    "sugars_g": 1.61,
+    "sodium_mg": 7.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 157.0
+    }
+   ]
+  },
+  "168877": {
+   "description": "Rice, white, long-grain, regular, raw, enriched",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 365.0,
+    "protein_g": 7.13,
+    "fat_g": 0.66,
+    "saturated_fat_g": 0.18,
+    "carbohydrate_g": 79.95,
+    "fiber_g": 1.3,
+    "sugars_g": 0.12,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 185.0
+    }
+   ]
+  },
+  "168878": {
+   "description": "Rice, white, long-grain, regular, enriched, cooked",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "fat_g": 0.28,
+    "saturated_fat_g": 0.077,
+    "carbohydrate_g": 28.17,
+    "fiber_g": 0.4,
+    "sugars_g": 0.05,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 158.0
+    }
+   ]
+  },
+  "168893": {
+   "description": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 340.0,
+    "protein_g": 13.21,
+    "fat_g": 2.5,
+    "saturated_fat_g": 0.43,
+    "carbohydrate_g": 71.97,
+    "fiber_g": 10.7,
+    "sugars_g": 0.41,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 120.0
+    }
+   ]
+  },
+  "168894": {
+   "description": "Wheat flour, white, all-purpose, enriched, bleached",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 364.0,
+    "protein_g": 10.33,
+    "fat_g": 0.98,
+    "saturated_fat_g": 0.155,
+    "carbohydrate_g": 76.31,
+    "fiber_g": 2.7,
+    "sugars_g": 0.27,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 125.0
+    }
+   ]
+  },
+  "169094": {
+   "description": "Olives, ripe, canned (small-extra large)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 116.0,
+    "protein_g": 0.84,
+    "fat_g": 10.9,
+    "saturated_fat_g": 2.279,
+    "carbohydrate_g": 6.04,
+    "fiber_g": 1.6,
+    "sugars_g": 0.0,
+    "sodium_mg": 735.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 8.4
+    },
+    {
+     "label": "1 large",
+     "g": 4.4
+    },
+    {
+     "label": "1 small",
+     "g": 3.2
+    }
+   ]
+  },
+  "169098": {
+   "description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 45.0,
+    "protein_g": 0.7,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.024,
+    "carbohydrate_g": 10.4,
+    "fiber_g": 0.2,
+    "sugars_g": 8.4,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 248.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 31.0
+    },
+    {
+     "label": "1 fruit yields",
+     "g": 86.0
+    }
+   ]
+  },
+  "169103": {
+   "description": "Orange peel, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 97.0,
+    "protein_g": 1.5,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.024,
+    "carbohydrate_g": 25.0,
+    "fiber_g": 10.6,
+    "sodium_mg": 3.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 6.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 2.0
+    }
+   ]
+  },
+  "169124": {
+   "description": "Pineapple, raw, all varieties",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 50.0,
+    "protein_g": 0.54,
+    "fat_g": 0.12,
+    "saturated_fat_g": 0.009,
+    "carbohydrate_g": 13.12,
+    "fiber_g": 1.4,
+    "sugars_g": 9.85,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chunks",
+     "g": 165.0
+    },
+    {
+     "label": "1 fruit",
+     "g": 905.0
+    },
+    {
+     "label": "1 slice (4-2/3\" dia x 3/4\" thick)",
+     "g": 166.0
+    },
+    {
+     "label": "1 slice (3-1/2\" dia x 3/4\" thick)",
+     "g": 84.0
+    },
+    {
+     "label": "1 slice, thin (3-1/2\" dia x 1/2\" thick)",
+     "g": 56.0
+    }
+   ]
+  },
+  "169215": {
+   "description": "Corn, sweet, yellow, canned, cream style, regular pack",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 72.0,
+    "protein_g": 1.74,
+    "fat_g": 0.42,
+    "saturated_fat_g": 0.065,
+    "carbohydrate_g": 18.13,
+    "fiber_g": 1.2,
+    "sugars_g": 3.23,
+    "sodium_mg": 261.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 256.0
+    },
+    {
+     "label": "1 can (303 x 406)",
+     "g": 482.0
+    }
+   ]
+  },
+  "169230": {
+   "description": "Garlic, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 149.0,
+    "protein_g": 6.36,
+    "fat_g": 0.5,
+    "saturated_fat_g": 0.089,
+    "carbohydrate_g": 33.06,
+    "fiber_g": 2.1,
+    "sugars_g": 1.0,
+    "sodium_mg": 17.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 136.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 2.8
+    },
+    {
+     "label": "1 clove",
+     "g": 3.0
+    },
+    {
+     "label": "3 cloves",
+     "g": 9.0
+    }
+   ]
+  },
+  "169231": {
+   "description": "Ginger root, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 80.0,
+    "protein_g": 1.82,
+    "fat_g": 0.75,
+    "saturated_fat_g": 0.203,
+    "carbohydrate_g": 17.77,
+    "fiber_g": 2.0,
+    "sugars_g": 1.7,
+    "sodium_mg": 13.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.0
+    },
+    {
+     "label": "0.25 cup slices (1\" dia)",
+     "g": 24.0
+    },
+    {
+     "label": "5 slices (1\" dia)",
+     "g": 11.0
+    }
+   ]
+  },
+  "169247": {
+   "description": "Lettuce, cos or romaine, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 17.0,
+    "protein_g": 1.23,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.039,
+    "carbohydrate_g": 3.29,
+    "fiber_g": 2.1,
+    "sugars_g": 1.19,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 cup shredded",
+     "g": 47.0
+    },
+    {
+     "label": "1 leaf inner",
+     "g": 6.0
+    },
+    {
+     "label": "1 leaf outer",
+     "g": 28.0
+    },
+    {
+     "label": "1 head",
+     "g": 626.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 85.0
+    }
+   ]
+  },
+  "169248": {
+   "description": "Lettuce, iceberg (includes crisphead types), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 14.0,
+    "protein_g": 0.9,
+    "fat_g": 0.14,
+    "saturated_fat_g": 0.018,
+    "carbohydrate_g": 2.97,
+    "fiber_g": 1.2,
+    "sugars_g": 1.97,
+    "sodium_mg": 10.0
+   },
+   "portions": [
+    {
+     "label": "1 cup shredded",
+     "g": 72.0
+    },
+    {
+     "label": "1 cup, chopped (1/2\" pieces, loosely packed)",
+     "g": 57.0
+    },
+    {
+     "label": "1 head, large",
+     "g": 755.0
+    },
+    {
+     "label": "1 head, medium (6\" dia)",
+     "g": 539.0
+    },
+    {
+     "label": "1 head, small",
+     "g": 324.0
+    },
+    {
+     "label": "1 leaf, large",
+     "g": 15.0
+    },
+    {
+     "label": "1 leaf, medium",
+     "g": 8.0
+    },
+    {
+     "label": "1 leaf, small",
+     "g": 5.0
+    },
+    {
+     "label": "1 NLEA Serving",
+     "g": 89.0
+    }
+   ]
+  },
+  "169251": {
+   "description": "Mushrooms, white, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 22.0,
+    "protein_g": 3.09,
+    "fat_g": 0.34,
+    "saturated_fat_g": 0.05,
+    "carbohydrate_g": 3.26,
+    "fiber_g": 1.0,
+    "sugars_g": 1.98,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, pieces or slices",
+     "g": 70.0
+    },
+    {
+     "label": "1 cup, whole",
+     "g": 96.0
+    },
+    {
+     "label": "1 large",
+     "g": 23.0
+    },
+    {
+     "label": "1 medium",
+     "g": 18.0
+    },
+    {
+     "label": "1 slice",
+     "g": 6.0
+    },
+    {
+     "label": "1 small",
+     "g": 10.0
+    },
+    {
+     "label": "0.5 cup pieces",
+     "g": 35.0
+    }
+   ]
+  },
+  "169276": {
+   "description": "Radishes, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 16.0,
+    "protein_g": 0.68,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.032,
+    "carbohydrate_g": 3.4,
+    "fiber_g": 1.6,
+    "sugars_g": 1.86,
+    "sodium_mg": 39.0
+   },
+   "portions": [
+    {
+     "label": "1 cup slices",
+     "g": 116.0
+    },
+    {
+     "label": "1 large (1\" to 1-1/4\" dia)",
+     "g": 9.0
+    },
+    {
+     "label": "1 medium (3/4\" to 1\" dia)",
+     "g": 4.5
+    },
+    {
+     "label": "1 slice",
+     "g": 1.0
+    },
+    {
+     "label": "1 small",
+     "g": 2.0
+    },
+    {
+     "label": "0.5 cup slices",
+     "g": 58.0
+    }
+   ]
+  },
+  "169279": {
+   "description": "Sauerkraut, canned, solids and liquids",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 19.0,
+    "protein_g": 0.91,
+    "fat_g": 0.14,
+    "saturated_fat_g": 0.034,
+    "carbohydrate_g": 4.28,
+    "fiber_g": 2.9,
+    "sugars_g": 1.78,
+    "sodium_mg": 661.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 142.0
+    },
+    {
+     "label": "1 cup, undrained",
+     "g": 236.0
+    }
+   ]
+  },
+  "169291": {
+   "description": "Squash, summer, zucchini, includes skin, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 17.0,
+    "protein_g": 1.21,
+    "fat_g": 0.32,
+    "saturated_fat_g": 0.084,
+    "carbohydrate_g": 3.11,
+    "fiber_g": 1.0,
+    "sugars_g": 2.5,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 124.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 113.0
+    },
+    {
+     "label": "1 large",
+     "g": 323.0
+    },
+    {
+     "label": "1 medium",
+     "g": 196.0
+    },
+    {
+     "label": "1 slice",
+     "g": 9.9
+    },
+    {
+     "label": "1 small",
+     "g": 118.0
+    }
+   ]
+  },
+  "169295": {
+   "description": "Squash, winter, butternut, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 45.0,
+    "protein_g": 1.0,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.021,
+    "carbohydrate_g": 11.69,
+    "fiber_g": 2.0,
+    "sugars_g": 2.2,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, cubes",
+     "g": 140.0
+    }
+   ]
+  },
+  "169384": {
+   "description": "Tomatoes, sun-dried, packed in oil, drained",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 213.0,
+    "protein_g": 5.06,
+    "fat_g": 14.08,
+    "saturated_fat_g": 1.893,
+    "carbohydrate_g": 23.33,
+    "fiber_g": 5.8,
+    "sodium_mg": 266.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 110.0
+    },
+    {
+     "label": "1 piece",
+     "g": 3.0
+    }
+   ]
+  },
+  "169414": {
+   "description": "Seeds, flaxseed",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 534.0,
+    "protein_g": 18.29,
+    "fat_g": 42.16,
+    "saturated_fat_g": 3.663,
+    "carbohydrate_g": 28.88,
+    "fiber_g": 27.3,
+    "sugars_g": 1.55,
+    "sodium_mg": 30.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp, whole",
+     "g": 10.3
+    },
+    {
+     "label": "1 cup, whole",
+     "g": 168.0
+    },
+    {
+     "label": "1 tbsp, ground",
+     "g": 7.0
+    },
+    {
+     "label": "1 tsp, whole",
+     "g": 3.4
+    },
+    {
+     "label": "1 tsp, ground",
+     "g": 2.5
+    }
+   ]
+  },
+  "169593": {
+   "description": "Cocoa, dry powder, unsweetened",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 228.0,
+    "protein_g": 19.6,
+    "fat_g": 13.7,
+    "saturated_fat_g": 8.07,
+    "carbohydrate_g": 57.9,
+    "fiber_g": 37.0,
+    "sugars_g": 1.75,
+    "sodium_mg": 21.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 86.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 5.4
+    }
+   ]
+  },
+  "169594": {
+   "description": "Cocoa, dry powder, unsweetened, processed with alkali",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 220.0,
+    "protein_g": 18.1,
+    "fat_g": 13.1,
+    "saturated_fat_g": 7.76,
+    "carbohydrate_g": 58.3,
+    "fiber_g": 29.8,
+    "sugars_g": 1.76,
+    "sodium_mg": 19.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 86.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 5.4
+    }
+   ]
+  },
+  "169641": {
+   "description": "Jams and preserves",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 278.0,
+    "protein_g": 0.37,
+    "fat_g": 0.07,
+    "saturated_fat_g": 0.01,
+    "carbohydrate_g": 68.86,
+    "fiber_g": 1.1,
+    "sugars_g": 48.5,
+    "sodium_mg": 32.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 20.0
+    },
+    {
+     "label": "1 packet (0.5 oz)",
+     "g": 14.0
+    }
+   ]
+  },
+  "169642": {
+   "description": "Jellies",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 266.0,
+    "protein_g": 0.15,
+    "fat_g": 0.02,
+    "saturated_fat_g": 0.005,
+    "carbohydrate_g": 69.95,
+    "fiber_g": 1.0,
+    "sugars_g": 51.22,
+    "sodium_mg": 30.0
+   },
+   "portions": [
+    {
+     "label": "1 serving 1 tbsp",
+     "g": 21.0
+    },
+    {
+     "label": "1 packet (0.5 oz)",
+     "g": 14.0
+    }
+   ]
+  },
+  "169655": {
+   "description": "Sugars, granulated",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 387.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 99.98,
+    "fiber_g": 0.0,
+    "sugars_g": 99.8,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 serving packet",
+     "g": 2.8
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.2
+    },
+    {
+     "label": "1 cup",
+     "g": 200.0
+    },
+    {
+     "label": "1 serving 1 cube",
+     "g": 2.3
+    }
+   ]
+  },
+  "169656": {
+   "description": "Sugars, powdered",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 389.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 99.77,
+    "fiber_g": 0.0,
+    "sugars_g": 97.81,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup unsifted",
+     "g": 120.0
+    },
+    {
+     "label": "1 cup sifted",
+     "g": 100.0
+    },
+    {
+     "label": "1 tbsp unsifted",
+     "g": 8.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 2.5
+    }
+   ]
+  },
+  "169661": {
+   "description": "Syrups, maple",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 260.0,
+    "protein_g": 0.04,
+    "fat_g": 0.06,
+    "saturated_fat_g": 0.007,
+    "carbohydrate_g": 67.04,
+    "fiber_g": 0.0,
+    "sugars_g": 60.46,
+    "sodium_mg": 12.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 20.0
+    },
+    {
+     "label": "1 serving 1/4 cup",
+     "g": 83.0
+    },
+    {
+     "label": "1 cup",
+     "g": 315.0
+    }
+   ]
+  },
+  "169698": {
+   "description": "Cornstarch",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 381.0,
+    "protein_g": 0.26,
+    "fat_g": 0.05,
+    "saturated_fat_g": 0.009,
+    "carbohydrate_g": 91.27,
+    "fiber_g": 0.9,
+    "sugars_g": 0.0,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 128.0
+    }
+   ]
+  },
+  "169699": {
+   "description": "Couscous, dry",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 376.0,
+    "protein_g": 12.76,
+    "fat_g": 0.64,
+    "saturated_fat_g": 0.117,
+    "carbohydrate_g": 77.43,
+    "fiber_g": 5.0,
+    "sodium_mg": 10.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 173.0
+    }
+   ]
+  },
+  "169707": {
+   "description": "Rice, white, long-grain, parboiled, enriched, dry",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 374.0,
+    "protein_g": 7.51,
+    "fat_g": 1.03,
+    "saturated_fat_g": 0.294,
+    "carbohydrate_g": 80.89,
+    "fiber_g": 1.8,
+    "sugars_g": 0.33,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 185.0
+    }
+   ]
+  },
+  "169708": {
+   "description": "Rice, white, long-grain, parboiled, enriched, cooked",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 123.0,
+    "protein_g": 2.91,
+    "fat_g": 0.37,
+    "saturated_fat_g": 0.074,
+    "carbohydrate_g": 26.05,
+    "fiber_g": 0.9,
+    "sugars_g": 0.11,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 158.0
+    }
+   ]
+  },
+  "169722": {
+   "description": "Wheat bran, crude",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 216.0,
+    "protein_g": 15.55,
+    "fat_g": 4.25,
+    "saturated_fat_g": 0.63,
+    "carbohydrate_g": 64.51,
+    "fiber_g": 42.8,
+    "sugars_g": 0.41,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 58.0
+    }
+   ]
+  },
+  "169736": {
+   "description": "Pasta, dry, enriched",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 371.0,
+    "protein_g": 13.04,
+    "fat_g": 1.51,
+    "saturated_fat_g": 0.277,
+    "carbohydrate_g": 74.67,
+    "fiber_g": 3.2,
+    "sugars_g": 2.67,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup spaghetti",
+     "g": 91.0
+    },
+    {
+     "label": "2 oz",
+     "g": 57.0
+    },
+    {
+     "label": "1 cup elbows",
+     "g": 122.0
+    },
+    {
+     "label": "1 cup penne",
+     "g": 95.0
+    },
+    {
+     "label": "1 cup farfalle",
+     "g": 81.0
+    },
+    {
+     "label": "1 cup rotini",
+     "g": 96.0
+    },
+    {
+     "label": "1 cup shells",
+     "g": 64.0
+    },
+    {
+     "label": "1 cup lasagna",
+     "g": 90.0
+    }
+   ]
+  },
+  "169737": {
+   "description": "Pasta, cooked, enriched, without added salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 158.0,
+    "protein_g": 5.8,
+    "fat_g": 0.93,
+    "saturated_fat_g": 0.176,
+    "carbohydrate_g": 30.86,
+    "fiber_g": 1.8,
+    "sugars_g": 0.56,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup spaghetti not packed",
+     "g": 124.0
+    },
+    {
+     "label": "1 cup spaghetti packed",
+     "g": 151.0
+    },
+    {
+     "label": "1 cup elbows not packed",
+     "g": 120.0
+    },
+    {
+     "label": "1 cup elbows packed",
+     "g": 132.0
+    },
+    {
+     "label": "1 cup penne",
+     "g": 107.0
+    },
+    {
+     "label": "1 cup farfalle",
+     "g": 107.0
+    },
+    {
+     "label": "1 cup rotini",
+     "g": 107.0
+    },
+    {
+     "label": "1 cup shells",
+     "g": 105.0
+    },
+    {
+     "label": "1 cup lasagne",
+     "g": 116.0
+    }
+   ]
+  },
+  "169925": {
+   "description": "Tangerine juice, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 43.0,
+    "protein_g": 0.5,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.024,
+    "carbohydrate_g": 10.1,
+    "fiber_g": 0.2,
+    "sugars_g": 9.9,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 247.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 30.9
+    }
+   ]
+  },
+  "169928": {
+   "description": "Peaches, yellow, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 39.0,
+    "protein_g": 0.91,
+    "fat_g": 0.25,
+    "saturated_fat_g": 0.019,
+    "carbohydrate_g": 9.54,
+    "fiber_g": 1.5,
+    "sugars_g": 8.39,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup slices",
+     "g": 154.0
+    },
+    {
+     "label": "1 small (2-1/2\" dia)",
+     "g": 130.0
+    },
+    {
+     "label": "1 medium (2-2/3\" dia)",
+     "g": 150.0
+    },
+    {
+     "label": "1 large (2-3/4\" dia)",
+     "g": 175.0
+    },
+    {
+     "label": "1 extra large (3\" dia)",
+     "g": 224.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 147.0
+    }
+   ]
+  },
+  "169949": {
+   "description": "Plums, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 46.0,
+    "protein_g": 0.7,
+    "fat_g": 0.28,
+    "saturated_fat_g": 0.017,
+    "carbohydrate_g": 11.42,
+    "fiber_g": 1.4,
+    "sugars_g": 9.92,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, sliced",
+     "g": 165.0
+    },
+    {
+     "label": "1 fruit (2-1/8\" dia)",
+     "g": 66.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 151.0
+    }
+   ]
+  },
+  "169957": {
+   "description": "Mung beans, mature seeds, sprouted, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 30.0,
+    "protein_g": 3.04,
+    "fat_g": 0.18,
+    "saturated_fat_g": 0.046,
+    "carbohydrate_g": 5.94,
+    "fiber_g": 1.8,
+    "sugars_g": 4.13,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 104.0
+    },
+    {
+     "label": "1 package (12 oz)",
+     "g": 340.0
+    }
+   ]
+  },
+  "169975": {
+   "description": "Cabbage, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 25.0,
+    "protein_g": 1.28,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.034,
+    "carbohydrate_g": 5.8,
+    "fiber_g": 2.5,
+    "sugars_g": 3.2,
+    "sodium_mg": 18.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 89.0
+    },
+    {
+     "label": "1 cup, shredded",
+     "g": 70.0
+    },
+    {
+     "label": "1 head, large (about 7\" dia)",
+     "g": 1248.0
+    },
+    {
+     "label": "1 leaf, large",
+     "g": 33.0
+    },
+    {
+     "label": "1 head, medium (about 5-3/4\" dia)",
+     "g": 908.0
+    },
+    {
+     "label": "1 leaf, medium",
+     "g": 23.0
+    },
+    {
+     "label": "1 head, small (about 4-1/2\" dia)",
+     "g": 714.0
+    },
+    {
+     "label": "1 leaf",
+     "g": 15.0
+    }
+   ]
+  },
+  "169977": {
+   "description": "Cabbage, red, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 31.0,
+    "protein_g": 1.43,
+    "fat_g": 0.16,
+    "saturated_fat_g": 0.021,
+    "carbohydrate_g": 7.37,
+    "fiber_g": 2.1,
+    "sugars_g": 3.83,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 89.0
+    },
+    {
+     "label": "1 cup, shredded",
+     "g": 70.0
+    },
+    {
+     "label": "1 head, large (about 5-1/2\" dia)",
+     "g": 1134.0
+    },
+    {
+     "label": "1 leaf",
+     "g": 23.0
+    },
+    {
+     "label": "1 head, medium (about 5\" dia)",
+     "g": 839.0
+    },
+    {
+     "label": "1 head, small (4\" dia)",
+     "g": 567.0
+    }
+   ]
+  },
+  "169979": {
+   "description": "Cabbage, chinese (pe-tsai), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 16.0,
+    "protein_g": 1.2,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.043,
+    "carbohydrate_g": 3.23,
+    "fiber_g": 1.2,
+    "sugars_g": 1.41,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, shredded",
+     "g": 76.0
+    }
+   ]
+  },
+  "169986": {
+   "description": "Cauliflower, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 25.0,
+    "protein_g": 1.92,
+    "fat_g": 0.28,
+    "saturated_fat_g": 0.13,
+    "carbohydrate_g": 4.97,
+    "fiber_g": 2.0,
+    "sugars_g": 1.91,
+    "sodium_mg": 30.0
+   },
+   "portions": [
+    {
+     "label": "1 cup chopped (1/2\" pieces)",
+     "g": 107.0
+    },
+    {
+     "label": "1 floweret",
+     "g": 13.0
+    },
+    {
+     "label": "1 head large (6-7\" dia.)",
+     "g": 840.0
+    },
+    {
+     "label": "1 head medium (5-6\" dia.)",
+     "g": 588.0
+    },
+    {
+     "label": "1 head small (4\" dia.)",
+     "g": 265.0
+    }
+   ]
+  },
+  "169988": {
+   "description": "Celery, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 14.0,
+    "protein_g": 0.69,
+    "fat_g": 0.17,
+    "saturated_fat_g": 0.042,
+    "carbohydrate_g": 2.97,
+    "fiber_g": 1.6,
+    "sugars_g": 1.34,
+    "sodium_mg": 80.0
+   },
+   "portions": [
+    {
+     "label": "1 cup chopped",
+     "g": 101.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 110.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 7.5
+    },
+    {
+     "label": "1 stalk, large (11\"-12\" long)",
+     "g": 64.0
+    },
+    {
+     "label": "1 stalk, medium (7-1/2\" - 8\" long)",
+     "g": 40.0
+    },
+    {
+     "label": "1 stalk, small (5\" long)",
+     "g": 17.0
+    },
+    {
+     "label": "1 strip (4\" long)",
+     "g": 4.0
+    }
+   ]
+  },
+  "169997": {
+   "description": "Coriander (cilantro) leaves, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 23.0,
+    "protein_g": 2.13,
+    "fat_g": 0.52,
+    "saturated_fat_g": 0.014,
+    "carbohydrate_g": 3.67,
+    "fiber_g": 2.8,
+    "sugars_g": 0.87,
+    "sodium_mg": 46.0
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 4.0
+    },
+    {
+     "label": "9 sprigs",
+     "g": 20.0
+    }
+   ]
+  },
+  "170000": {
+   "description": "Onions, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 40.0,
+    "protein_g": 1.1,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.042,
+    "carbohydrate_g": 9.34,
+    "fiber_g": 1.7,
+    "sugars_g": 4.24,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 160.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 115.0
+    },
+    {
+     "label": "1 tbsp chopped",
+     "g": 10.0
+    },
+    {
+     "label": "1 large",
+     "g": 150.0
+    },
+    {
+     "label": "1 slice, large (1/4\" thick)",
+     "g": 38.0
+    },
+    {
+     "label": "1 medium (2-1/2\" dia)",
+     "g": 110.0
+    },
+    {
+     "label": "1 slice, medium (1/8\" thick)",
+     "g": 14.0
+    },
+    {
+     "label": "1 small",
+     "g": 70.0
+    },
+    {
+     "label": "1 slice, thin",
+     "g": 9.0
+    },
+    {
+     "label": "10 rings",
+     "g": 60.0
+    }
+   ]
+  },
+  "170005": {
+   "description": "Onions, spring or scallions (includes tops and bulb), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 1.83,
+    "fat_g": 0.19,
+    "saturated_fat_g": 0.032,
+    "carbohydrate_g": 7.34,
+    "fiber_g": 2.6,
+    "sugars_g": 2.33,
+    "sodium_mg": 16.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 100.0
+    },
+    {
+     "label": "1 tbsp chopped",
+     "g": 6.0
+    },
+    {
+     "label": "1 large",
+     "g": 25.0
+    },
+    {
+     "label": "1 medium (4-1/8\" long)",
+     "g": 15.0
+    },
+    {
+     "label": "1 small (3\" long)",
+     "g": 5.0
+    }
+   ]
+  },
+  "170026": {
+   "description": "Potatoes, flesh and skin, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 77.0,
+    "protein_g": 2.05,
+    "fat_g": 0.09,
+    "saturated_fat_g": 0.025,
+    "carbohydrate_g": 17.49,
+    "fiber_g": 2.1,
+    "sugars_g": 0.82,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup, diced",
+     "g": 75.0
+    },
+    {
+     "label": "1 Potato large (3\" to 4-1/4\" dia)",
+     "g": 369.0
+    },
+    {
+     "label": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "g": 213.0
+    },
+    {
+     "label": "1 Potato small (1-3/4\" to 2-1/2\" dia)",
+     "g": 170.0
+    }
+   ]
+  },
+  "170027": {
+   "description": "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 79.0,
+    "protein_g": 2.14,
+    "fat_g": 0.08,
+    "saturated_fat_g": 0.026,
+    "carbohydrate_g": 18.07,
+    "fiber_g": 1.3,
+    "sugars_g": 0.62,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup, diced",
+     "g": 75.0
+    },
+    {
+     "label": "1 potato large (3\" to 4-1/4\" dia)",
+     "g": 369.0
+    },
+    {
+     "label": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "g": 213.0
+    },
+    {
+     "label": "1 Potato small (1-3/4\" to 2-1/4\" dia)",
+     "g": 170.0
+    }
+   ]
+  },
+  "170029": {
+   "description": "Potatoes, red, flesh and skin, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 70.0,
+    "protein_g": 1.89,
+    "fat_g": 0.14,
+    "saturated_fat_g": 0.035,
+    "carbohydrate_g": 15.9,
+    "fiber_g": 1.7,
+    "sugars_g": 1.29,
+    "sodium_mg": 18.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup, diced",
+     "g": 75.0
+    },
+    {
+     "label": "1 potato large (3\" to 4-1/4\" dia)",
+     "g": 369.0
+    },
+    {
+     "label": "1 potato medium (2-1/4\" to 3-1/4\" dia)",
+     "g": 213.0
+    },
+    {
+     "label": "1 potato small (1-3/4\" to 2-1/4\" dia)",
+     "g": 170.0
+    }
+   ]
+  },
+  "170047": {
+   "description": "Potato puffs, frozen, unprepared",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 178.0,
+    "protein_g": 1.93,
+    "fat_g": 8.71,
+    "saturated_fat_g": 1.418,
+    "carbohydrate_g": 24.8,
+    "fiber_g": 2.3,
+    "sugars_g": 0.28,
+    "sodium_mg": 428.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 120.0
+    },
+    {
+     "label": "10 pieces",
+     "g": 91.0
+    }
+   ]
+  },
+  "170051": {
+   "description": "Tomatoes, red, ripe, canned, packed in tomato juice",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 16.0,
+    "protein_g": 0.79,
+    "fat_g": 0.25,
+    "saturated_fat_g": 0.034,
+    "carbohydrate_g": 3.47,
+    "fiber_g": 1.9,
+    "sugars_g": 2.55,
+    "sodium_mg": 115.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 240.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    },
+    {
+     "label": "1 can",
+     "g": 190.0
+    },
+    {
+     "label": "1 large",
+     "g": 164.0
+    },
+    {
+     "label": "1 medium",
+     "g": 111.0
+    },
+    {
+     "label": "1 small",
+     "g": 82.0
+    }
+   ]
+  },
+  "170054": {
+   "description": "Tomato products, canned, sauce",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 24.0,
+    "protein_g": 1.2,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.041,
+    "carbohydrate_g": 5.31,
+    "fiber_g": 1.5,
+    "sugars_g": 3.56,
+    "sodium_mg": 474.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 245.0
+    }
+   ]
+  },
+  "170108": {
+   "description": "Peppers, sweet, red, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 26.0,
+    "protein_g": 0.99,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.059,
+    "carbohydrate_g": 6.03,
+    "fiber_g": 2.1,
+    "sugars_g": 4.2,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 149.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 92.0
+    },
+    {
+     "label": "1 tablespoon",
+     "g": 9.3
+    },
+    {
+     "label": "1 large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+     "g": 164.0
+    },
+    {
+     "label": "1 medium (approx 2-3/4\" long, 2-1/2 dia.)",
+     "g": 119.0
+    },
+    {
+     "label": "1 small",
+     "g": 74.0
+    },
+    {
+     "label": "1 ring (3\" dia., 1/4\" thick)",
+     "g": 10.0
+    }
+   ]
+  },
+  "170150": {
+   "description": "Seeds, sesame seeds, whole, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 573.0,
+    "protein_g": 17.73,
+    "fat_g": 49.67,
+    "saturated_fat_g": 6.957,
+    "carbohydrate_g": 23.45,
+    "fiber_g": 11.8,
+    "sugars_g": 0.3,
+    "sodium_mg": 11.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 144.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 9.0
+    }
+   ]
+  },
+  "170162": {
+   "description": "Nuts, cashew nuts, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 553.0,
+    "protein_g": 18.22,
+    "fat_g": 43.85,
+    "saturated_fat_g": 7.783,
+    "carbohydrate_g": 30.19,
+    "fiber_g": 3.3,
+    "sugars_g": 5.91,
+    "sodium_mg": 12.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
+  "170173": {
+   "description": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 197.0,
+    "protein_g": 2.02,
+    "fat_g": 21.33,
+    "saturated_fat_g": 18.915,
+    "carbohydrate_g": 2.81,
+    "sodium_mg": 13.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 226.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    }
+   ]
+  },
+  "170174": {
+   "description": "Nuts, coconut water (liquid from coconuts)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 19.0,
+    "protein_g": 0.72,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.176,
+    "carbohydrate_g": 3.71,
+    "fiber_g": 1.1,
+    "sugars_g": 2.61,
+    "sodium_mg": 105.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 240.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    },
+    {
+     "label": "1 coconut yields",
+     "g": 206.0
+    }
+   ]
+  },
+  "170182": {
+   "description": "Nuts, pecans",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 691.0,
+    "protein_g": 9.17,
+    "fat_g": 71.97,
+    "saturated_fat_g": 6.18,
+    "carbohydrate_g": 13.86,
+    "fiber_g": 9.6,
+    "sugars_g": 3.97,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 109.0
+    },
+    {
+     "label": "1 cup, halves",
+     "g": 99.0
+    },
+    {
+     "label": "1 oz (19 halves)",
+     "g": 28.35
+    }
+   ]
+  },
+  "170187": {
+   "description": "Nuts, walnuts, english",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 654.0,
+    "protein_g": 15.23,
+    "fat_g": 65.21,
+    "saturated_fat_g": 6.126,
+    "carbohydrate_g": 13.71,
+    "fiber_g": 6.7,
+    "sugars_g": 2.61,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 117.0
+    },
+    {
+     "label": "1 cup, ground",
+     "g": 80.0
+    },
+    {
+     "label": "1 cup, in shell, edible yield (7 nuts)",
+     "g": 28.0
+    },
+    {
+     "label": "1 cup shelled (50 halves)",
+     "g": 100.0
+    },
+    {
+     "label": "1 cup pieces or chips",
+     "g": 120.0
+    },
+    {
+     "label": "1 oz (14 halves)",
+     "g": 28.35
+    }
+   ]
+  },
+  "170277": {
+   "description": "Sweetener, syrup, agave",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 310.0,
+    "protein_g": 0.09,
+    "fat_g": 0.45,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 76.37,
+    "fiber_g": 0.2,
+    "sugars_g": 68.03,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 6.9
+    },
+    {
+     "label": "0.25 cup",
+     "g": 55.0
+    }
+   ]
+  },
+  "170379": {
+   "description": "Broccoli, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 34.0,
+    "protein_g": 2.82,
+    "fat_g": 0.37,
+    "saturated_fat_g": 0.114,
+    "carbohydrate_g": 6.64,
+    "fiber_g": 2.6,
+    "sugars_g": 1.7,
+    "sodium_mg": 33.0
+   },
+   "portions": [
+    {
+     "label": "1 cup chopped",
+     "g": 91.0
+    },
+    {
+     "label": "1 bunch",
+     "g": 608.0
+    },
+    {
+     "label": "1 spear (about 5\" long)",
+     "g": 31.0
+    },
+    {
+     "label": "1 stalk",
+     "g": 151.0
+    },
+    {
+     "label": "0.5 cup, chopped or diced",
+     "g": 44.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 148.0
+    }
+   ]
+  },
+  "170393": {
+   "description": "Carrots, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 41.0,
+    "protein_g": 0.93,
+    "fat_g": 0.24,
+    "saturated_fat_g": 0.032,
+    "carbohydrate_g": 9.58,
+    "fiber_g": 2.8,
+    "sugars_g": 4.74,
+    "sodium_mg": 69.0
+   },
+   "portions": [
+    {
+     "label": "1 cup chopped",
+     "g": 128.0
+    },
+    {
+     "label": "1 cup grated",
+     "g": 110.0
+    },
+    {
+     "label": "1 cup strips or slices",
+     "g": 122.0
+    },
+    {
+     "label": "1 large (7-1/4\" to 8-/1/2\" long)",
+     "g": 72.0
+    },
+    {
+     "label": "1 medium",
+     "g": 61.0
+    },
+    {
+     "label": "1 small (5-1/2\" long)",
+     "g": 50.0
+    },
+    {
+     "label": "1 slice",
+     "g": 3.0
+    },
+    {
+     "label": "1 strip large (3\" long)",
+     "g": 7.0
+    },
+    {
+     "label": "1 strip medium",
+     "g": 4.0
+    }
+   ]
+  },
+  "170406": {
+   "description": "Collards, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 3.02,
+    "fat_g": 0.61,
+    "saturated_fat_g": 0.055,
+    "carbohydrate_g": 5.42,
+    "fiber_g": 4.0,
+    "sugars_g": 0.46,
+    "sodium_mg": 17.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 36.0
+    }
+   ]
+  },
+  "170416": {
+   "description": "Parsley, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 36.0,
+    "protein_g": 2.97,
+    "fat_g": 0.79,
+    "saturated_fat_g": 0.132,
+    "carbohydrate_g": 6.33,
+    "fiber_g": 3.3,
+    "sugars_g": 0.85,
+    "sodium_mg": 56.0
+   },
+   "portions": [
+    {
+     "label": "1 cup chopped",
+     "g": 60.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 3.8
+    },
+    {
+     "label": "10 sprigs",
+     "g": 10.0
+    }
+   ]
+  },
+  "170417": {
+   "description": "Parsnips, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 75.0,
+    "protein_g": 1.2,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.05,
+    "carbohydrate_g": 17.99,
+    "fiber_g": 4.9,
+    "sugars_g": 4.8,
+    "sodium_mg": 10.0
+   },
+   "portions": [
+    {
+     "label": "1 cup slices",
+     "g": 133.0
+    }
+   ]
+  },
+  "170419": {
+   "description": "Peas, green, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 81.0,
+    "protein_g": 5.42,
+    "fat_g": 0.4,
+    "saturated_fat_g": 0.071,
+    "carbohydrate_g": 14.45,
+    "fiber_g": 5.7,
+    "sugars_g": 5.67,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 145.0
+    }
+   ]
+  },
+  "170427": {
+   "description": "Peppers, sweet, green, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 20.0,
+    "protein_g": 0.86,
+    "fat_g": 0.17,
+    "saturated_fat_g": 0.058,
+    "carbohydrate_g": 4.64,
+    "fiber_g": 1.7,
+    "sugars_g": 2.4,
+    "sodium_mg": 3.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 149.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 92.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 9.3
+    },
+    {
+     "label": "1 large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+     "g": 164.0
+    },
+    {
+     "label": "1 medium (approx 2-3/4\" long, 2-1/2\" dia)",
+     "g": 119.0
+    },
+    {
+     "label": "1 ring (3\" dia, 1/4\" thick)",
+     "g": 10.0
+    },
+    {
+     "label": "1 small",
+     "g": 74.0
+    },
+    {
+     "label": "10 strips",
+     "g": 27.0
+    }
+   ]
+  },
+  "170457": {
+   "description": "Tomatoes, red, ripe, raw, year round average",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.88,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.028,
+    "carbohydrate_g": 3.89,
+    "fiber_g": 1.2,
+    "sugars_g": 2.63,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 cup cherry tomatoes",
+     "g": 149.0
+    },
+    {
+     "label": "1 cup, chopped or sliced",
+     "g": 180.0
+    },
+    {
+     "label": "1 Italian tomato",
+     "g": 62.0
+    },
+    {
+     "label": "1 cherry",
+     "g": 17.0
+    },
+    {
+     "label": "1 large whole (3\" dia)",
+     "g": 182.0
+    },
+    {
+     "label": "1 medium whole (2-3/5\" dia)",
+     "g": 123.0
+    },
+    {
+     "label": "1 slice, medium (1/4\" thick)",
+     "g": 20.0
+    },
+    {
+     "label": "1 plum tomato",
+     "g": 62.0
+    },
+    {
+     "label": "1 small whole (2-2/5\" dia)",
+     "g": 91.0
+    },
+    {
+     "label": "1 slice, thick/large (1/2\" thick)",
+     "g": 27.0
+    },
+    {
+     "label": "1 wedge (1/4 of medium tomato)",
+     "g": 31.0
+    },
+    {
+     "label": "1 slice, thin/small",
+     "g": 15.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 148.0
+    }
+   ]
+  },
+  "170459": {
+   "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 82.0,
+    "protein_g": 4.32,
+    "fat_g": 0.47,
+    "saturated_fat_g": 0.1,
+    "carbohydrate_g": 18.91,
+    "fiber_g": 4.1,
+    "sugars_g": 12.18,
+    "sodium_mg": 59.0
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 66.0
+    },
+    {
+     "label": "1 cup",
+     "g": 262.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 16.0
+    },
+    {
+     "label": "1 can (6 oz)",
+     "g": 170.0
+    }
+   ]
+  },
+  "170487": {
+   "description": "Squash, summer, all varieties, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 16.0,
+    "protein_g": 1.21,
+    "fat_g": 0.18,
+    "saturated_fat_g": 0.044,
+    "carbohydrate_g": 3.35,
+    "fiber_g": 1.1,
+    "sugars_g": 2.2,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, sliced",
+     "g": 113.0
+    },
+    {
+     "label": "1 large",
+     "g": 323.0
+    },
+    {
+     "label": "1 medium",
+     "g": 196.0
+    },
+    {
+     "label": "1 slice",
+     "g": 9.9
+    },
+    {
+     "label": "1 small",
+     "g": 118.0
+    }
+   ]
+  },
+  "170497": {
+   "description": "Peppers, hot chili, green, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 40.0,
+    "protein_g": 2.0,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.021,
+    "carbohydrate_g": 9.46,
+    "fiber_g": 1.5,
+    "sugars_g": 5.1,
+    "sodium_mg": 7.0
+   },
+   "portions": [
+    {
+     "label": "1 pepper",
+     "g": 45.0
+    },
+    {
+     "label": "0.5 cup, chopped or diced",
+     "g": 75.0
+    }
+   ]
+  },
+  "170499": {
+   "description": "Shallots, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 72.0,
+    "protein_g": 2.5,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.017,
+    "carbohydrate_g": 16.8,
+    "fiber_g": 3.2,
+    "sugars_g": 7.87,
+    "sodium_mg": 12.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp chopped",
+     "g": 10.0
+    }
+   ]
+  },
+  "170501": {
+   "description": "Tomatoes, crushed, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 32.0,
+    "protein_g": 1.64,
+    "fat_g": 0.28,
+    "saturated_fat_g": 0.04,
+    "carbohydrate_g": 7.29,
+    "fiber_g": 1.9,
+    "sugars_g": 4.4,
+    "sodium_mg": 186.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup",
+     "g": 121.0
+    }
+   ]
+  },
+  "170554": {
+   "description": "Seeds, chia seeds, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 486.0,
+    "protein_g": 16.54,
+    "fat_g": 30.74,
+    "saturated_fat_g": 3.33,
+    "carbohydrate_g": 42.12,
+    "fiber_g": 34.4,
+    "sodium_mg": 16.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
+  "170556": {
+   "description": "Seeds, pumpkin and squash seed kernels, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 559.0,
+    "protein_g": 30.23,
+    "fat_g": 49.05,
+    "saturated_fat_g": 8.659,
+    "carbohydrate_g": 10.71,
+    "fiber_g": 6.0,
+    "sugars_g": 1.4,
+    "sodium_mg": 7.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 129.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
+  "170562": {
+   "description": "Seeds, sunflower seed kernels, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 584.0,
+    "protein_g": 20.78,
+    "fat_g": 51.46,
+    "saturated_fat_g": 4.455,
+    "carbohydrate_g": 20.0,
+    "fiber_g": 8.6,
+    "sugars_g": 2.62,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, with hulls, edible yield",
+     "g": 46.0
+    },
+    {
+     "label": "1 cup",
+     "g": 140.0
+    }
+   ]
+  },
+  "170567": {
+   "description": "Nuts, almonds",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 579.0,
+    "protein_g": 21.15,
+    "fat_g": 49.93,
+    "saturated_fat_g": 3.802,
+    "carbohydrate_g": 21.55,
+    "fiber_g": 12.5,
+    "sugars_g": 4.35,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, whole",
+     "g": 143.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 92.0
+    },
+    {
+     "label": "1 cup, slivered",
+     "g": 108.0
+    },
+    {
+     "label": "1 cup, ground",
+     "g": 95.0
+    },
+    {
+     "label": "1 oz (23 whole kernels)",
+     "g": 28.35
+    },
+    {
+     "label": "1 almond",
+     "g": 1.2
+    }
+   ]
+  },
+  "170580": {
+   "description": "Nuts, coconut cream, raw (liquid expressed from grated meat)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 330.0,
+    "protein_g": 3.63,
+    "fat_g": 34.68,
+    "saturated_fat_g": 30.753,
+    "carbohydrate_g": 6.65,
+    "fiber_g": 2.2,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    },
+    {
+     "label": "1 cup",
+     "g": 240.0
+    }
+   ]
+  },
+  "170581": {
+   "description": "Nuts, hazelnuts or filberts",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 628.0,
+    "protein_g": 14.95,
+    "fat_g": 60.75,
+    "saturated_fat_g": 4.464,
+    "carbohydrate_g": 16.7,
+    "fiber_g": 9.7,
+    "sugars_g": 4.34,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, chopped",
+     "g": 115.0
+    },
+    {
+     "label": "1 cup, ground",
+     "g": 75.0
+    },
+    {
+     "label": "1 cup, whole",
+     "g": 135.0
+    },
+    {
+     "label": "1 oz (21 whole kernels)",
+     "g": 28.35
+    },
+    {
+     "label": "10 nuts",
+     "g": 14.0
+    }
+   ]
+  },
+  "170674": {
+   "description": "Sugar, turbinado",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 399.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbohydrate_g": 99.8,
+    "sugars_g": 99.19,
+    "sodium_mg": 3.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.6
+    },
+    {
+     "label": "1 cup",
+     "g": 202.0
+    }
+   ]
+  },
+  "170687": {
+   "description": "Buckwheat flour, whole-groat",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 335.0,
+    "protein_g": 12.62,
+    "fat_g": 3.1,
+    "saturated_fat_g": 0.677,
+    "carbohydrate_g": 70.59,
+    "fiber_g": 10.0,
+    "sugars_g": 2.6,
+    "sodium_mg": 11.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 120.0
+    }
+   ]
+  },
+  "170869": {
+   "description": "Sour cream, imitation, cultured",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 208.0,
+    "protein_g": 2.4,
+    "fat_g": 19.52,
+    "saturated_fat_g": 17.791,
+    "carbohydrate_g": 6.63,
+    "fiber_g": 0.0,
+    "sugars_g": 6.63,
+    "sodium_mg": 102.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 cup",
+     "g": 230.0
+    }
+   ]
+  },
+  "170917": {
+   "description": "Spices, bay leaf",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 313.0,
+    "protein_g": 7.61,
+    "fat_g": 8.36,
+    "saturated_fat_g": 2.28,
+    "carbohydrate_g": 74.97,
+    "fiber_g": 26.3,
+    "sodium_mg": 23.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, crumbled",
+     "g": 0.6
+    },
+    {
+     "label": "1 tbsp, crumbled",
+     "g": 1.8
+    }
+   ]
+  },
+  "170922": {
+   "description": "Spices, coriander seed",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 298.0,
+    "protein_g": 12.37,
+    "fat_g": 17.77,
+    "saturated_fat_g": 0.99,
+    "carbohydrate_g": 54.99,
+    "fiber_g": 41.9,
+    "sodium_mg": 35.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.8
+    },
+    {
+     "label": "1 tbsp",
+     "g": 5.0
+    }
+   ]
+  },
+  "170923": {
+   "description": "Spices, cumin seed",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 375.0,
+    "protein_g": 17.81,
+    "fat_g": 22.27,
+    "saturated_fat_g": 1.535,
+    "carbohydrate_g": 44.24,
+    "fiber_g": 10.5,
+    "sugars_g": 2.25,
+    "sodium_mg": 168.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, whole",
+     "g": 2.1
+    },
+    {
+     "label": "1 tbsp, whole",
+     "g": 6.0
+    }
+   ]
+  },
+  "170924": {
+   "description": "Spices, curry powder",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 325.0,
+    "protein_g": 14.29,
+    "fat_g": 14.01,
+    "saturated_fat_g": 1.648,
+    "carbohydrate_g": 55.83,
+    "fiber_g": 53.2,
+    "sugars_g": 2.76,
+    "sodium_mg": 52.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.3
+    }
+   ]
+  },
+  "170926": {
+   "description": "Spices, ginger, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 335.0,
+    "protein_g": 8.98,
+    "fat_g": 4.24,
+    "saturated_fat_g": 2.599,
+    "carbohydrate_g": 71.62,
+    "fiber_g": 14.1,
+    "sugars_g": 3.39,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.8
+    },
+    {
+     "label": "1 tbsp",
+     "g": 5.2
+    }
+   ]
+  },
+  "170929": {
+   "description": "Spices, mustard seed, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 508.0,
+    "protein_g": 26.08,
+    "fat_g": 36.24,
+    "saturated_fat_g": 1.989,
+    "carbohydrate_g": 28.09,
+    "fiber_g": 12.2,
+    "sugars_g": 6.79,
+    "sodium_mg": 13.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.3
+    }
+   ]
+  },
+  "170931": {
+   "description": "Spices, pepper, black",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 251.0,
+    "protein_g": 10.39,
+    "fat_g": 3.26,
+    "saturated_fat_g": 1.392,
+    "carbohydrate_g": 63.95,
+    "fiber_g": 25.3,
+    "sugars_g": 0.64,
+    "sodium_mg": 20.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, ground",
+     "g": 2.3
+    },
+    {
+     "label": "1 tbsp, ground",
+     "g": 6.9
+    },
+    {
+     "label": "1 tsp, whole",
+     "g": 2.9
+    },
+    {
+     "label": "1 dash",
+     "g": 0.1
+    }
+   ]
+  },
+  "170932": {
+   "description": "Spices, pepper, red or cayenne",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 318.0,
+    "protein_g": 12.01,
+    "fat_g": 17.27,
+    "saturated_fat_g": 3.26,
+    "carbohydrate_g": 56.63,
+    "fiber_g": 27.2,
+    "sugars_g": 10.34,
+    "sodium_mg": 30.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.8
+    },
+    {
+     "label": "1 tbsp",
+     "g": 5.3
+    }
+   ]
+  },
+  "170933": {
+   "description": "Spices, pepper, white",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 296.0,
+    "protein_g": 10.4,
+    "fat_g": 2.12,
+    "saturated_fat_g": 0.626,
+    "carbohydrate_g": 68.61,
+    "fiber_g": 26.2,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, ground",
+     "g": 2.4
+    },
+    {
+     "label": "1 tbsp, ground",
+     "g": 7.1
+    }
+   ]
+  },
+  "170935": {
+   "description": "Spices, sage, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 315.0,
+    "protein_g": 10.63,
+    "fat_g": 12.75,
+    "saturated_fat_g": 7.03,
+    "carbohydrate_g": 60.73,
+    "fiber_g": 40.3,
+    "sugars_g": 1.71,
+    "sodium_mg": 11.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 0.7
+    },
+    {
+     "label": "1 tbsp",
+     "g": 2.0
+    }
+   ]
+  },
+  "170938": {
+   "description": "Spices, thyme, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 276.0,
+    "protein_g": 9.11,
+    "fat_g": 7.43,
+    "saturated_fat_g": 2.73,
+    "carbohydrate_g": 63.94,
+    "fiber_g": 37.0,
+    "sugars_g": 1.71,
+    "sodium_mg": 55.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, leaves",
+     "g": 1.0
+    },
+    {
+     "label": "1 tbsp, leaves",
+     "g": 2.7
+    },
+    {
+     "label": "1 tsp, ground",
+     "g": 1.4
+    },
+    {
+     "label": "1 tbsp, ground",
+     "g": 4.3
+    }
+   ]
+  },
+  "171016": {
+   "description": "Oil, sesame, salad or cooking",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 14.2,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tablespoon",
+     "g": 13.6
+    },
+    {
+     "label": "1 cup",
+     "g": 218.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "171186": {
+   "description": "Sauce, hot chile, sriracha",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 93.0,
+    "protein_g": 1.93,
+    "fat_g": 0.93,
+    "carbohydrate_g": 19.16,
+    "fiber_g": 2.2,
+    "sugars_g": 15.11,
+    "sodium_mg": 2124.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 6.5
+    }
+   ]
+  },
+  "171192": {
+   "description": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 50.0,
+    "protein_g": 1.39,
+    "fat_g": 1.61,
+    "saturated_fat_g": 0.218,
+    "carbohydrate_g": 7.43,
+    "fiber_g": 1.8,
+    "sugars_g": 4.91,
+    "sodium_mg": 437.0
+   },
+   "portions": [
+    {
+     "label": "1 serving 1/2 cup",
+     "g": 132.0
+    }
+   ]
+  },
+  "171315": {
+   "description": "Spices, allspice, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 263.0,
+    "protein_g": 6.09,
+    "fat_g": 8.69,
+    "saturated_fat_g": 2.55,
+    "carbohydrate_g": 72.12,
+    "fiber_g": 21.6,
+    "sodium_mg": 77.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.9
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.0
+    }
+   ]
+  },
+  "171317": {
+   "description": "Spices, basil, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 233.0,
+    "protein_g": 22.98,
+    "fat_g": 4.07,
+    "saturated_fat_g": 2.157,
+    "carbohydrate_g": 47.75,
+    "fiber_g": 37.7,
+    "sugars_g": 1.71,
+    "sodium_mg": 76.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, leaves",
+     "g": 0.7
+    },
+    {
+     "label": "1 tbsp, leaves",
+     "g": 2.1
+    },
+    {
+     "label": "1 tsp, ground",
+     "g": 1.4
+    },
+    {
+     "label": "1 tbsp, ground",
+     "g": 4.5
+    }
+   ]
+  },
+  "171319": {
+   "description": "Spices, chili powder",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 282.0,
+    "protein_g": 13.46,
+    "fat_g": 14.28,
+    "saturated_fat_g": 2.462,
+    "carbohydrate_g": 49.7,
+    "fiber_g": 34.8,
+    "sugars_g": 7.19,
+    "sodium_mg": 2867.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.7
+    },
+    {
+     "label": "1 tbsp",
+     "g": 8.0
+    }
+   ]
+  },
+  "171320": {
+   "description": "Spices, cinnamon, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 247.0,
+    "protein_g": 3.99,
+    "fat_g": 1.24,
+    "saturated_fat_g": 0.345,
+    "carbohydrate_g": 80.59,
+    "fiber_g": 53.1,
+    "sugars_g": 2.17,
+    "sodium_mg": 10.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.6
+    },
+    {
+     "label": "1 tbsp",
+     "g": 7.8
+    }
+   ]
+  },
+  "171321": {
+   "description": "Spices, cloves, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 274.0,
+    "protein_g": 5.97,
+    "fat_g": 13.0,
+    "saturated_fat_g": 3.952,
+    "carbohydrate_g": 65.53,
+    "fiber_g": 33.9,
+    "sugars_g": 2.38,
+    "sodium_mg": 277.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.1
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.5
+    }
+   ]
+  },
+  "171322": {
+   "description": "Spices, dill weed, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 253.0,
+    "protein_g": 19.96,
+    "fat_g": 4.36,
+    "saturated_fat_g": 0.234,
+    "carbohydrate_g": 55.82,
+    "fiber_g": 13.6,
+    "sodium_mg": 208.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 3.1
+    }
+   ]
+  },
+  "171325": {
+   "description": "Spices, garlic powder",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 331.0,
+    "protein_g": 16.55,
+    "fat_g": 0.73,
+    "saturated_fat_g": 0.249,
+    "carbohydrate_g": 72.73,
+    "fiber_g": 9.0,
+    "sugars_g": 2.43,
+    "sodium_mg": 60.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 3.1
+    },
+    {
+     "label": "1 tbsp",
+     "g": 9.7
+    }
+   ]
+  },
+  "171326": {
+   "description": "Spices, nutmeg, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 525.0,
+    "protein_g": 5.84,
+    "fat_g": 36.31,
+    "saturated_fat_g": 25.94,
+    "carbohydrate_g": 49.29,
+    "fiber_g": 20.8,
+    "sugars_g": 2.99,
+    "sodium_mg": 16.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.2
+    },
+    {
+     "label": "1 tbsp",
+     "g": 7.0
+    }
+   ]
+  },
+  "171327": {
+   "description": "Spices, onion powder",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 341.0,
+    "protein_g": 10.41,
+    "fat_g": 1.04,
+    "saturated_fat_g": 0.219,
+    "carbohydrate_g": 79.12,
+    "fiber_g": 15.2,
+    "sugars_g": 6.63,
+    "sodium_mg": 73.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.4
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.9
+    }
+   ]
+  },
+  "171328": {
+   "description": "Spices, oregano, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 265.0,
+    "protein_g": 9.0,
+    "fat_g": 4.28,
+    "saturated_fat_g": 1.551,
+    "carbohydrate_g": 68.92,
+    "fiber_g": 42.5,
+    "sugars_g": 4.09,
+    "sodium_mg": 25.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp, leaves",
+     "g": 1.0
+    },
+    {
+     "label": "1 tsp, ground",
+     "g": 1.8
+    }
+   ]
+  },
+  "171329": {
+   "description": "Spices, paprika",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 282.0,
+    "protein_g": 14.14,
+    "fat_g": 12.89,
+    "saturated_fat_g": 2.14,
+    "carbohydrate_g": 53.99,
+    "fiber_g": 34.9,
+    "sugars_g": 10.34,
+    "sodium_mg": 68.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 2.3
+    },
+    {
+     "label": "1 tbsp",
+     "g": 6.8
+    }
+   ]
+  },
+  "171331": {
+   "description": "Spices, poultry seasoning",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 307.0,
+    "protein_g": 9.59,
+    "fat_g": 7.53,
+    "saturated_fat_g": 3.29,
+    "carbohydrate_g": 65.59,
+    "fiber_g": 11.3,
+    "sugars_g": 1.8,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.5
+    },
+    {
+     "label": "1 tbsp",
+     "g": 4.4
+    }
+   ]
+  },
+  "171333": {
+   "description": "Spices, rosemary, dried",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 331.0,
+    "protein_g": 4.88,
+    "fat_g": 15.22,
+    "saturated_fat_g": 7.371,
+    "carbohydrate_g": 64.06,
+    "fiber_g": 42.6,
+    "sodium_mg": 50.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 1.2
+    },
+    {
+     "label": "1 tbsp",
+     "g": 3.3
+    }
+   ]
+  },
+  "171410": {
+   "description": "Oil, peanut, salad or cooking",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 16.9,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 13.5
+    },
+    {
+     "label": "1 cup",
+     "g": 216.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "171411": {
+   "description": "Oil, soybean, salad or cooking",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 15.65,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 13.6
+    },
+    {
+     "label": "1 cup",
+     "g": 218.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "171412": {
+   "description": "Oil, coconut",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 892.0,
+    "protein_g": 0.0,
+    "fat_g": 99.06,
+    "saturated_fat_g": 82.475,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 13.6
+    },
+    {
+     "label": "1 cup",
+     "g": 218.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "171413": {
+   "description": "Oil, olive, salad or cooking",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 13.808,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 tablespoon",
+     "g": 13.5
+    },
+    {
+     "label": "1 cup",
+     "g": 216.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "171583": {
+   "description": "Soup, vegetable broth, ready to serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 5.0,
+    "protein_g": 0.24,
+    "fat_g": 0.07,
+    "saturated_fat_g": 0.028,
+    "carbohydrate_g": 0.93,
+    "fiber_g": 0.0,
+    "sugars_g": 0.55,
+    "sodium_mg": 296.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 221.0
+    },
+    {
+     "label": "1 can",
+     "g": 390.0
+    },
+    {
+     "label": "1 carton (32 oz)",
+     "g": 926.0
+    }
+   ]
+  },
+  "171610": {
+   "description": "Sauce, worcestershire",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 77.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 19.17,
+    "fiber_g": 0.0,
+    "sugars_g": 10.03,
+    "sodium_mg": 1300.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 17.0
+    },
+    {
+     "label": "1 cup",
+     "g": 275.0
+    }
+   ]
+  },
+  "171705": {
+   "description": "Avocados, raw, all commercial varieties",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 160.0,
+    "protein_g": 2.0,
+    "fat_g": 14.66,
+    "saturated_fat_g": 2.126,
+    "carbohydrate_g": 8.53,
+    "fiber_g": 6.7,
+    "sugars_g": 0.66,
+    "sodium_mg": 7.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, cubes",
+     "g": 150.0
+    },
+    {
+     "label": "1 cup, pureed",
+     "g": 230.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 146.0
+    },
+    {
+     "label": "1 avocado, NS as to Florida or California",
+     "g": 201.0
+    },
+    {
+     "label": "1 NLEA Serving",
+     "g": 50.0
+    }
+   ]
+  },
+  "171711": {
+   "description": "Blueberries, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 57.0,
+    "protein_g": 0.74,
+    "fat_g": 0.33,
+    "saturated_fat_g": 0.028,
+    "carbohydrate_g": 14.49,
+    "fiber_g": 2.4,
+    "sugars_g": 9.96,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 148.0
+    },
+    {
+     "label": "50 berries",
+     "g": 68.0
+    }
+   ]
+  },
+  "171719": {
+   "description": "Cherries, sweet, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 63.0,
+    "protein_g": 1.06,
+    "fat_g": 0.2,
+    "saturated_fat_g": 0.038,
+    "carbohydrate_g": 16.01,
+    "fiber_g": 2.1,
+    "sugars_g": 12.82,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, with pits, yields",
+     "g": 138.0
+    },
+    {
+     "label": "1 cup, without pits",
+     "g": 154.0
+    },
+    {
+     "label": "1 cherry",
+     "g": 8.2
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 140.0
+    }
+   ]
+  },
+  "171723": {
+   "description": "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 308.0,
+    "protein_g": 0.17,
+    "fat_g": 1.09,
+    "saturated_fat_g": 0.088,
+    "carbohydrate_g": 82.8,
+    "fiber_g": 5.3,
+    "sugars_g": 72.56,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 40.0
+    }
+   ]
+  },
+  "171824": {
+   "description": "Sauce, salsa, verde, ready-to-serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 38.0,
+    "protein_g": 1.13,
+    "fat_g": 0.89,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 6.36,
+    "fiber_g": 1.9,
+    "sugars_g": 3.5,
+    "sodium_mg": 906.0
+   },
+   "portions": [
+    {
+     "label": "2 Tbsp",
+     "g": 30.0
+    }
+   ]
+  },
+  "171891": {
+   "description": "Beverages, coffee, brewed, espresso, restaurant-prepared",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 9.0,
+    "protein_g": 0.12,
+    "fat_g": 0.18,
+    "saturated_fat_g": 0.092,
+    "carbohydrate_g": 1.67,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 14.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.6
+    }
+   ]
+  },
+  "172231": {
+   "description": "Spices, turmeric, ground",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 312.0,
+    "protein_g": 9.68,
+    "fat_g": 3.25,
+    "saturated_fat_g": 1.838,
+    "carbohydrate_g": 67.14,
+    "fiber_g": 22.7,
+    "sugars_g": 3.21,
+    "sodium_mg": 27.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 3.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 9.4
+    }
+   ]
+  },
+  "172232": {
+   "description": "Basil, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 23.0,
+    "protein_g": 3.15,
+    "fat_g": 0.64,
+    "saturated_fat_g": 0.041,
+    "carbohydrate_g": 2.65,
+    "fiber_g": 1.6,
+    "sugars_g": 0.3,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "5 leaves",
+     "g": 2.5
+    },
+    {
+     "label": "2 tbsp, chopped",
+     "g": 5.3
+    },
+    {
+     "label": "0.25 cup leaves, whole",
+     "g": 6.0
+    }
+   ]
+  },
+  "172233": {
+   "description": "Dill weed, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 43.0,
+    "protein_g": 3.46,
+    "fat_g": 1.12,
+    "saturated_fat_g": 0.06,
+    "carbohydrate_g": 7.02,
+    "fiber_g": 2.1,
+    "sodium_mg": 61.0
+   },
+   "portions": [
+    {
+     "label": "5 sprigs",
+     "g": 1.0
+    },
+    {
+     "label": "1 cup sprigs",
+     "g": 8.9
+    }
+   ]
+  },
+  "172234": {
+   "description": "Mustard, prepared, yellow",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 60.0,
+    "protein_g": 3.74,
+    "fat_g": 3.34,
+    "saturated_fat_g": 0.214,
+    "carbohydrate_g": 5.83,
+    "fiber_g": 4.0,
+    "sugars_g": 0.92,
+    "sodium_mg": 1104.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp or 1 packet",
+     "g": 5.0
+    },
+    {
+     "label": "1 cup",
+     "g": 249.0
+    }
+   ]
+  },
+  "172237": {
+   "description": "Vinegar, distilled",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.04,
+    "fiber_g": 0.0,
+    "sugars_g": 0.04,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.9
+    },
+    {
+     "label": "1 cup",
+     "g": 238.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 5.0
+    }
+   ]
+  },
+  "172238": {
+   "description": "Capers, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 23.0,
+    "protein_g": 2.36,
+    "fat_g": 0.86,
+    "saturated_fat_g": 0.233,
+    "carbohydrate_g": 4.89,
+    "fiber_g": 3.2,
+    "sugars_g": 0.41,
+    "sodium_mg": 2348.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp, drained",
+     "g": 8.6
+    }
+   ]
+  },
+  "172240": {
+   "description": "Vinegar, red wine",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 19.0,
+    "protein_g": 0.04,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.27,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 8.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.9
+    },
+    {
+     "label": "1 cup",
+     "g": 239.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 5.0
+    }
+   ]
+  },
+  "172241": {
+   "description": "Vinegar, balsamic",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 88.0,
+    "protein_g": 0.49,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 17.03,
+    "sugars_g": 14.95,
+    "sodium_mg": 23.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 16.0
+    },
+    {
+     "label": "1 cup",
+     "g": 255.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 5.3
+    }
+   ]
+  },
+  "172243": {
+   "description": "Seasoning mix, dry, taco, original",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 322.0,
+    "protein_g": 4.5,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 58.0,
+    "fiber_g": 13.3,
+    "sugars_g": 10.83,
+    "sodium_mg": 7203.0
+   },
+   "portions": [
+    {
+     "label": "2 tsp",
+     "g": 5.7
+    }
+   ]
+  },
+  "172336": {
+   "description": "Oil, canola",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 7.365,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.0
+    },
+    {
+     "label": "1 cup",
+     "g": 218.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "172420": {
+   "description": "Lentils, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 352.0,
+    "protein_g": 24.63,
+    "fat_g": 1.06,
+    "saturated_fat_g": 0.154,
+    "carbohydrate_g": 63.35,
+    "fiber_g": 10.7,
+    "sugars_g": 2.03,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 192.0
+    },
+    {
+     "label": "1 tablespoon",
+     "g": 12.0
+    }
+   ]
+  },
+  "172448": {
+   "description": "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 78.0,
+    "protein_g": 9.04,
+    "fat_g": 4.17,
+    "saturated_fat_g": 0.793,
+    "carbohydrate_g": 2.85,
+    "fiber_g": 0.9,
+    "sugars_g": 0.6,
+    "sodium_mg": 12.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup",
+     "g": 126.0
+    },
+    {
+     "label": "0.25 block",
+     "g": 81.0
+    },
+    {
+     "label": "0.2 block",
+     "g": 91.0
+    }
+   ]
+  },
+  "172473": {
+   "description": "Soy sauce made from soy and wheat (shoyu), low sodium",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 57.0,
+    "protein_g": 9.05,
+    "fat_g": 0.3,
+    "saturated_fat_g": 0.035,
+    "carbohydrate_g": 5.59,
+    "fiber_g": 0.7,
+    "sugars_g": 0.5,
+    "sodium_mg": 3598.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.2
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    },
+    {
+     "label": "1 cup",
+     "g": 255.0
+    }
+   ]
+  },
+  "172675": {
+   "description": "Bread, french or vienna (includes sourdough)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 272.0,
+    "protein_g": 10.75,
+    "fat_g": 2.42,
+    "saturated_fat_g": 0.529,
+    "carbohydrate_g": 51.88,
+    "fiber_g": 2.2,
+    "sugars_g": 4.62,
+    "sodium_mg": 602.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 slice",
+     "g": 139.0
+    }
+   ]
+  },
+  "172684": {
+   "description": "Bread, rye",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 259.0,
+    "protein_g": 8.5,
+    "fat_g": 3.3,
+    "saturated_fat_g": 0.626,
+    "carbohydrate_g": 48.3,
+    "fiber_g": 5.8,
+    "sugars_g": 3.85,
+    "sodium_mg": 603.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 slice, regular",
+     "g": 32.0
+    },
+    {
+     "label": "1 slice, snack-size",
+     "g": 7.0
+    },
+    {
+     "label": "1 slice, thin",
+     "g": 25.0
+    }
+   ]
+  },
+  "172796": {
+   "description": "Rolls, hamburger or hotdog, plain",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 279.0,
+    "protein_g": 9.77,
+    "fat_g": 3.91,
+    "saturated_fat_g": 0.842,
+    "carbohydrate_g": 50.12,
+    "fiber_g": 1.8,
+    "sugars_g": 7.28,
+    "sodium_mg": 494.0
+   },
+   "portions": [
+    {
+     "label": "1 roll 1 serving",
+     "g": 44.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
+  "172800": {
+   "description": "Taco shells, baked",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 476.0,
+    "protein_g": 6.41,
+    "fat_g": 21.79,
+    "saturated_fat_g": 7.105,
+    "carbohydrate_g": 63.49,
+    "fiber_g": 6.7,
+    "sugars_g": 1.5,
+    "sodium_mg": 324.0
+   },
+   "portions": [
+    {
+     "label": "1 shell",
+     "g": 12.9
+    },
+    {
+     "label": "1 taco",
+     "g": 12.7
+    },
+    {
+     "label": "1 medium (approx 5\" dia)",
+     "g": 13.3
+    },
+    {
+     "label": "1 large (6-1/2\" dia)",
+     "g": 21.0
+    },
+    {
+     "label": "1 miniature (3\" dia)",
+     "g": 5.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    }
+   ]
+  },
+  "172803": {
+   "description": "Leavening agents, baking powder, double-acting, sodium aluminum sulfate",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 53.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 27.7,
+    "fiber_g": 0.2,
+    "sugars_g": 0.0,
+    "sodium_mg": 10600.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.6
+    },
+    {
+     "label": "0.5 tsp",
+     "g": 2.3
+    }
+   ]
+  },
+  "172880": {
+   "description": "Sauce, pizza, canned, ready-to-serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 54.0,
+    "protein_g": 2.18,
+    "fat_g": 1.15,
+    "saturated_fat_g": 0.46,
+    "carbohydrate_g": 8.66,
+    "fiber_g": 2.0,
+    "sugars_g": 3.78,
+    "sodium_mg": 348.0
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 63.0
+    }
+   ]
+  },
+  "173468": {
+   "description": "Salt, table",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 38758.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 6.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 18.0
+    },
+    {
+     "label": "1 cup",
+     "g": 292.0
+    },
+    {
+     "label": "1 dash",
+     "g": 0.4
+    }
+   ]
+  },
+  "173469": {
+   "description": "Vinegar, cider",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 21.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.93,
+    "fiber_g": 0.0,
+    "sugars_g": 0.4,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.9
+    },
+    {
+     "label": "1 cup",
+     "g": 239.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 5.0
+    }
+   ]
+  },
+  "173470": {
+   "description": "Thyme, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 101.0,
+    "protein_g": 5.56,
+    "fat_g": 1.68,
+    "saturated_fat_g": 0.467,
+    "carbohydrate_g": 24.45,
+    "fiber_g": 14.0,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 0.8
+    },
+    {
+     "label": "0.5 tsp",
+     "g": 0.4
+    }
+   ]
+  },
+  "173471": {
+   "description": "Vanilla extract",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 288.0,
+    "protein_g": 0.06,
+    "fat_g": 0.06,
+    "saturated_fat_g": 0.01,
+    "carbohydrate_g": 12.65,
+    "fiber_g": 0.0,
+    "sugars_g": 12.65,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.2
+    },
+    {
+     "label": "1 tbsp",
+     "g": 13.0
+    },
+    {
+     "label": "1 cup",
+     "g": 208.0
+    }
+   ]
+  },
+  "173472": {
+   "description": "Horseradish, prepared",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 48.0,
+    "protein_g": 1.18,
+    "fat_g": 0.69,
+    "saturated_fat_g": 0.09,
+    "carbohydrate_g": 11.29,
+    "fiber_g": 3.3,
+    "sugars_g": 7.99,
+    "sodium_mg": 420.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 5.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 15.0
+    }
+   ]
+  },
+  "173473": {
+   "description": "Rosemary, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 131.0,
+    "protein_g": 3.31,
+    "fat_g": 5.86,
+    "saturated_fat_g": 2.838,
+    "carbohydrate_g": 20.7,
+    "fiber_g": 14.1,
+    "sodium_mg": 26.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 0.7
+    },
+    {
+     "label": "1 tbsp",
+     "g": 1.7
+    }
+   ]
+  },
+  "173475": {
+   "description": "Spearmint, fresh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 44.0,
+    "protein_g": 3.29,
+    "fat_g": 0.73,
+    "saturated_fat_g": 0.191,
+    "carbohydrate_g": 8.41,
+    "fiber_g": 6.8,
+    "sodium_mg": 30.0
+   },
+   "portions": [
+    {
+     "label": "2 leaves",
+     "g": 0.3
+    },
+    {
+     "label": "2 tbsp",
+     "g": 11.4
+    }
+   ]
+  },
+  "173573": {
+   "description": "Oil, avocado",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "saturated_fat_g": 11.56,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.0
+    },
+    {
+     "label": "1 cup",
+     "g": 218.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "173584": {
+   "description": "Shortening, vegetable, household, composite",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 884.0,
+    "protein_g": 0.0,
+    "fat_g": 99.97,
+    "saturated_fat_g": 24.98,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 12.8
+    },
+    {
+     "label": "1 cup",
+     "g": 205.0
+    }
+   ]
+  },
+  "173647": {
+   "description": "Beverages, water, tap, drinking",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.6
+    },
+    {
+     "label": "1 serving 8 fl oz",
+     "g": 237.0
+    },
+    {
+     "label": "1 liter",
+     "g": 1000.0
+    }
+   ]
+  },
+  "173735": {
+   "description": "Beans, black, mature seeds, cooked, boiled, without salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 132.0,
+    "protein_g": 8.86,
+    "fat_g": 0.54,
+    "saturated_fat_g": 0.139,
+    "carbohydrate_g": 23.71,
+    "fiber_g": 8.7,
+    "sugars_g": 0.32,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 172.0
+    }
+   ]
+  },
+  "173756": {
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 378.0,
+    "protein_g": 20.47,
+    "fat_g": 6.04,
+    "saturated_fat_g": 0.603,
+    "carbohydrate_g": 62.95,
+    "fiber_g": 12.2,
+    "sugars_g": 10.7,
+    "sodium_mg": 24.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 200.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 12.5
+    }
+   ]
+  },
+  "173800": {
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 139.0,
+    "protein_g": 7.05,
+    "fat_g": 2.77,
+    "saturated_fat_g": 0.214,
+    "carbohydrate_g": 22.53,
+    "fiber_g": 6.4,
+    "sugars_g": 4.01,
+    "sodium_mg": 246.0
+   },
+   "portions": [
+    {
+     "label": "1 can drained",
+     "g": 253.0
+    }
+   ]
+  },
+  "173806": {
+   "description": "Peanuts, all types, dry-roasted, without salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 587.0,
+    "protein_g": 24.35,
+    "fat_g": 49.66,
+    "saturated_fat_g": 7.723,
+    "carbohydrate_g": 21.26,
+    "fiber_g": 8.4,
+    "sugars_g": 4.9,
+    "sodium_mg": 6.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 146.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 peanut",
+     "g": 1.0
+    }
+   ]
+  },
+  "173933": {
+   "description": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 46.0,
+    "protein_g": 0.1,
+    "fat_g": 0.13,
+    "saturated_fat_g": 0.022,
+    "carbohydrate_g": 11.3,
+    "fiber_g": 0.2,
+    "sugars_g": 9.62,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 248.0
+    },
+    {
+     "label": "1 fl oz",
+     "g": 31.0
+    },
+    {
+     "label": "1 drink box (8.45 fl oz)",
+     "g": 262.0
+    }
+   ]
+  },
+  "173944": {
+   "description": "Bananas, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 89.0,
+    "protein_g": 1.09,
+    "fat_g": 0.33,
+    "saturated_fat_g": 0.112,
+    "carbohydrate_g": 22.84,
+    "fiber_g": 2.6,
+    "sugars_g": 12.23,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup, mashed",
+     "g": 225.0
+    },
+    {
+     "label": "1 cup, sliced",
+     "g": 150.0
+    },
+    {
+     "label": "1 extra small (less than 6\" long)",
+     "g": 81.0
+    },
+    {
+     "label": "1 small (6\" to 6-7/8\" long)",
+     "g": 101.0
+    },
+    {
+     "label": "1 medium (7\" to 7-7/8\" long)",
+     "g": 118.0
+    },
+    {
+     "label": "1 large (8\" to 8-7/8\" long)",
+     "g": 136.0
+    },
+    {
+     "label": "1 extra large (9\" or longer)",
+     "g": 152.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 126.0
+    }
+   ]
+  },
+  "174262": {
+   "description": "Peanuts, all types, dry-roasted, with salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 587.0,
+    "protein_g": 24.35,
+    "fat_g": 49.66,
+    "saturated_fat_g": 7.723,
+    "carbohydrate_g": 21.26,
+    "fiber_g": 8.4,
+    "sugars_g": 4.9,
+    "sodium_mg": 410.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 peanut",
+     "g": 1.0
+    }
+   ]
+  },
+  "174266": {
+   "description": "Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 598.0,
+    "protein_g": 22.21,
+    "fat_g": 51.36,
+    "saturated_fat_g": 10.325,
+    "carbohydrate_g": 22.31,
+    "fiber_g": 5.0,
+    "sugars_g": 10.49,
+    "sodium_mg": 426.0
+   },
+   "portions": [
+    {
+     "label": "2 tbsp",
+     "g": 32.0
+    },
+    {
+     "label": "1 cup",
+     "g": 258.0
+    }
+   ]
+  },
+  "174272": {
+   "description": "Tempeh",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 192.0,
+    "protein_g": 20.29,
+    "fat_g": 10.8,
+    "saturated_fat_g": 2.539,
+    "carbohydrate_g": 7.64,
+    "sodium_mg": 9.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 166.0
+    }
+   ]
+  },
+  "174277": {
+   "description": "Soy sauce made from soy and wheat (shoyu)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 53.0,
+    "protein_g": 8.14,
+    "fat_g": 0.57,
+    "saturated_fat_g": 0.073,
+    "carbohydrate_g": 4.93,
+    "fiber_g": 0.8,
+    "sugars_g": 0.4,
+    "sodium_mg": 5493.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 16.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 5.3
+    },
+    {
+     "label": "1 cup",
+     "g": 255.0
+    },
+    {
+     "label": "1 individual packet",
+     "g": 8.9
+    }
+   ]
+  },
+  "174278": {
+   "description": "Soy sauce made from soy (tamari)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 60.0,
+    "protein_g": 10.51,
+    "fat_g": 0.1,
+    "saturated_fat_g": 0.011,
+    "carbohydrate_g": 5.57,
+    "fiber_g": 0.8,
+    "sugars_g": 1.7,
+    "sodium_mg": 5586.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 18.0
+    },
+    {
+     "label": "1 tsp",
+     "g": 6.0
+    }
+   ]
+  },
+  "174284": {
+   "description": "Lentils, pink or red, raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 358.0,
+    "protein_g": 23.91,
+    "fat_g": 2.17,
+    "saturated_fat_g": 0.379,
+    "carbohydrate_g": 63.1,
+    "fiber_g": 10.8,
+    "sodium_mg": 7.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 192.0
+    }
+   ]
+  },
+  "174288": {
+   "description": "Chickpea flour (besan)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 387.0,
+    "protein_g": 22.39,
+    "fat_g": 6.69,
+    "saturated_fat_g": 0.693,
+    "carbohydrate_g": 57.82,
+    "fiber_g": 10.8,
+    "sugars_g": 10.85,
+    "sodium_mg": 64.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 92.0
+    }
+   ]
+  },
+  "174290": {
+   "description": "Tofu, extra firm, prepared with nigari",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 83.0,
+    "protein_g": 9.98,
+    "fat_g": 5.26,
+    "saturated_fat_g": 0.919,
+    "carbohydrate_g": 1.18,
+    "fiber_g": 1.0,
+    "sugars_g": 0.71,
+    "sodium_mg": 4.0
+   },
+   "portions": [
+    {
+     "label": "0.2 block",
+     "g": 91.0
+    }
+   ]
+  },
+  "174292": {
+   "description": "MORI-NU, Tofu, silken, soft",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 55.0,
+    "protein_g": 4.8,
+    "fat_g": 2.7,
+    "saturated_fat_g": 0.357,
+    "carbohydrate_g": 2.9,
+    "fiber_g": 0.1,
+    "sugars_g": 1.31,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 slice",
+     "g": 84.0
+    }
+   ]
+  },
+  "174296": {
+   "description": "Refried beans, canned, vegetarian",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 83.0,
+    "protein_g": 5.28,
+    "fat_g": 0.87,
+    "saturated_fat_g": 0.142,
+    "carbohydrate_g": 13.5,
+    "fiber_g": 4.7,
+    "sugars_g": 0.59,
+    "sodium_mg": 430.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 242.0
+    },
+    {
+     "label": "1 can",
+     "g": 444.0
+    }
+   ]
+  },
+  "174523": {
+   "description": "Sauce, barbecue",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 172.0,
+    "protein_g": 0.82,
+    "fat_g": 0.63,
+    "saturated_fat_g": 0.045,
+    "carbohydrate_g": 40.77,
+    "fiber_g": 0.9,
+    "sugars_g": 33.24,
+    "sodium_mg": 1027.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 17.0
+    },
+    {
+     "label": "0.5 cup",
+     "g": 143.0
+    },
+    {
+     "label": "1 cup",
+     "g": 279.0
+    }
+   ]
+  },
+  "174524": {
+   "description": "Sauce, salsa, ready-to-serve",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 29.0,
+    "protein_g": 1.52,
+    "fat_g": 0.17,
+    "saturated_fat_g": 0.021,
+    "carbohydrate_g": 6.64,
+    "fiber_g": 1.9,
+    "sugars_g": 4.01,
+    "sodium_mg": 711.0
+   },
+   "portions": [
+    {
+     "label": "2 tbsp",
+     "g": 36.0
+    },
+    {
+     "label": "0.5 cup",
+     "g": 130.0
+    },
+    {
+     "label": "1 cup",
+     "g": 259.0
+    }
+   ]
+  },
+  "174527": {
+   "description": "Sauce, ready-to-serve, pepper or hot",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 11.0,
+    "protein_g": 0.51,
+    "fat_g": 0.37,
+    "saturated_fat_g": 0.052,
+    "carbohydrate_g": 1.75,
+    "fiber_g": 0.3,
+    "sugars_g": 1.26,
+    "sodium_mg": 2643.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.7
+    },
+    {
+     "label": "0.25 tsp",
+     "g": 1.2
+    }
+   ]
+  },
+  "174683": {
+   "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 69.0,
+    "protein_g": 0.72,
+    "fat_g": 0.16,
+    "saturated_fat_g": 0.054,
+    "carbohydrate_g": 18.1,
+    "fiber_g": 0.9,
+    "sugars_g": 15.48,
+    "sodium_mg": 2.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 151.0
+    },
+    {
+     "label": "10 grapes",
+     "g": 49.0
+    },
+    {
+     "label": "1 NLEA serving",
+     "g": 126.0
+    }
+   ]
+  },
+  "174832": {
+   "description": "Beverages, almond milk, unsweetened, shelf stable",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 15.0,
+    "protein_g": 0.4,
+    "fat_g": 0.96,
+    "saturated_fat_g": 0.08,
+    "carbohydrate_g": 1.31,
+    "fiber_g": 0.2,
+    "sugars_g": 0.81,
+    "sodium_mg": 72.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 262.0
+    }
+   ]
+  },
+  "174837": {
+   "description": "Alcoholic beverage, wine, table, white",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 82.0,
+    "protein_g": 0.07,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 2.6,
+    "fiber_g": 0.0,
+    "sugars_g": 0.96,
+    "sodium_mg": 5.0
+   },
+   "portions": [
+    {
+     "label": "1 fl oz",
+     "g": 29.4
+    },
+    {
+     "label": "1 serving (5 fl oz)",
+     "g": 147.0
+    }
+   ]
+  },
+  "174924": {
+   "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 266.0,
+    "protein_g": 8.85,
+    "fat_g": 3.33,
+    "saturated_fat_g": 0.698,
+    "carbohydrate_g": 49.42,
+    "fiber_g": 2.7,
+    "sugars_g": 5.67,
+    "sodium_mg": 490.0
+   },
+   "portions": [
+    {
+     "label": "1 slice",
+     "g": 29.0
+    },
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 cup, crumbs",
+     "g": 45.0
+    },
+    {
+     "label": "1 cup, cubes",
+     "g": 35.0
+    },
+    {
+     "label": "1 slice, large",
+     "g": 30.0
+    },
+    {
+     "label": "1 slice",
+     "g": 25.0
+    },
+    {
+     "label": "1 slice crust not eaten",
+     "g": 12.0
+    },
+    {
+     "label": "1 slice, thin",
+     "g": 20.0
+    },
+    {
+     "label": "1 slice thin, crust not eaten",
+     "g": 9.0
+    },
+    {
+     "label": "1 slice, very thin",
+     "g": 15.0
+    }
+   ]
+  },
+  "174928": {
+   "description": "Bread, crumbs, dry, grated, plain",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 395.0,
+    "protein_g": 13.35,
+    "fat_g": 5.3,
+    "saturated_fat_g": 1.203,
+    "carbohydrate_g": 71.98,
+    "fiber_g": 4.5,
+    "sugars_g": 6.2,
+    "sodium_mg": 732.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 cup",
+     "g": 108.0
+    }
+   ]
+  },
+  "175036": {
+   "description": "Tortillas, ready-to-bake or -fry, corn",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 218.0,
+    "protein_g": 5.7,
+    "fat_g": 2.85,
+    "saturated_fat_g": 0.453,
+    "carbohydrate_g": 44.64,
+    "fiber_g": 6.3,
+    "sugars_g": 0.88,
+    "sodium_mg": 45.0
+   },
+   "portions": [
+    {
+     "label": "1 oz",
+     "g": 28.35
+    },
+    {
+     "label": "1 enchilada",
+     "g": 19.0
+    },
+    {
+     "label": "1 tortilla",
+     "g": 24.0
+    }
+   ]
+  },
+  "175040": {
+   "description": "Leavening agents, baking soda",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 27360.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.6
+    },
+    {
+     "label": "0.5 tsp",
+     "g": 2.3
+    }
+   ]
+  },
+  "175041": {
+   "description": "Leavening agents, cream of tartar",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 258.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 61.5,
+    "fiber_g": 0.2,
+    "sugars_g": 0.0,
+    "sodium_mg": 52.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 3.0
+    },
+    {
+     "label": "0.5 tsp",
+     "g": 1.5
+    }
+   ]
+  },
+  "175043": {
+   "description": "Leavening agents, yeast, baker's, active dry",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 325.0,
+    "protein_g": 40.44,
+    "fat_g": 7.61,
+    "saturated_fat_g": 1.001,
+    "carbohydrate_g": 41.22,
+    "fiber_g": 26.9,
+    "sugars_g": 0.0,
+    "sodium_mg": 51.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 12.0
+    },
+    {
+     "label": "1 packet",
+     "g": 7.2
+    }
+   ]
+  },
+  "175182": {
+   "description": "Beans, baked, canned, plain or vegetarian",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 94.0,
+    "protein_g": 4.75,
+    "fat_g": 0.37,
+    "saturated_fat_g": 0.071,
+    "carbohydrate_g": 21.14,
+    "fiber_g": 4.1,
+    "sugars_g": 7.96,
+    "sodium_mg": 343.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 254.0
+    }
+   ]
+  },
+  "175188": {
+   "description": "Beans, black turtle, mature seeds, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 91.0,
+    "protein_g": 6.03,
+    "fat_g": 0.29,
+    "saturated_fat_g": 0.075,
+    "carbohydrate_g": 16.55,
+    "fiber_g": 6.9,
+    "sugars_g": 0.23,
+    "sodium_mg": 384.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 240.0
+    }
+   ]
+  },
+  "175190": {
+   "description": "Beans, great northern, mature seeds, raw (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 339.0,
+    "protein_g": 21.86,
+    "fat_g": 1.14,
+    "saturated_fat_g": 0.356,
+    "carbohydrate_g": 62.37,
+    "fiber_g": 20.2,
+    "sugars_g": 2.26,
+    "sodium_mg": 14.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 183.0
+    }
+   ]
+  },
+  "175200": {
+   "description": "Beans, pinto, mature seeds, cooked, boiled, without salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 143.0,
+    "protein_g": 9.01,
+    "fat_g": 0.65,
+    "saturated_fat_g": 0.136,
+    "carbohydrate_g": 26.22,
+    "fiber_g": 9.0,
+    "sugars_g": 0.34,
+    "sodium_mg": 1.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 171.0
+    },
+    {
+     "label": "1 tbsp",
+     "g": 10.6
+    }
+   ]
+  },
+  "175204": {
+   "description": "Beans, white, mature seeds, canned",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 114.0,
+    "protein_g": 7.26,
+    "fat_g": 0.29,
+    "saturated_fat_g": 0.074,
+    "carbohydrate_g": 21.2,
+    "fiber_g": 4.8,
+    "sugars_g": 0.29,
+    "sodium_mg": 340.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 262.0
+    }
+   ]
+  },
+  "175215": {
+   "description": "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 33.0,
+    "protein_g": 2.86,
+    "fat_g": 1.61,
+    "saturated_fat_g": 0.206,
+    "carbohydrate_g": 1.74,
+    "fiber_g": 0.5,
+    "sugars_g": 0.41,
+    "sodium_mg": 37.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 243.0
+    }
+   ]
+  },
+  "175254": {
+   "description": "Lentils, mature seeds, cooked, boiled, with salt",
+   "data_type": "sr_legacy_food",
+   "release": "2018-04",
+   "per_100g": {
+    "kcal": 114.0,
+    "protein_g": 9.02,
+    "fat_g": 0.38,
+    "saturated_fat_g": 0.053,
+    "carbohydrate_g": 19.54,
+    "fiber_g": 7.9,
+    "sugars_g": 1.8,
+    "sodium_mg": 238.0
+   },
+   "portions": [
+    {
+     "label": "1 cup",
+     "g": 198.0
+    }
+   ]
+  },
+  "1105547": {
+   "description": "Apples, honeycrisp, with skin, raw",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 60.0,
+    "protein_g": 0.1,
+    "fat_g": 0.1,
+    "carbohydrate_g": 14.7,
+    "fiber_g": 1.7,
+    "sugars_g": 11.7,
+    "sodium_mg": 0.0
+   },
+   "portions": []
+  },
+  "2257046": {
+   "description": "Oat milk, unsweetened, plain, refrigerated",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 48.3298,
+    "protein_g": 0.796875,
+    "fat_g": 2.749,
+    "carbohydrate_g": 5.100325,
+    "fiber_g": 0.0,
+    "sugars_g": 2.3216,
+    "sodium_mg": 41.98
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
+  },
+  "2261420": {
+   "description": "Flour, almond",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 622.042,
+    "protein_g": 26.24375,
+    "fat_g": 50.23,
+    "carbohydrate_g": 16.24925,
+    "fiber_g": 9.266,
+    "sodium_mg": 0.8944
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
+  },
+  "2261421": {
+   "description": "Flour, oat, whole grain",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 389.125,
+    "protein_g": 13.16875,
+    "fat_g": 6.309,
+    "carbohydrate_g": 69.91725,
+    "fiber_g": 10.5,
+    "sodium_mg": 3.619
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
+  },
+  "2346396": {
+   "description": "Oats, whole grain, rolled, old fashioned",
+   "data_type": "foundation_food",
+   "release": "2026-10",
+   "per_100g": {
+    "kcal": 381.626,
+    "protein_g": 13.49645,
+    "fat_g": 5.89,
+    "carbohydrate_g": 68.65755,
+    "fiber_g": 10.42,
+    "sodium_mg": 0.6675
+   },
+   "portions": [],
+   "energy_nutrient_id": 2047
+  }
+ }
+}

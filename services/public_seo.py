@@ -339,12 +339,14 @@ def _recipe_json_ld(
     image_url: str | None,
     cuisine: str | None = None,
     aggregate_rating: dict[str, Any] | None = None,
+    nutrition: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The page's Recipe JSON-LD.
 
     ``cuisine`` is the stored decision for ``recipeCuisine`` (KAN-423), None
     while there is none. ``aggregate_rating`` is the cooks' feedback block
-    (KAN-356), added as built when there is one.
+    (KAN-356), added as built when there is one. ``nutrition`` is the page's
+    computed per-serving nutrition (KAN-424), None when the recipe has none.
     """
     data = recipe.data or {}
     prep_minutes = _safe_minutes(data.get("prepTime"))
@@ -401,6 +403,9 @@ def _recipe_json_ld(
     cleaned: dict[str, Any] = _clean_json(json_ld)
     if aggregate_rating:
         cleaned["aggregateRating"] = aggregate_rating
+    # Google: nutrition.calories needs recipeYield as the number of servings.
+    if nutrition and "recipeYield" in cleaned:
+        cleaned["nutrition"] = dict(nutrition["json_ld"])
     return cleaned
 
 

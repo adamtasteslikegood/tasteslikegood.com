@@ -1,0 +1,53 @@
+{
+  "about": "What a vague amount counts as in the nutrition calculation (KAN-424). Any vague line no rule covers means the recipe emits no nutrition. Each counted line is marked on the recipe page with the amount used.",
+  "sign_off": "Adam Schoen, 2026-12-06, pick \"Salt and fats\", recorded on KAN-424 as comment 11618",
+  "rules": [
+    {
+      "id": "salt-pinch",
+      "units": [
+        "pinch",
+        "dash"
+      ],
+      "group": "salt",
+      "counts_as": {
+        "amount": 0.125,
+        "unit": "tsp",
+        "per": "each"
+      }
+    },
+    {
+      "id": "salt-to-taste",
+      "units": [
+        "to taste"
+      ],
+      "group": "salt",
+      "counts_as": {
+        "amount": 0.125,
+        "unit": "tsp",
+        "per": "serving"
+      }
+    },
+    {
+      "id": "cooking-spray",
+      "units": [
+        "spray"
+      ],
+      "group": "oil",
+      "counts_as": {
+        "amount": 0.5,
+        "unit": "tsp",
+        "per": "line"
+      }
+    },
+    {
+      "id": "herb-or-spice",
+      "units": [
+        "pinch",
+        "dash",
+        "to taste"
+      ],
+      "group": "herb_or_spice",
+      "counts_as": null
+    }
+  ]
+}

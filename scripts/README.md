@@ -92,6 +92,24 @@ Cloud SQL Studio, since production's database is reachable only from inside
 the VPC. `site <url>` reads a live site's sitemap and recipe pages from
 outside, which also makes the site queue the fill for the undecided recipes.
 
+### 🥗 Recipe nutrition (KAN-424)
+
+`build_nutrition_table.py` rebuilds `services/nutrition/data/fdc_foods.json`
+from the two pinned USDA FoodData Central downloads (SR Legacy 2018-04 and
+Foundation Foods 2026-10), keeping only the foods `ingredient_map.json` names.
+It verifies each zip's SHA-256 before reading it. `--cache <dir>` reuses
+downloaded zips; `--check` rebuilds in memory and exits 1 when the committed
+table differs. Run it after adding a food to the map.
+
+`recipe_nutrition_report.py` lists which public recipes get per-serving
+nutrition and, for each one that does not, every reason. `db` reads the
+configured database (`db --write` also stores each result, which is the
+production fill; pages store their own result on first read, so the fill only
+saves that first read). `site <url>` reads a live site's sitemap and public
+recipe API from outside and computes with this checkout's tables. `dir <path>`
+does the same over saved `<slug>.json` files. It exits 0 whenever the report
+ran: a skipped recipe is a finding, not a failure.
+
 ## Adding New Scripts
 
 When adding utility scripts to this directory:
