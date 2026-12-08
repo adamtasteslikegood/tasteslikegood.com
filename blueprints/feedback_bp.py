@@ -246,10 +246,13 @@ def post_feedback(target_id: str):
     carried_hide = bool(previous and previous.entry_hidden)  # O1: a hide survives delete + repost
     if note is None:
         note_status = None
-    elif user.feedback_trusted:
-        note_status = NOTE_PUBLISHED
     else:
-        note_status = NOTE_HELD
+        cook = db.session.get(
+            User, user.id, populate_existing=True, with_for_update={"key_share": True}
+        )
+        if cook is None:
+            return _error("Sign in to leave feedback.", 401, "sign_in_required")
+        note_status = NOTE_PUBLISHED if cook.feedback_trusted else NOTE_HELD
     entry = RecipeFeedback(
         recipe_id=target.id,
         user_id=user.id,

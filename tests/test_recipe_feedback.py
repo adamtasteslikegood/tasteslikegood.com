@@ -358,6 +358,22 @@ def test_approve_trusts_the_account_and_later_notes_publish(client, world, moder
     )
 
 
+def test_note_posted_after_moderator_revokes_trust_is_held(client, world, moderator):
+    author, target = world
+    cook, entry_id = _held_entry(client, target, "cook@example.com")
+    second = _recipe(name="Oat Cookies", slug="oat-cookies", owner=author)
+    _copy(second, cook)
+
+    _sign_in(client, moderator)
+    assert _moderate(client, entry_id, "approve").status_code == 200
+    assert _moderate(client, entry_id, "hide-note").status_code == 200
+
+    _sign_in(client, cook)
+    response = _post(client, second, note="Also good")
+    assert response.status_code == 201
+    assert response.get_json()["entry"]["note_status"] == "held"
+
+
 def test_hidden_held_entry_cannot_be_approved_or_restore_trust(client, world, moderator):
     _, target = world
     cook, entry_id = _held_entry(client, target, "cook@example.com")
