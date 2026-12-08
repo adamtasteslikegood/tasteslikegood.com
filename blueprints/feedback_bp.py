@@ -412,7 +412,7 @@ def moderation_lookup():
             RecipeFeedback.deleted_at.is_(None),
             RecipeFeedback.entry_hidden.is_(False),
             db.or_(
-                RecipeFeedback.note_status == NOTE_APPROVED,
+                RecipeFeedback.note_status.in_((NOTE_APPROVED, NOTE_REJECTED)),
                 RecipeFeedback.note_status.is_(None),
             ),
         )
@@ -428,9 +428,15 @@ def moderation_lookup():
     page = query.order_by(RecipeFeedback.id.desc()).limit(MODERATION_LOOKUP_PAGE_SIZE + 1).all()
     entries = page[:MODERATION_LOOKUP_PAGE_SIZE]
     now = datetime.utcnow()
+    rows = []
+    for entry in entries:
+        row = _moderation_row(entry, now)
+        if entry.note_status == NOTE_REJECTED:
+            row["note"] = None
+        rows.append(row)
     response = jsonify(
         {
-            "entries": [_moderation_row(entry, now) for entry in entries],
+            "entries": rows,
             "next_before": entries[-1].id if len(page) > MODERATION_LOOKUP_PAGE_SIZE else None,
         }
     )

@@ -542,6 +542,29 @@ def test_moderation_lookup_excludes_cook_deleted_rating(client, world, moderator
     assert response.get_json() == {"entries": [], "next_before": None}
 
 
+def test_moderation_lookup_finds_rating_after_its_note_is_rejected(client, world, moderator):
+    _, target = world
+    _, rejected_id = _held_entry(client, target, "rejected-note@example.com")
+    _held_entry(client, target, "held-note@example.com")
+    trusted = _cook_with_copy(target, "trusted-note@example.com")
+    trusted.feedback_trusted = True
+    db.session.commit()
+    _sign_in(client, trusted)
+    assert _post(client, target, note="Already in a different queue.").status_code == 201
+
+    _sign_in(client, moderator)
+    assert _moderate(client, rejected_id, "reject").status_code == 200
+    lookup = "/api/feedback/moderation/lookup"
+    with client.application.test_client() as reloaded:
+        _sign_in(reloaded, moderator)
+        (rating,) = reloaded.get(lookup, query_string={"slug": target.slug}).get_json()["entries"]
+        assert rating["id"] == rejected_id
+        assert rating["note_status"] == "rejected"
+        assert rating["note"] is None
+        assert _moderate(reloaded, rating["id"], "hide-entry").status_code == 200
+        assert reloaded.get(lookup, query_string={"slug": target.slug}).get_json()["entries"] == []
+
+
 def test_moderation_lookup_requires_moderator_and_valid_query(client, world, moderator):
     _, target = world
     lookup = "/api/feedback/moderation/lookup"
@@ -553,10 +576,16 @@ def test_moderation_lookup_requires_moderator_and_valid_query(client, world, mod
     malformed = client.get(lookup, query_string={"slug": target.slug + "\x00"})
     assert malformed.status_code == 400
     assert malformed.get_json()["code"] == "invalid_slug"
-    assert (
-        client.get(lookup, query_string={"slug": target.slug, "before": "2147483648"}).status_code
-        == 400
+
+
+@pytest.mark.parametrize("cursor", ["", "abc", "１２", "0", "00000000001", "2147483648"])
+def test_moderation_lookup_rejects_invalid_cursor(client, world, moderator, cursor):
+    _sign_in(client, moderator)
+    response = client.get(
+        "/api/feedback/moderation/lookup", query_string={"slug": world[1].slug, "before": cursor}
     )
+    assert response.status_code == 400
+    assert response.get_json()["code"] == "invalid_cursor"
 
 
 def test_hidden_and_deleted_published_entries_do_not_duplicate_moderation_lists(
