@@ -400,7 +400,7 @@ def moderation_lookup():
     if refused:
         return refused
     slug = request.args.get("slug", "").strip()
-    if not slug or len(slug) > 255:
+    if not slug or len(slug) > 255 or "\x00" in slug:
         return _error("Enter a recipe slug.", 400, "invalid_slug")
 
     before = request.args.get("before")

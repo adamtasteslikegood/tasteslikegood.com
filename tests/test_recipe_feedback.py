@@ -531,6 +531,17 @@ def test_moderator_can_find_and_hide_approved_and_stars_only_feedback_after_relo
     assert db.session.get(User, cook.id).feedback_trusted is False
 
 
+def test_moderation_lookup_excludes_cook_deleted_rating(client, world, moderator):
+    _, target = world
+    cook = _cook_with_copy(target, "deleted-rating@example.com")
+    _sign_in(client, cook)
+    assert _post(client, target).status_code == 201
+    assert client.delete(f"/api/feedback/{target.id}").status_code == 200
+    _sign_in(client, moderator)
+    response = client.get("/api/feedback/moderation/lookup", query_string={"slug": target.slug})
+    assert response.get_json() == {"entries": [], "next_before": None}
+
+
 def test_moderation_lookup_requires_moderator_and_valid_query(client, world, moderator):
     _, target = world
     lookup = "/api/feedback/moderation/lookup"
@@ -539,6 +550,9 @@ def test_moderation_lookup_requires_moderator_and_valid_query(client, world, mod
     assert client.get(lookup, query_string={"slug": target.slug}).status_code == 403
     _sign_in(client, moderator)
     assert client.get(lookup).status_code == 400
+    malformed = client.get(lookup, query_string={"slug": target.slug + "\x00"})
+    assert malformed.status_code == 400
+    assert malformed.get_json()["code"] == "invalid_slug"
     assert (
         client.get(lookup, query_string={"slug": target.slug, "before": "2147483648"}).status_code
         == 400
