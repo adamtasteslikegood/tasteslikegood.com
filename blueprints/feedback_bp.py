@@ -57,6 +57,7 @@ ACCOUNT_AGE_BEFORE_PUBLIC = timedelta(hours=24)
 AGGREGATE_RATING_MIN_COOKS = 3
 PUBLIC_NOTES_CAP = 50
 MODERATION_LIST_CAP = 200
+MODERATION_LOOKUP_PAGE_SIZE = 50
 
 
 # --------------------------------------------------------------------------
@@ -391,6 +392,50 @@ def moderation_lists():
             "hidden_and_deleted": [_moderation_row(e, now) for e in hidden_or_deleted],
         }
     )
+
+
+@feedback_bp.route("/moderation/lookup", methods=["GET"])
+def moderation_lookup():
+    _, refused = _require_moderator()
+    if refused:
+        return refused
+    slug = request.args.get("slug", "").strip()
+    if not slug or len(slug) > 255:
+        return _error("Enter a recipe slug.", 400, "invalid_slug")
+
+    before = request.args.get("before")
+    query = (
+        RecipeFeedback.query.join(Recipe)
+        .options(joinedload(RecipeFeedback.user), joinedload(RecipeFeedback.recipe))
+        .filter(
+            Recipe.slug == slug,
+            RecipeFeedback.deleted_at.is_(None),
+            RecipeFeedback.entry_hidden.is_(False),
+            db.or_(
+                RecipeFeedback.note_status == NOTE_APPROVED,
+                RecipeFeedback.note_status.is_(None),
+            ),
+        )
+    )
+    if before is not None:
+        if len(before) > 10 or not before.isascii() or not before.isdecimal():
+            return _error("Invalid lookup cursor.", 400, "invalid_cursor")
+        cursor = int(before)
+        if not 0 < cursor <= 2_147_483_647:
+            return _error("Invalid lookup cursor.", 400, "invalid_cursor")
+        query = query.filter(RecipeFeedback.id < cursor)
+
+    page = query.order_by(RecipeFeedback.id.desc()).limit(MODERATION_LOOKUP_PAGE_SIZE + 1).all()
+    entries = page[:MODERATION_LOOKUP_PAGE_SIZE]
+    now = datetime.utcnow()
+    response = jsonify(
+        {
+            "entries": [_moderation_row(entry, now) for entry in entries],
+            "next_before": entries[-1].id if len(page) > MODERATION_LOOKUP_PAGE_SIZE else None,
+        }
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 _ACTIONS = ("approve", "reject", "hide-note", "hide-entry", "show-again")

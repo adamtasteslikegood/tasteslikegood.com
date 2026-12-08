@@ -488,6 +488,63 @@ def test_moderation_lists(client, world, moderator):
     assert row["recipe"]["slug"] == target.slug
 
 
+def test_moderator_can_find_and_hide_approved_and_stars_only_feedback_after_reload(
+    client, world, moderator, monkeypatch
+):
+    _, target = world
+    cook, approved_id = _held_entry(client, target, "approved@example.com")
+    stars_cook = _cook_with_copy(target, "stars@example.com")
+    _sign_in(client, stars_cook)
+    stars_id = _post(client, target).get_json()["entry"]["id"]
+    other = _recipe(name="Other recipe", slug="other", owner=world[0])
+    _copy(other, stars_cook)
+    _post(client, other)
+    _sign_in(client, moderator)
+    assert _moderate(client, approved_id, "approve").status_code == 200
+    assert db.session.get(User, cook.id).feedback_trusted is True
+
+    lookup = "/api/feedback/moderation/lookup"
+    with client.application.test_client() as reloaded:
+        _sign_in(reloaded, moderator)
+        lists = reloaded.get("/api/feedback/moderation").get_json()
+        assert all(not rows for rows in lists.values())
+        monkeypatch.setattr(feedback_bp, "MODERATION_LOOKUP_PAGE_SIZE", 1)
+        first = reloaded.get(lookup, query_string={"slug": target.slug})
+        assert first.headers["Cache-Control"] == "private, no-store"
+        assert first.get_json()["next_before"] == stars_id
+        (stars,) = first.get_json()["entries"]
+        assert stars["id"] == stars_id and stars["note_status"] is None
+
+        second = reloaded.get(lookup, query_string={"slug": target.slug, "before": stars_id})
+        assert second.get_json()["next_before"] is None
+        (approved,) = second.get_json()["entries"]
+        assert approved["id"] == approved_id and approved["note_status"] == "approved"
+
+        assert _moderate(reloaded, approved["id"], "hide-note").status_code == 200
+        assert _moderate(reloaded, stars["id"], "hide-entry").status_code == 200
+        assert reloaded.get(lookup, query_string={"slug": target.slug}).get_json() == {
+            "entries": [],
+            "next_before": None,
+        }
+        hidden = reloaded.get("/api/feedback/moderation").get_json()["hidden_and_deleted"]
+        assert {row["id"] for row in hidden} == {approved_id, stars_id}
+    assert db.session.get(User, cook.id).feedback_trusted is False
+
+
+def test_moderation_lookup_requires_moderator_and_valid_query(client, world, moderator):
+    _, target = world
+    lookup = "/api/feedback/moderation/lookup"
+    assert client.get(lookup, query_string={"slug": target.slug}).status_code == 401
+    _sign_in(client, world[0])
+    assert client.get(lookup, query_string={"slug": target.slug}).status_code == 403
+    _sign_in(client, moderator)
+    assert client.get(lookup).status_code == 400
+    assert (
+        client.get(lookup, query_string={"slug": target.slug, "before": "2147483648"}).status_code
+        == 400
+    )
+
+
 def test_hidden_and_deleted_published_entries_do_not_duplicate_moderation_lists(
     client, world, moderator
 ):
