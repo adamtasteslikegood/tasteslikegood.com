@@ -71,6 +71,11 @@ def test_gemini_execute_is_bound_to_trusted_plan_comment():
     assert "github.rest.issues.setLabels" not in triage_workflow
 
 
+def test_gemini_issue_triage_remains_advisory():
+    workflow = (ROOT / ".github/workflows/gemini-triage.yml").read_text(encoding="utf-8")
+    assert workflow.count("    continue-on-error: true\n") == 2
+
+
 @pytest.mark.parametrize(
     "workflow",
     ["claude-review", "gemini-review", "gemini-scheduled-triage"],
