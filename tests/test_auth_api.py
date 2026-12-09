@@ -193,11 +193,15 @@ def test_callback_error_with_missing_state_is_refused(db_app):
     assert "Location" not in resp.headers
 
 
-def test_callback_error_with_mismatched_state_is_refused_and_keeps_session(db_app):
+@pytest.mark.parametrize("returned_state", ["forged", "é"])
+def test_callback_error_with_mismatched_state_is_refused_and_keeps_session(db_app, returned_state):
     client = db_app.test_client()
     _seed_oauth_state(client)
-    resp = client.get("/api/auth/callback?error=access_denied&state=forged")
+    resp = client.get(
+        "/api/auth/callback", query_string={"error": "access_denied", "state": returned_state}
+    )
     assert resp.status_code == 400
+    assert resp.get_json() == {"error": "State mismatch"}
     assert "Location" not in resp.headers
     with client.session_transaction() as sess:
         assert sess["state"] == "test-state"
