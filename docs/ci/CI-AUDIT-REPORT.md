@@ -6,7 +6,21 @@
 
 ---
 
-## Executive Summary
+## Current automation status — ADA-30 (2026-12-09)
+
+| Workflow | Status |
+|---|---|
+| Claude Review (independent model) (`claude-review.yml`) | Disabled; definition removed by ADA-30 |
+| 🔎 Gemini Review (`gemini-review.yml`) | Disabled; definition removed by ADA-30 |
+| 📋 Gemini Scheduled Issue Triage (`gemini-scheduled-triage.yml`) | Disabled; definition, six-hour batch and failure alert removed by ADA-30 |
+| 🏷️ Gemini Issue Triage (`gemini-triage.yml`) | Unchanged; triage on issue open or manual dispatch |
+| ▶️ Gemini Invoke (`gemini-invoke.yml`) | Unchanged; authorized comment-driven workflow |
+
+Ordinary CI, CodeQL, filename checks and required-check policy are unchanged.
+The April audit and July addendum below are historical snapshots, not an
+inventory or operating procedure for current automation.
+
+## Executive Summary — April 2026 audit
 
 The repository has **14 total workflows** (9 custom + 5 GitHub-managed dynamic workflows). Two critical failures were identified and fixed in this audit:
 
