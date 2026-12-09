@@ -28,9 +28,8 @@ jobs:
   triage:
     runs-on: 'ubuntu-latest'
     timeout-minutes: 10
-    # Advisory automation on an event-triggered workflow: a Gemini outage
-    # must not put a red ❌ on every new issue (SPEC-02 §3.3). The scheduled
-    # triage acts as the alerted backstop, so failures here are recoverable.
+    # Advisory issue triage deliberately fails open. There is no scheduled
+    # backstop or automatic alert; maintainers can triage missed issues manually.
     continue-on-error: true
     permissions:
       contents: 'read'
