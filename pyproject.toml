@@ -33,36 +33,36 @@ dependencies = [
     "flask-caching==2.5.1",
     # <2.1 (KAN-324): SQLAlchemy 2.1 maps postgresql:// to psycopg (v3); the image
     # ships psycopg2-binary (postgres extra), so 2.1.1 broke the migrate job.
-    "sqlalchemy>=2.0.51,<2.1", # Use stable 2.0.x with Python 3.13 support
+    "sqlalchemy>=2.0.51,<2.2", # Use stable 2.0.x with Python 3.13 support
     # Google AI & Authentication
     "google-genai==2.34.0",
     "google-generativeai==0.8.6",
     "google-ai-generativelanguage==0.6.15",
-    "google-auth==2.62.2",
+    "google-auth==2.63.3",
     "google-auth-oauthlib==1.5.0",
-    "google-api-python-client==2.202.0",
+    "google-api-python-client==2.204.0",
     "googleapis-common-protos==1.75.0",
     # GCP runtime services (image storage, async generation, Valkey IAM auth).
     # These were only ever declared in requirements.txt; they belong here so
     # the uv.lock -> requirements.txt export carries them (July 2026 incident:
     # a Dependabot uv-group bump regenerated requirements.txt without them and
     # the production image lost half its runtime deps).
-    "google-cloud-storage==3.17.1",
+    "google-cloud-storage==3.18.0",
     "google-cloud-pubsub>=2.19.0",
-    "redis==8.1.0",
+    "redis==8.2.0",
     # Data Validation
     "jsonschema==4.26.0",
     "pydantic==2.12.5",
     "pydantic-core==2.41.5",
     # Networking & HTTP
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "httpcore==1.0.9",
     "requests==2.34.2",
     "requests-oauthlib==2.0.0",
     "urllib3==2.8.0",
-    "certifi==2026.10.23",
-    "charset-normalizer==3.5.2",
-    "idna==3.20",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "idna==3.21",
     # Utilities
     "python-dotenv==1.2.4",
     "python-multipart==0.0.34",
@@ -72,7 +72,7 @@ dependencies = [
     "typing-extensions==4.16.0",
     "tenacity==9.1.4",
     "websockets==17.4",
-    "cachetools==8.0.2",
+    "cachetools==8.0.5",
     # Imaging — sized WebP variants of recipe photos (KAN-271)
     "pillow==13.0.0",
     # Cryptography & Security
