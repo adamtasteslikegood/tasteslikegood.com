@@ -27,7 +27,7 @@ import os
 from datetime import datetime, timedelta
 from typing import Any
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, Response, jsonify, request, session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
 
@@ -58,6 +58,13 @@ AGGREGATE_RATING_MIN_COOKS = 3
 PUBLIC_NOTES_CAP = 50
 MODERATION_LIST_CAP = 200
 MODERATION_LOOKUP_PAGE_SIZE = 50
+
+
+@feedback_bp.after_request
+def prevent_feedback_read_caching(response: Response) -> Response:
+    if request.method in ("GET", "HEAD"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 # --------------------------------------------------------------------------
@@ -437,14 +444,12 @@ def moderation_lookup():
         if entry.note_status == NOTE_REJECTED:
             row["note"] = None
         rows.append(row)
-    response = jsonify(
+    return jsonify(
         {
             "entries": rows,
             "next_before": entries[-1].id if len(page) > MODERATION_LOOKUP_PAGE_SIZE else None,
         }
     )
-    response.headers["Cache-Control"] = "private, no-store"
-    return response
 
 
 _ACTIONS = ("approve", "reject", "hide-note", "hide-entry", "show-again")

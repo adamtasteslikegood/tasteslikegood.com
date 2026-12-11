@@ -139,6 +139,27 @@ def test_guest_is_refused_everywhere(client, world):
     assert client.delete(f"/api/feedback/{target.id}").status_code == 401
 
 
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_authenticated_feedback_reads_are_private_and_not_stored(client, world, moderator, method):
+    _, target = world
+    _copy(target, moderator)
+    paths = [
+        f"/api/feedback/{target.id}",
+        "/api/feedback/moderation",
+        f"/api/feedback/moderation/lookup?slug={target.slug}",
+    ]
+    for path in paths:
+        response = client.open(path, method=method)
+        assert response.status_code == 401
+        assert response.headers["Cache-Control"] == "private, no-store"
+
+    _sign_in(client, moderator)
+    for path in paths:
+        response = client.open(path, method=method)
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "private, no-store"
+
+
 def test_cook_without_saved_copy_is_refused(client, world):
     _, target = world
     cook = _user("cook@example.com")
