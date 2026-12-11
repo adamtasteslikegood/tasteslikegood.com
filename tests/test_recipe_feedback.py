@@ -927,10 +927,11 @@ def test_empty_name_shows_a_cook(client, world):
     assert "A cook · " in _page(client, target)
 
 
-def test_fifty_newest_cook_rows_then_the_line(client, world):
+@pytest.mark.parametrize("count", [50, 51])
+def test_fifty_newest_cook_rows_then_the_line(client, world, count):
     _, target = world
     start = datetime.utcnow() - timedelta(days=1)
-    for index in range(51):
+    for index in range(count):
         _entry(
             target,
             _user(f"c{index}@example.com", name=f"Cook{index:02d}"),
@@ -939,11 +940,11 @@ def test_fifty_newest_cook_rows_then_the_line(client, world):
             created_at=start + timedelta(minutes=index),
         )
     section = _feedback_section(_page(client, target))
-    assert "Showing the 50 newest cook ratings." in section
-    assert "Cooked by 51 people" in section
+    assert ("Showing the 50 newest cook ratings." in section) == (count > 50)
+    assert f"Cooked by {count} people" in section
     assert section.count("<li>") == 50
-    assert "Cook00 · " not in section
-    assert section.index("Cook50 · ") < section.index("Cook49 · ")
+    assert ("Cook00 · " in section) == (count == 50)
+    assert section.index(f"Cook{count - 1:02d} · ") < section.index(f"Cook{count - 2:02d} · ")
     assert "note-49-text" in section
 
 
@@ -1022,7 +1023,8 @@ def test_markdown_view_includes_a_stars_only_cook_row(client, world):
     assert response.status_code == 200
     markdown = response.get_data(as_text=True)
     assert "Juniper · " in markdown
-    assert "4 out of 5 stars" in markdown or "★★★★☆" in markdown
+    assert markdown.count("4 out of 5 stars") == 1
+    assert "★★★★☆" not in markdown
 
 
 # --------------------------------------------------------------------------
