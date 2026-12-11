@@ -850,6 +850,7 @@ def test_stars_only_cook_has_a_row_but_author_stays_in_its_own_block(client, wor
     assert "Juniper · November 2026" in rows
     assert "4 out of 5 stars" in rows
     assert "<blockquote" not in rows
+    assert "under review" not in rows and "removed this comment" not in rows
     assert "5 out of 5 stars" not in rows
     assert "Juniper Cook" not in section and "juniper@example.com" not in section
     assert "From the author" in section
@@ -891,6 +892,7 @@ def test_hidden_entry_leaves_count_and_hidden_note_keeps_stars(client, world):
     section = _feedback_section(_page(client, target))
     assert "Cooked by 1 person</h2>" in section
     assert "VisibleCook · " in section and "3 out of 5 stars" in section
+    assert "A moderator removed this comment." in section
     assert "HiddenCook" not in section and "Hidden text" not in section
     assert "DeletedCook" not in section
 
@@ -905,7 +907,36 @@ def test_held_and_rejected_note_text_is_not_shown_but_ratings_are(client, world)
     assert "Cooked by 2 people" in section
     assert "Hedy · " in section and "2 out of 5 stars" in section
     assert "Rae · " in section and "4 out of 5 stars" in section
+    assert "This comment is still under review." in section
+    assert "A moderator removed this comment." in section
     assert "Held text" not in section and "Rejected text" not in section
+
+    markdown = client.get(f"/r/{target.slug}", headers={"Accept": "text/markdown"}).get_data(
+        as_text=True
+    )
+    assert "This comment is still under review." in markdown
+    assert "A moderator removed this comment." in markdown
+    assert "Held text" not in markdown and "Rejected text" not in markdown
+
+
+def test_hiding_held_review_removes_row_and_rating(client, world, moderator):
+    _, target = world
+    _, held = _held_entry(client, target, "held@example.com", note="Held note")
+    for i in range(2):
+        _entry(target, _user(f"cook-{i}@example.com", name=f"Cook{i}"), stars=3)
+    _sign_in(client, moderator)
+    queue = client.get("/api/feedback/moderation").get_json()["held"]
+    assert held in {entry["id"] for entry in queue}
+
+    summary = public_feedback_summary(target)
+    assert summary["count"] == len(summary["cook_rows"]) == 3
+    assert summary["average"] == 3.7
+
+    assert _moderate(client, held, "hide-entry").status_code == 200
+    summary = public_feedback_summary(target)
+    assert summary["count"] == len(summary["cook_rows"]) == 2
+    assert summary["average"] is None
+    assert {row["name"] for row in summary["cook_rows"]} == {"Cook0", "Cook1"}
 
 
 def test_note_text_is_escaped(client, world):

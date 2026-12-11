@@ -56,6 +56,11 @@ feedback_bp = Blueprint("feedback", __name__, url_prefix="/api/feedback")
 ACCOUNT_AGE_BEFORE_PUBLIC = timedelta(hours=24)
 AGGREGATE_RATING_MIN_COOKS = 3
 PUBLIC_COOK_ROWS_CAP = 50
+PUBLIC_COMMENT_NOTICES = {
+    NOTE_HELD: "This comment is still under review.",
+    NOTE_REJECTED: "A moderator removed this comment.",
+    NOTE_HIDDEN: "A moderator removed this comment.",
+}
 MODERATION_LIST_CAP = 200
 MODERATION_LOOKUP_PAGE_SIZE = 50
 
@@ -563,8 +568,8 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
 
     One visibility predicate, built once with one ``now``, feeds the count, the
     average, the cook rows and ``aggregateRating``, so they cannot disagree at the
-    24-hour mark (E4). The count and average are one SQL aggregate, and only
-    the newest cook rows are loaded.
+    24-hour mark (E4). Count, average and the newest cook rows are read from
+    the same statement.
     """
     now = now or datetime.utcnow()
     visible = (
@@ -576,12 +581,6 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
     author_id = recipe.user_id
     cook_only = (RecipeFeedback.user_id != author_id,) if author_id is not None else ()
     try:
-        count, mean = (
-            db.session.query(db.func.count(RecipeFeedback.id), db.func.avg(RecipeFeedback.stars))
-            .join(User, User.id == RecipeFeedback.user_id)
-            .filter(*visible, *cook_only)
-            .one()
-        )
         author: RecipeFeedback | None = None
         if author_id is not None:
             author = (
@@ -590,11 +589,16 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
                 .first()
             )
         cook_rows = (
-            db.session.query(RecipeFeedback, User)
+            db.session.query(
+                RecipeFeedback,
+                User,
+                db.func.count().over(),
+                db.func.avg(RecipeFeedback.stars).over(),
+            )
             .join(User, User.id == RecipeFeedback.user_id)
             .filter(*visible, *cook_only)
             .order_by(RecipeFeedback.created_at.desc(), RecipeFeedback.id.desc())
-            .limit(PUBLIC_COOK_ROWS_CAP + 1)
+            .limit(PUBLIC_COOK_ROWS_CAP)
             .all()
         )
     except Exception:  # noqa: BLE001 — the recipe page must not go down with this
@@ -602,7 +606,7 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
         db.session.rollback()
         return None
 
-    count = int(count or 0)
+    count, mean = (int(cook_rows[0][2]), cook_rows[0][3]) if cook_rows else (0, None)
     average = (
         round(float(mean), 1) if count >= AGGREGATE_RATING_MIN_COOKS and mean is not None else None
     )
@@ -627,12 +631,15 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
                 "text": (
                     entry.note if entry.note and entry.note_status in PUBLIC_NOTE_STATUSES else None
                 ),
+                "notice": (
+                    PUBLIC_COMMENT_NOTICES.get(entry.note_status) if entry.note_status else None
+                ),
                 "name": first_name(user),
                 "month": entry.created_at.strftime("%B %Y"),
             }
-            for entry, user in cook_rows[:PUBLIC_COOK_ROWS_CAP]
+            for entry, user, _, _ in cook_rows
         ],
-        "cook_rows_truncated": len(cook_rows) > PUBLIC_COOK_ROWS_CAP,
+        "cook_rows_truncated": count > PUBLIC_COOK_ROWS_CAP,
     }
 
 
