@@ -40,6 +40,10 @@ cd ~/.claude/skills/gstack
 ./setup --status
 ```
 
+A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
+`--pack full` to link the rest, which the routing below needs for
+`document-release` and `retro`.
+
 ## Skill loading by harness
 
 - **Antigravity (`agy`):** `./setup --host agy` installs global skills at
@@ -57,21 +61,40 @@ cd ~/.claude/skills/gstack
   - `AskUserQuestion` → `ask_question`
 
   Tool names follow the [official supported-tools list](https://antigravity.google/docs/hooks#supported-tools).
+
 - **Gemini CLI (`gemini`):** Reads `GEMINI.md` and loads skills from
   `~/.gemini/skills/` and `.agents/skills/`. In GitHub Actions
   (`run-gemini-cli`), `GEMINI_CLI_TRUST_WORKSPACE: 'true'` is required.
 - **OpenCode:** Loads skills from `.opencode/skills/` and
   `~/.config/opencode/skills/` via the `skill` tool.
+- **Capy (cloud threads):** the project Setup installs gstack on every machine
+  with upstream's Capy installer (checkout at `~/.local/share/gstack`), so do
+  not clone it again. Capy lists skills only from a repository's
+  `.agents/skills/` or `.claude/skills/`, Capy Drive, and plugins, so the gstack
+  skills are not in its skill list. Before a gstack workflow, read upstream's
+  Capy entrypoint in the checkout,
+  `~/.local/share/gstack/capy/skill/gstack/SKILL.md`, and follow it. It names
+  what to load for each workflow: `ship/DRIVER.md` for `/gstack-ship` and
+  `autoplan/DRIVER.md` for `/autoplan`, both in the checkout, and for the others
+  `~/.claude/skills/<name>/SKILL.md` (Claude models) or
+  `${CODEX_HOME:-$HOME/.codex}/skills/gstack-<name>/SKILL.md` (GPT models;
+  `gstack-ship` keeps its single prefix there,
+  `${CODEX_HOME:-$HOME/.codex}/skills/gstack-ship/`). Refresh and certify the
+  checkout first, from the repository directory, with
+  `GSTACK_CAPY_ROOT="$HOME/.local/share/gstack" bash "$HOME/.local/share/gstack/capy/skill/gstack/scripts/install.sh" --for <skill>`.
+  The bootstrapper prints `GSTACK_LAUNCH_FILE`; because each Capy Bash call
+  starts a fresh shell, source that file in every call that runs a gstack
+  command (`docs/capy-install.md` in the checkout).
 
 ## Skill routing
 
 When the user's request matches an available skill, load it as your FIRST
 action (`skill` tool in OpenCode, `view_file` on the matching `SKILL.md` in
-Antigravity, or `read_file` in Gemini CLI):
+Antigravity, `read_file` in Gemini CLI, or in Capy the entrypoint named above
+and then the file it points to):
 
 - Product ideas, "is this worth building", brainstorming → `office-hours` (`/gstack-office-hours`)
-- Bugs, errors, "why is this broken", 500 errors → `investigate` (`/gstack-investigate`)
-- Ship, deploy, push, create PR → `ship` (`/gstack-ship`)
+- Ship, deploy, push, create PR → `gstack-ship` (`/gstack-ship`)
 - QA, test the site, find bugs → `qa` (`/gstack-qa`)
 - Code review, check my diff → `review` (`/gstack-review`)
 - Update docs after shipping → `document-release` (`/gstack-document-release`)
