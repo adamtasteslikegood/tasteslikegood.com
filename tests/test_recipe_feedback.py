@@ -461,9 +461,9 @@ def test_hide_note_returns_account_to_held_and_keeps_other_notes(client, world, 
     assert _moderate(client, first_id, "hide-note").status_code == 200
     assert db.session.get(User, cook.id).feedback_trusted is False
     assert db.session.get(RecipeFeedback, second_id).note_status == "published"
-    # The hidden note's stars still count.
-    assert public_feedback_summary(target)["count"] == 1
-    assert public_feedback_summary(target)["notes"] == []
+    summary = public_feedback_summary(target)
+    assert summary["count"] == 1
+    assert [(row["stars"], row["text"]) for row in summary["cook_rows"]] == [(5, None)]
 
     third = _recipe(name="Rice Pudding", slug="rice-pudding", owner=author)
     _copy(third, cook)
@@ -816,7 +816,7 @@ def test_author_byline_is_the_account_name_for_other_authors(client, world, monk
     assert "Tasteslikegood - classic" not in section
 
 
-def test_two_cooks_show_count_without_stars_or_rating(client, world):
+def test_two_cooks_show_count_and_row_stars_without_an_aggregate(client, world):
     author, target = world
     _entry(target, author, stars=1)
     for index, email in enumerate(["a@example.com", "b@example.com"]):
@@ -834,6 +834,26 @@ def test_two_cooks_show_count_without_stars_or_rating(client, world):
     assert "public-recipe-meta-feedback" in body
     assert "Cook0 · " in body
     assert "From the author" in body
+    assert _feedback_section(body).count("5 out of 5 stars") == 2
+
+
+def test_stars_only_cook_has_a_row_but_author_stays_in_its_own_block(client, world):
+    author, target = world
+    posted = datetime(2026, 11, 12, 0, 0)
+    _entry(target, author, stars=5)
+    cook = _user("juniper@example.com", name="Juniper Cook")
+    _entry(target, cook, stars=4, created_at=posted)
+    body = _page(client, target)
+    section = _feedback_section(body)
+    rows = section.split('<ul class="public-feedback-rows">')[1].split("</ul>")[0]
+    assert rows.count("<li>") == 1
+    assert "Juniper · November 2026" in rows
+    assert "4 out of 5 stars" in rows
+    assert "<blockquote" not in rows
+    assert "5 out of 5 stars" not in rows
+    assert "Juniper Cook" not in section and "juniper@example.com" not in section
+    assert "From the author" in section
+    assert "review" not in _json_ld(body)
 
 
 def test_three_cooks_show_average_and_matching_aggregate_rating(client, world):
@@ -859,21 +879,33 @@ def test_three_cooks_show_average_and_matching_aggregate_rating(client, world):
 
 def test_hidden_entry_leaves_count_and_hidden_note_keeps_stars(client, world):
     _, target = world
-    _entry(target, _user("a@example.com"), stars=5, entry_hidden=True)
-    _entry(target, _user("b@example.com"), stars=3, note="Hidden text", status="hidden")
-    body = _page(client, target)
-    assert "Cooked by 1" in body
-    assert "Cooked by 1 person</h2>" in body
-    assert "Hidden text" not in body
+    _entry(target, _user("a@example.com", name="HiddenCook"), stars=5, entry_hidden=True)
+    _entry(target, _user("deleted@example.com", name="DeletedCook"), deleted_at=datetime.utcnow())
+    _entry(
+        target,
+        _user("b@example.com", name="VisibleCook"),
+        stars=3,
+        note="Hidden text",
+        status="hidden",
+    )
+    section = _feedback_section(_page(client, target))
+    assert "Cooked by 1 person</h2>" in section
+    assert "VisibleCook · " in section and "3 out of 5 stars" in section
+    assert "HiddenCook" not in section and "Hidden text" not in section
+    assert "DeletedCook" not in section
 
 
-def test_held_and_rejected_notes_are_not_shown(client, world):
+def test_held_and_rejected_note_text_is_not_shown_but_ratings_are(client, world):
     _, target = world
-    _entry(target, _user("a@example.com"), note="Held text", status="held")
-    _entry(target, _user("b@example.com"), note="Rejected text", status="rejected")
-    body = _page(client, target)
-    assert "Cooked by 2" in body
-    assert "Held text" not in body and "Rejected text" not in body
+    _entry(target, _user("a@example.com", name="Hedy"), stars=2, note="Held text", status="held")
+    _entry(
+        target, _user("b@example.com", name="Rae"), stars=4, note="Rejected text", status="rejected"
+    )
+    section = _feedback_section(_page(client, target))
+    assert "Cooked by 2 people" in section
+    assert "Hedy · " in section and "2 out of 5 stars" in section
+    assert "Rae · " in section and "4 out of 5 stars" in section
+    assert "Held text" not in section and "Rejected text" not in section
 
 
 def test_note_text_is_escaped(client, world):
@@ -895,24 +927,27 @@ def test_empty_name_shows_a_cook(client, world):
     assert "A cook · " in _page(client, target)
 
 
-def test_fifty_newest_notes_then_the_line(client, world):
+def test_fifty_newest_cook_rows_then_the_line(client, world):
     _, target = world
     start = datetime.utcnow() - timedelta(days=1)
     for index in range(51):
         _entry(
             target,
-            _user(f"c{index}@example.com"),
-            note=f"note-{index:02d}-text",
-            status="approved",
+            _user(f"c{index}@example.com", name=f"Cook{index:02d}"),
+            note=f"note-{index:02d}-text" if index % 2 else None,
+            status="approved" if index % 2 else None,
             created_at=start + timedelta(minutes=index),
         )
-    body = _page(client, target)
-    assert "Showing the 50 newest notes." in body
-    assert "note-00-text" not in body  # the oldest
-    assert body.index("note-50-text") < body.index("note-49-text")  # newest first
+    section = _feedback_section(_page(client, target))
+    assert "Showing the 50 newest cook ratings." in section
+    assert "Cooked by 51 people" in section
+    assert section.count("<li>") == 50
+    assert "Cook00 · " not in section
+    assert section.index("Cook50 · ") < section.index("Cook49 · ")
+    assert "note-49-text" in section
 
 
-def test_the_24_hours_apply_to_count_average_notes_and_rating_together(app, world):
+def test_the_24_hours_apply_to_count_average_cook_rows_and_rating_together(app, world):
     """E4: one age predicate. 23h59m absent from everything; 24h00m present."""
     _, target = world
     created = datetime.utcnow().replace(microsecond=0)
@@ -926,12 +961,17 @@ def test_the_24_hours_apply_to_count_average_notes_and_rating_together(app, worl
     before = public_feedback_summary(target, now=created + timedelta(hours=23, minutes=59))
     assert before["count"] == 2
     assert before["average"] is None
-    assert before["notes"] == []
+    assert len(before["cook_rows"]) == 2
+    assert all(row["text"] is None for row in before["cook_rows"])
+    assert all(row["name"] != "Nia" for row in before["cook_rows"])
 
     at = public_feedback_summary(target, now=created + timedelta(hours=24))
     assert at["count"] == 3
     assert at["average"] == 4.0
-    assert [note["text"] for note in at["notes"]] == ["Approved early"]
+    assert len(at["cook_rows"]) == 3
+    assert [(row["name"], row["text"]) for row in at["cook_rows"] if row["text"]] == [
+        ("Nia", "Approved early")
+    ]
 
 
 def test_authors_wait_the_24_hours_too(app):
@@ -973,6 +1013,16 @@ def test_markdown_view_renders_notes_as_literal_text(client, world):
     assert "spam@evil.example" in code
     assert "![img](http://x.example/p.png)" in code
     assert not re.search(r"^#+ heading", markdown, re.M)
+
+
+def test_markdown_view_includes_a_stars_only_cook_row(client, world):
+    _, target = world
+    _entry(target, _user("juniper@example.com", name="Juniper Cook"), stars=4)
+    response = client.get(f"/r/{target.slug}", headers={"Accept": "text/markdown"})
+    assert response.status_code == 200
+    markdown = response.get_data(as_text=True)
+    assert "Juniper · " in markdown
+    assert "4 out of 5 stars" in markdown or "★★★★☆" in markdown
 
 
 # --------------------------------------------------------------------------

@@ -699,24 +699,28 @@ img {
   font-family: var(--font-display);
 }
 
-.public-feedback-author + .public-feedback-notes {
+.public-feedback-author + .public-feedback-rows {
   margin-top: var(--space-4);
   border-top: var(--ar-border);
 }
 
-.public-feedback-notes {
+.public-feedback-rows {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.public-feedback-notes li {
+.public-feedback-rows li {
   border-top: var(--ar-border);
   padding: var(--space-3) 0;
 }
 
-.public-feedback-notes li:first-child {
+.public-feedback-rows li:first-child {
   border-top: none;
+}
+
+.public-feedback-rows .public-feedback-stars {
+  margin: 0;
 }
 
 .public-feedback-note {
