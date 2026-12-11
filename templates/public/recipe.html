@@ -240,17 +240,22 @@
                     {% set feedback_author_name = author_display_name(recipe.user) %}{% if feedback_author_name %}<p class="public-feedback-byline">{{ feedback_author_name }}</p>{% endif %}
                 </div>
                 {% endif %}
-                {% if feedback.notes %}
-                <ul class="public-feedback-notes">
-                    {% for note in feedback.notes %}
+                {% if feedback.cook_rows %}
+                <ul class="public-feedback-rows">
+                    {% for row in feedback.cook_rows %}
                     <li>
-                        <blockquote class="public-feedback-note"><p data-md="plain">{{ note.text }}</p></blockquote>
-                        <p class="public-feedback-byline">{{ note.name }} · {{ note.month }}</p>
+                        <p class="public-feedback-stars"><span aria-hidden="true">{% for _ in range(row.stars) %}★{% endfor %}{% for _ in range(5 - row.stars) %}☆{% endfor %}</span><span class="public-visually-hidden">{{ row.stars }} out of 5 stars</span></p>
+                        {% if row.text %}
+                        <blockquote class="public-feedback-note"><p data-md="plain">{{ row.text }}</p></blockquote>
+                        {% elif row.notice %}
+                        <p class="public-feedback-byline">{{ row.notice }}</p>
+                        {% endif %}
+                        <p class="public-feedback-byline">{{ row.name }} · {{ row.month }}</p>
                     </li>
                     {% endfor %}
                 </ul>
-                {% if feedback.notes_truncated %}
-                <p class="public-feedback-byline">Showing the 50 newest notes.</p>
+                {% if feedback.cook_rows_truncated %}
+                <p class="public-feedback-byline">Showing the 50 newest cook ratings.</p>
                 {% endif %}
                 {% endif %}
             </div>
