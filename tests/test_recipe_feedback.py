@@ -3,7 +3,7 @@
 Covers the KAN-356 acceptance list on the server side:
 - eligibility at submission (saved copy by source_recipe_id, no slug fallback; author rule)
 - one active entry per account per recipe; identical replay no-op; changed payload 409
-- caps (1..5 stars, 1,000-character note, 50 notes on the page)
+- caps (1..5 stars, 1,000-character note, 50 cook rows on the public page)
 - the 24 hours (R8), worked out at read time with one predicate (E4)
 - delete and post again (R7); a hide survives it (O1)
 - moderation: held notes, trust (A1, R3-6), moderator list fails closed (R2)
