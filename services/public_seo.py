@@ -18,6 +18,8 @@ from flask import request, url_for
 
 from models import Recipe
 from services.recipe_metadata import (
+    CUISINE_BY_TAG,
+    CUISINE_NONE,
     MAX_TITLE_LENGTH,
     SITE_TITLE_SUFFIX,
     truncate_description,
@@ -215,29 +217,22 @@ RECIPE_CATEGORY_BY_TAG: dict[str, str] = {
     "smoothie": "Drink",
 }
 
-RECIPE_CUISINE_BY_TAG: dict[str, str] = {
-    "american": "American",
-    "southern": "Southern",
-    "cajun": "Cajun",
-    "tex-mex": "Tex-Mex",
-    "mexican": "Mexican",
-    "italian": "Italian",
-    "french": "French",
-    "spanish": "Spanish",
-    "greek": "Greek",
-    "mediterranean": "Mediterranean",
-    "middle eastern": "Middle Eastern",
-    "british": "British",
-    "english": "British",
-    "indian": "Indian",
-    "thai": "Thai",
-    "vietnamese": "Vietnamese",
-    "korean": "Korean",
-    "japanese": "Japanese",
-    "chinese": "Chinese",
-    "caribbean": "Caribbean",
-    "ethiopian": "Ethiopian",
-}
+# The cuisine map lives with the metadata engine (KAN-423): the same tags that
+# decide a recipe's stored cuisine are the ones dropped from ``keywords``.
+RECIPE_CUISINE_BY_TAG: Mapping[str, str] = CUISINE_BY_TAG
+
+
+def _recipe_cuisine(data: dict[str, Any], stored: str | None) -> list[str] | None:
+    """``recipeCuisine``: the stored decision (KAN-423), or the tags' until there is one.
+
+    A stored ``none`` is a decision too: the recipe has no single cuisine, and
+    the property is left out rather than guessed from a tag.
+    """
+    if stored == CUISINE_NONE:
+        return None
+    if stored:
+        return [stored]
+    return _tag_labels(data, RECIPE_CUISINE_BY_TAG) or None
 
 
 def _recipe_keywords(data: dict[str, Any]) -> str | None:
@@ -338,7 +333,19 @@ def _tag_labels(data: dict[str, Any], mapping: Mapping[str, str]) -> list[str]:
     return labels
 
 
-def _recipe_json_ld(recipe: Recipe, canonical_url: str, image_url: str | None) -> dict[str, Any]:
+def _recipe_json_ld(
+    recipe: Recipe,
+    canonical_url: str,
+    image_url: str | None,
+    cuisine: str | None = None,
+    aggregate_rating: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The page's Recipe JSON-LD.
+
+    ``cuisine`` is the stored decision for ``recipeCuisine`` (KAN-423), None
+    while there is none. ``aggregate_rating`` is the cooks' feedback block
+    (KAN-356), added as built when there is one.
+    """
     data = recipe.data or {}
     prep_minutes = _safe_minutes(data.get("prepTime"))
     cook_minutes = _safe_minutes(data.get("cookTime"))
@@ -388,10 +395,12 @@ def _recipe_json_ld(recipe: Recipe, canonical_url: str, image_url: str | None) -
         or None,
         "keywords": _recipe_keywords(data),
         "recipeCategory": _tag_labels(data, RECIPE_CATEGORY_BY_TAG) or None,
-        "recipeCuisine": _tag_labels(data, RECIPE_CUISINE_BY_TAG) or None,
+        "recipeCuisine": _recipe_cuisine(data, cuisine),
         "suitableForDiet": "https://schema.org/VeganDiet",
     }
     cleaned: dict[str, Any] = _clean_json(json_ld)
+    if aggregate_rating:
+        cleaned["aggregateRating"] = aggregate_rating
     return cleaned
 
 
