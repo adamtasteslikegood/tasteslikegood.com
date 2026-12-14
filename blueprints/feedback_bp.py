@@ -131,14 +131,14 @@ def _active_entry(recipe_id: str, user_id: int) -> RecipeFeedback | None:
     return entry
 
 
-def _has_saved_copy(target: Recipe, user: User) -> bool:
+def _has_saved_copy(target: Recipe, user: User, *, lock: bool = False) -> bool:
     """A row the account owns whose ``source_recipe_id`` is the target. No slug fallback (A4)."""
-    return (
-        db.session.query(Recipe.id)
-        .filter(Recipe.user_id == user.id, Recipe.source_recipe_id == target.id)
-        .first()
-        is not None
+    copies = db.session.query(Recipe.id).filter(
+        Recipe.user_id == user.id, Recipe.source_recipe_id == target.id
     )
+    if lock:
+        copies = copies.with_for_update(read=True, key_share=True)
+    return copies.first() is not None
 
 
 def _is_author(target: Recipe, user: User) -> bool:
@@ -236,7 +236,7 @@ def post_feedback(target_id: str):
     target = db.session.get(Recipe, target_id)
     if target is None:
         return _error("Recipe not found.", 404, "not_found")
-    if not (_is_author(target, user) or _has_saved_copy(target, user)):
+    if not (_is_author(target, user) or _has_saved_copy(target, user, lock=True)):
         return _error("Save this recipe to your cookbook to leave feedback.", 403, "not_eligible")
     if not target.is_public:
         return _error(
