@@ -23,7 +23,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -199,6 +200,7 @@ def test_delete_saved_copy_and_feedback_is_owner_scoped_and_fences_replay(client
     assert db.session.get(RecipeFeedback, author_entry_id).deleted_at is None
 
     assert _delete_copy_and_feedback(client, copy_id, entry_id).status_code == 404
+    assert _post(client, target).status_code == 403
     restored = Recipe(
         id=copy_id,
         user_id=cook.id,
@@ -270,6 +272,32 @@ def test_recipe_delete_only_removes_feedback_with_valid_opt_in(client, world):
     assert _delete_copy_and_feedback(client, private_id, author_entry_id).status_code == 400
     assert db.session.get(Recipe, private_id) is not None
     assert db.session.get(RecipeFeedback, author_entry_id).deleted_at is None
+
+
+def test_cook_post_locks_saved_copy_eligibility_but_get_and_author_post_do_not(client, world):
+    author, target = world
+    cook = _cook_with_copy(target, "cook@example.com")
+    eligibility_reads = []
+
+    def record_read(execution):
+        if execution.is_select:
+            sql = str(execution.statement.compile(dialect=postgresql.dialect()))
+            if "WHERE recipe.user_id =" in sql and "AND recipe.source_recipe_id =" in sql:
+                eligibility_reads.append(sql)
+
+    event.listen(Session, "do_orm_execute", record_read)
+    try:
+        _sign_in(client, cook)
+        assert client.get(f"/api/feedback/{target.id}").status_code == 200
+        assert _post(client, target).status_code == 201
+        _sign_in(client, author)
+        assert _post(client, target).status_code == 201
+    finally:
+        event.remove(Session, "do_orm_execute", record_read)
+
+    assert len(eligibility_reads) == 2
+    assert "FOR" not in eligibility_reads[0]
+    assert eligibility_reads[1].strip().endswith("FOR KEY SHARE")
 
 
 def test_cook_with_slug_only_copy_is_refused(client, world):
