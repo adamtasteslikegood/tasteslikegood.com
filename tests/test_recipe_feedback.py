@@ -13,12 +13,15 @@ Covers the KAN-356 acceptance list on the server side:
 - regressions: no-entry JSON-LD unchanged; guest merge keeps source_recipe_id (T6)
 """
 
+import base64
 import json
 import logging
 import re
 import sys
 import uuid
 from datetime import datetime, timedelta
+from email import policy
+from email.parser import BytesParser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -789,6 +792,16 @@ def test_hidden_and_deleted_published_entries_do_not_duplicate_moderation_lists(
 # --------------------------------------------------------------------------
 
 
+@pytest.fixture
+def fake_gmail(monkeypatch):
+    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_ENABLED", "true")
+    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "feedback@example.test")
+    monkeypatch.setenv("FEEDBACK_MODERATOR_EMAILS", MODERATOR_EMAIL)
+    monkeypatch.setenv("FRONTEND_URL", "https://cookbook.example.test/")
+    with patch.object(feedback_mail, "_gmail_service") as service:
+        yield service
+
+
 def test_disabled_mail_logs_skip_and_write_succeeds(client, world, caplog):
     _, target = world
     cook = _cook_with_copy(target, "cook@example.com")
@@ -801,20 +814,74 @@ def test_disabled_mail_logs_skip_and_write_succeeds(client, world, caplog):
 def test_failed_send_does_not_fail_the_write(client, world, monkeypatch, caplog):
     _, target = world
     monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_ENABLED", "true")
-    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "feedback@tasteslikegood.org")
+    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "feedback@example.test")
     cook = _cook_with_copy(target, "cook@example.com")
     _sign_in(client, cook)
     with (
-        patch.object(feedback_mail, "_gmail_service", side_effect=RuntimeError("down")),
+        patch.object(
+            feedback_mail,
+            "_gmail_service",
+            side_effect=RuntimeError("private provider diagnostics"),
+        ),
         caplog.at_level(logging.INFO, logger="services.feedback_mail"),
     ):
         assert _post(client, target, note="Held").status_code == 201
     assert "feedback_moderation_email_failed" in caplog.text
+    assert "private provider diagnostics" not in caplog.text
+
+
+@pytest.mark.parametrize("setting", ["FEEDBACK_MODERATION_EMAIL_FROM", "FEEDBACK_MODERATOR_EMAILS"])
+def test_mail_preparation_failure_leaves_note_in_queue(
+    client, world, fake_gmail, monkeypatch, caplog, setting
+):
+    _, target = world
+    cook = _cook_with_copy(target, "cook@example.com")
+    moderator = _user(MODERATOR_EMAIL)
+    _sign_in(client, cook)
+    with monkeypatch.context() as config:
+        config.setenv(setting, "bad@example.test\nsecond@example.test")
+        posted = _post(client, target, note="Held")
+    assert posted.status_code == 201
+    assert posted.get_json()["entry"]["note_status"] == "held"
+    fake_gmail.assert_not_called()
+    assert "feedback_moderation_email_failed kind=new_note" in caplog.text
+
+    _sign_in(client, moderator)
+    queue = client.get("/api/feedback/moderation")
+    assert queue.status_code == 200
+    assert [row["id"] for row in queue.get_json()["held"]] == [posted.get_json()["entry"]["id"]]
+
+
+def test_new_held_note_sends_queue_link_once_on_identical_replay(client, world, fake_gmail):
+    _, target = world
+    cook = _cook_with_copy(target, "cook@example.com")
+    _sign_in(client, cook)
+    note = "Private comment for review"
+    posted = _post(client, target, note=note)
+    replayed = _post(client, target, note=note)
+    assert posted.status_code == 201
+    assert replayed.status_code == 200
+    assert replayed.get_json()["entry"]["id"] == posted.get_json()["entry"]["id"]
+
+    fake_gmail.assert_called_once_with("feedback@example.test")
+    send = fake_gmail.return_value.users.return_value.messages.return_value.send
+    send.assert_called_once()
+    send.return_value.execute.assert_called_once_with()
+    assert send.call_args.kwargs["userId"] == "me"
+    raw = send.call_args.kwargs["body"]["raw"]
+    message = BytesParser(policy=policy.default).parsebytes(base64.urlsafe_b64decode(raw))
+    assert message["To"] == MODERATOR_EMAIL
+    assert message["From"] == "feedback@example.test"
+    assert message["Subject"] == "A recipe note is waiting for review"
+    assert "https://cookbook.example.test/moderation" in message.get_content()
+    assert target.name in message.get_content()
+    assert note not in message.get_content()
+    assert cook.email not in message.get_content()
 
 
 def test_enabled_mail_sends_through_gmail(monkeypatch):
     monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_ENABLED", "1")
-    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "feedback@tasteslikegood.org")
+    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "feedback@example.test")
     monkeypatch.setenv("FEEDBACK_MODERATOR_EMAILS", MODERATOR_EMAIL)
     with patch.object(feedback_mail, "_gmail_service") as service:
         assert feedback_mail.send_held_reminder(2) is True
@@ -823,12 +890,15 @@ def test_enabled_mail_sends_through_gmail(monkeypatch):
     assert "raw" in send.call_args.kwargs["body"]
 
 
-def test_no_mail_for_a_note_that_publishes_or_has_no_note(client, world):
+@pytest.mark.parametrize(("trusted", "note"), [(False, None), (True, "Published")])
+def test_no_mail_for_a_note_that_publishes_or_has_no_note(client, world, trusted, note):
     _, target = world
     cook = _cook_with_copy(target, "cook@example.com")
+    cook.feedback_trusted = trusted
+    db.session.commit()
     _sign_in(client, cook)
     with patch.object(feedback_mail, "notify_new_held_note") as notify:
-        _post(client, target)
+        assert _post(client, target, note=note).status_code == 201
     notify.assert_not_called()
 
 
@@ -843,6 +913,19 @@ def test_reminder_needs_admin_token_and_counts_held(client, world):
         )
     assert response.get_json() == {"held": 1, "sent": True}
     remind.assert_called_once_with(1)
+
+
+def test_reminder_reports_mail_preparation_failure(client, world, fake_gmail, monkeypatch):
+    _, target = world
+    _entry(target, _user("cook@example.com"), note="Held", status="held")
+    monkeypatch.setenv("FEEDBACK_MODERATION_EMAIL_FROM", "bad@example.test\nsecond@example.test")
+    response = client.post(
+        "/api/feedback/moderation/reminder",
+        headers={"Authorization": "Bearer admin-token"},
+    )
+    assert response.status_code == 200
+    assert response.get_json() == {"held": 1, "sent": False}
+    fake_gmail.assert_not_called()
 
 
 # --------------------------------------------------------------------------
