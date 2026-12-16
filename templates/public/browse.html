@@ -4,7 +4,8 @@
 
 {% block head %}
 <meta name="description" content="{{ description }}">
-<meta name="robots" content="index,follow">
+{# KAN-389: a ?tag= view is a filter, not a page of its own; the tag's hub is. #}
+<meta name="robots" content="{{ 'noindex,follow' if tag else 'index,follow' }}">
 <link rel="canonical" href="{{ canonical_url }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ page_title }}">
@@ -29,12 +30,29 @@
 {% block content %}
 <section class="public-browse">
     <header class="public-browse-header">
+        {% if tag_hub %}
+        {# KAN-389 (DESIGN-DEC-7): a tag view that found recipes is headed like
+           the tag's hub: trail, tag and count, and a one-tap reset. #}
+        <nav class="public-eyebrow public-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('public.browse_public_recipes') }}">Browse</a></li>
+                <li aria-current="page">{{ tag_hub.label }}</li>
+            </ol>
+        </nav>
+        <h1>{{ tag_hub.title }} <span class="public-hub-count">({{ total }})</span></h1>
+        <p>
+            Showing {{ recipes|length }} of {{ total }} published
+            {{ 'recipe' if total == 1 else 'recipes' }} tagged &ldquo;{{ tag }}&rdquo;.
+            <a class="public-hub-reset" href="{{ url_for('public.browse_public_recipes') }}">All recipes</a>
+        </p>
+        {% else %}
         <p class="public-eyebrow">Anti-recipe browse</p>
         <h1>Browse Vegan Recipes</h1>
         <p>
             High-contrast, fast-loading public recipes. Showing {{ recipes|length }} of {{ total }}
             published recipes{% if tag %} tagged &ldquo;{{ tag }}&rdquo;{% endif %}.
         </p>
+        {% endif %}
         {# KAN-274: the indexable category hubs, linked from their parent page. #}
         {% if hubs %}
         <nav class="public-hub-links" aria-label="Recipe categories">
@@ -115,15 +133,19 @@
                     {% if data.description %}
                     <p>{{ data.description }}</p>
                     {% endif %}
-                    {% if data.tags %}
-                    <div class="public-browse-tags">
-                        {% for tag in data.tags[:3] %}
-                        <span class="public-tag">{{ tag }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
                 </div>
             </a>
+            {# KAN-389 (DESIGN-DEC-7): at most three tag links, beside the card
+               link rather than inside it, so no <a> nests in an <a>. The
+               recipe page lists every tag. #}
+            {% set card_tags = tag_links(data.tags, 3) %}
+            {% if card_tags %}
+            <div class="public-browse-tags">
+                {% for link in card_tags %}
+                <a class="public-tag" href="{{ link.url }}">{{ link.label }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
         </li>
         {% endfor %}
     </ul>

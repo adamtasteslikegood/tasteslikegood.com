@@ -7,6 +7,8 @@ Covers:
 - ?page=1 301s to the bare URL (carrying utm_*), malformed ?page= is a 404
 - the CollectionPage ItemList lists exactly the recipes on that page
 - a hub's short last page stays indexable
+- KAN-389: a hub with no recipe, or a page emptied since the catalog scan,
+  renders no empty page
 """
 
 import json
@@ -395,15 +397,14 @@ def test_hub_page_boundaries(app, client):
     assert client.get("/browse/tag/dinner?page=4").status_code == 404
 
 
-def test_empty_hub_renders_page_one_only(app, client):
+def test_empty_hub_renders_no_page(app, client):
+    """KAN-389: a curated hub with no recipe sends its visitor on to /browse."""
     _seed(3, "only-dinner")  # members of other hubs, none of dessert
-    resp = client.get("/browse/tag/dessert")
-    assert resp.status_code == 200
-    body = resp.get_data(as_text=True)
-    assert "No recipes here yet." in body
-    assert "public-browse-pagination" not in body
-    assert resp.headers["X-Robots-Tag"] == "noindex, follow"
-    assert client.get("/browse/tag/dessert?page=2").status_code == 404
+    for path in ("/browse/tag/dessert", "/browse/tag/dessert?page=2"):
+        resp = client.get(path)
+        assert resp.status_code == 302, path
+        assert resp.headers["Location"] == "http://localhost/browse"
+        assert "No recipes here yet." not in resp.get_data(as_text=True)
 
 
 def test_hub_page_one_redirects_to_bare_url(app, client):
@@ -446,8 +447,11 @@ def test_repeated_page_key_is_404(app, client):
     assert client.get("/browse/tag/dinner?page=2&page=3").status_code == 404
 
 
-def test_hub_later_page_emptied_by_hydration_is_noindex(app, client, monkeypatch):
-    """A one-recipe last page unpublished mid-request renders nothing: noindex it."""
+def test_hub_later_page_emptied_by_hydration_is_404(app, client, monkeypatch):
+    """A one-recipe last page unpublished mid-request has nothing to render.
+
+    KAN-389: no empty hub page, so it answers as a page past the last does.
+    """
     _seed(HUB_PAGE_SIZE + 1, "race")
     # The oldest member is the only card on page 2.
     catalog_snapshot = public_module._catalog_tag_rows()
@@ -457,8 +461,5 @@ def test_hub_later_page_emptied_by_hydration_is_noindex(app, client, monkeypatch
     monkeypatch.setattr(public_module, "_catalog_tag_rows", lambda: catalog_snapshot)
 
     response = client.get("/browse/tag/dinner?page=2")
-    assert response.status_code == 200
-    body = response.get_data(as_text=True)
-    assert CARD.findall(body) == []
-    assert '<meta name="robots" content="noindex,follow">' in body
-    assert response.headers["X-Robots-Tag"] == "noindex, follow"
+    assert response.status_code == 404
+    assert CARD.findall(response.get_data(as_text=True)) == []

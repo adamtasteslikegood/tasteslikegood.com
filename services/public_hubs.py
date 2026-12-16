@@ -9,19 +9,28 @@ membership, and browse query/pagination mechanics in a cohesive service module.
 import logging
 import re
 import sys
+import time
 from collections.abc import Callable
 from datetime import datetime
+from math import ceil
 from typing import Any, TypeVar, cast
 
-from flask import g, request, url_for
+from flask import abort, current_app, has_app_context, redirect, request, url_for
+from flask.typing import ResponseReturnValue
+from sqlalchemy import event
 from sqlalchemy.exc import SQLAlchemyError
 
+from extensions import db
 from models import Recipe
 from services.public_seo import _canonical_url, _public_base_url, _recipe_tags
+from services.recipe_metadata import MAX_DESCRIPTION_LENGTH
 from services.tag_hubs import (
+    HUBS_BY_SLUG,
     MIN_INDEXABLE_RECIPES,
     TAG_HUBS,
     TagHub,
+    generic_hub,
+    hub_slug_for_tag,
     hubs_for_tags,
 )
 
@@ -54,30 +63,83 @@ BROWSE_SORTS = tuple(BROWSE_SORT_LABELS)
 MAX_TAG_FILTER_LENGTH = 60
 
 RELATED_RECIPE_COUNT = 6
+# KAN-389 (ENG-DEC-6): /r/<slug> and /browse read the catalog scan to pick
+# related and adjacent recipes, to find the recipes a tag filter matches and to
+# decide which tags and categories to link, so a process keeps one scan this
+# long for them. A recipe write committed in the process drops it at once;
+# another process sees the write when its own copy expires.
+#
+# A hub page is the exception, on purpose. It states a count and pages its
+# recipes, and a copy another process has outdated would state the wrong count
+# or page for up to a minute. So each hub request scans the catalog, as every
+# public page did before the scan was kept, and its scan becomes the kept one
+# (``_hub_rows``).
+CATALOG_CACHE_SECONDS = 60
+_CATALOG_CACHE_KEY = "public_catalog_tag_rows"
+_CATALOG_STALE = "public_catalog_stale"
 
 
-def _catalog_tag_rows() -> list[Any]:
+def _catalog_tag_rows(*, fresh: bool = False) -> list[Any]:
     """``(id, created_at, updated_at, tags)`` for every public recipe.
 
     The one catalog scan the related-recipes block and the tag hubs share. It
     reads ``data -> 'tags'`` only — never the full ``data`` blob, which can still
     carry legacy base64 images.
+
+    The rows may be up to ``CATALOG_CACHE_SECONDS`` old. Nothing is rendered
+    from them alone: every block loads its recipes again with the public
+    predicates, and a hub page reads the catalog afresh (``_hub_rows``).
+    ``fresh`` scans now and replaces the kept rows.
     """
-    if "public_catalog_tag_rows" not in g:
-        # One scan per request: the page's own blocks and the footer's hub
-        # links (``_footer_hubs``) read the same rows.
-        g.public_catalog_tag_rows = (
-            Recipe.query.with_entities(
-                Recipe.id,
-                Recipe.created_at,
-                Recipe.updated_at,
-                Recipe.data["tags"].label("tags"),
-            )
-            .filter(Recipe.is_public.is_(True), Recipe.slug.isnot(None))
-            .all()
+    cache = _catalog_cache()
+    kept = cache["kept"]
+    if not fresh and kept is not None and time.monotonic() < kept[0]:
+        kept_rows: list[Any] = kept[1]
+        return kept_rows
+    writes = cache["writes"]
+    rows: list[Any] = (
+        Recipe.query.with_entities(
+            Recipe.id,
+            Recipe.created_at,
+            Recipe.updated_at,
+            Recipe.data["tags"].label("tags"),
         )
-    rows: list[Any] = g.public_catalog_tag_rows
+        .filter(Recipe.is_public.is_(True), Recipe.slug.isnot(None))
+        .all()
+    )
+    if cache["writes"] == writes:
+        # No recipe write was committed while the scan ran, so it is current.
+        cache["kept"] = (time.monotonic() + CATALOG_CACHE_SECONDS, rows)
     return rows
+
+
+def _catalog_cache() -> dict[str, Any]:
+    """This app's kept scan, ``(expires, rows)`` or None, and its count of recipe writes."""
+    cache: dict[str, Any] = current_app.extensions.setdefault(
+        _CATALOG_CACHE_KEY, {"kept": None, "writes": 0}
+    )
+    return cache
+
+
+def _drop_catalog_cache() -> None:
+    """Forget the kept catalog scan, so the next read is a fresh one."""
+    if has_app_context():
+        cache = _catalog_cache()
+        cache["writes"] += 1
+        cache["kept"] = None
+
+
+@event.listens_for(db.session, "after_flush")
+def _note_recipe_write(session: Any, _flush_context: Any) -> None:
+    # Publish, unpublish, delete and tag edits all write a Recipe row.
+    if any(isinstance(row, Recipe) for row in (*session.new, *session.dirty, *session.deleted)):
+        session.info[_CATALOG_STALE] = True
+
+
+@event.listens_for(db.session, "after_commit")
+def _drop_catalog_cache_on_recipe_commit(session: Any) -> None:
+    if session.info.pop(_CATALOG_STALE, False):
+        _drop_catalog_cache()
 
 
 def _row_tags(row: Any) -> list[Any]:
@@ -147,12 +209,56 @@ def _adjacent_recipes(recipe: Recipe, catalog: list[Any]) -> dict[str, Any] | No
 
 
 def _hub_members(catalog: list[Any]) -> dict[str, list[Any]]:
-    """Map each curated hub to its catalog rows in one catalog pass."""
+    """Map each hub slug to its catalog rows in one catalog pass.
+
+    Every curated hub has an entry, with or without recipes. KAN-389: so does
+    every other tag at least one row carries, under ``hub_slug_for_tag``.
+    """
     members: dict[str, list[Any]] = {hub.slug: [] for hub in TAG_HUBS}
     for row in catalog:
-        for hub in hubs_for_tags(_row_tags(row)):
-            members[hub.slug].append(row)
+        for slug in {hub_slug_for_tag(tag) for tag in _row_tags(row)}:
+            if slug:
+                members.setdefault(slug, []).append(row)
     return members
+
+
+def _hub_rows(slug: str) -> list[Any]:
+    """Catalog rows of the hub at ``slug``, read afresh; empty when no public recipe has the tag.
+
+    A kept catalog scan can be older than a publish or an unpublish in another
+    process. Whether a hub exists, how many recipes it counts and how they
+    page is never decided on one: a hub request scans the catalog itself (and
+    leaves that scan for the pages that follow), so a recipe's tag links work
+    from the moment it is published.
+    """
+    if not slug:
+        return []
+    catalog_fn = _bp_attr("_catalog_tag_rows", _catalog_tag_rows)
+    # A test's stand-in snapshot takes no arguments and is its own "scan".
+    catalog = catalog_fn(fresh=True) if catalog_fn is _catalog_tag_rows else catalog_fn()
+    return _hub_members(catalog).get(slug) or []
+
+
+def _no_hub_response(slug: str) -> ResponseReturnValue:
+    """What a hub URL answers when no public recipe carries its tag (KAN-389).
+
+    Such a tag has no hub, and an empty page is never rendered. A curated hub
+    keeps permanent links (the app's footer lists all of them) and returns with
+    its next recipe, so it sends the visitor on to ``/browse`` for now. Any
+    other slug is a 404, whose page links to ``/browse``.
+    """
+    if slug in HUBS_BY_SLUG:
+        canonical_fn = _bp_attr("_canonical_url", _canonical_url)
+        return redirect(canonical_fn("public.browse_public_recipes"), code=302)
+    abort(404)
+
+
+def _hub_for(slug: str, rows: list[Any]) -> TagHub:
+    """The hub at ``slug``: the curated one, else derived from its ``rows``' tags."""
+    return HUBS_BY_SLUG.get(slug) or generic_hub(
+        slug,
+        [tag for row in rows for tag in _row_tags(row) if hub_slug_for_tag(tag) == slug],
+    )
 
 
 def _counts_from_members(members: dict[str, list[Any]]) -> dict[str, int]:
@@ -163,16 +269,25 @@ def _hub_counts(catalog: list[Any]) -> dict[str, int]:
     return _counts_from_members(_hub_members(catalog))
 
 
+def _hub_indexable(total: int) -> bool:
+    """Whether a hub of ``total`` recipes is indexed: ``MIN_INDEXABLE_RECIPES`` decides."""
+    return total >= MIN_INDEXABLE_RECIPES
+
+
 def _linkable_hubs(counts: dict[str, int]) -> list[TagHub]:
-    """Hubs big enough to index, and so to link, list and put in the sitemap (KAN-274)."""
-    return [hub for hub in TAG_HUBS if counts[hub.slug] >= MIN_INDEXABLE_RECIPES]
+    """Curated hubs big enough to index, listed as the site's categories (KAN-274).
+
+    The footer, the ``/browse`` category row, a recipe's breadcrumb and its
+    hub links name these. A tag's own hub is reached from the tag's chip.
+    """
+    return [hub for hub in TAG_HUBS if _hub_indexable(counts[hub.slug])]
 
 
 def _footer_hubs() -> list[dict[str, str]]:
     """Hub links for the site footer of every page on ``base_public.html`` (KAN-319).
 
-    The same rule as every other hub link: a thin hub is ``noindex`` and gets
-    no link. Paths are literal, like the rest of the footer set. The error
+    The same rule as every other category link: a hub that is not indexable
+    gets none. Paths are literal, like the rest of the footer set. The error
     pages extend the base template too, so a failed catalog read (the 500 page
     after a database error) yields no hub links rather than a second failure.
     """
@@ -185,10 +300,58 @@ def _footer_hubs() -> list[dict[str, str]]:
     return [{"href": f"/browse/tag/{hub.slug}", "label": hub.label} for hub in linkable]
 
 
-def _hub_url(hub: TagHub) -> str:
+def _hub_slug_url(slug: str) -> str:
     canonical_fn = _bp_attr("_canonical_url", _canonical_url)
-    url: str = canonical_fn("public.show_tag_hub", hub_slug=hub.slug)
+    url: str = canonical_fn("public.show_tag_hub", hub_slug=slug)
     return url
+
+
+def _hub_url(hub: TagHub) -> str:
+    return _hub_slug_url(hub.slug)
+
+
+def _tag_links(tags: Any, limit: int | None = None) -> list[dict[str, str]]:
+    """A published recipe's tag chips, each a link to the tag's hub (KAN-389).
+
+    The recipe showing the chip is public and carries the tag, so the hub has
+    at least that recipe. A tag with no slug (no letter or digit) has no hub
+    and links to the ``/browse?tag=`` view of the same recipes instead.
+    """
+    links = []
+    for tag in _recipe_tags({"tags": tags})[:limit]:
+        slug = hub_slug_for_tag(tag)
+        links.append(
+            {
+                "label": tag,
+                "url": (
+                    url_for("public.show_tag_hub", hub_slug=slug)
+                    if slug
+                    else url_for("public.browse_public_recipes", tag=tag)
+                ),
+            }
+        )
+    return links
+
+
+def _hub_description(hub: TagHub, total: int, recipes: list[Recipe]) -> str:
+    """Meta description text of a hub page: the curated intro, else derived (KAN-389).
+
+    A derived one counts the hub's recipes and names the first of this page,
+    so no two hubs share it, and is built from whole sentences that fit a
+    result snippet rather than being cut mid-word.
+    """
+    if hub.intro:
+        return hub.intro
+    lead = f"{total} vegan {'recipe' if total == 1 else 'recipes'} tagged “{hub.label}”"
+    names = [recipe.name for recipe in recipes[:3]]
+    candidates = []
+    for shown in range(len(names), 0, -1):
+        listed = " and ".join(filter(None, [", ".join(names[: shown - 1]), names[shown - 1]]))
+        candidates.append(f"{lead}{':' if shown == total else ', including'} {listed}.")
+    candidates.append(f"{lead}.")
+    text = next((c for c in candidates if len(c) <= MAX_DESCRIPTION_LENGTH), candidates[-1])
+    closing = f"{text} Measured ingredients and a step-by-step method."
+    return closing if len(closing) <= MAX_DESCRIPTION_LENGTH else text
 
 
 def _breadcrumbs(recipe: Recipe | None = None, hub: TagHub | None = None) -> list[dict[str, str]]:
@@ -347,7 +510,7 @@ def _pagination(
 
 
 def _hydrate_hub_page(hub: TagHub, members: list[Any], page: int) -> list[Recipe]:
-    """Hydrate and re-verify ``Recipe`` rows for one page of a curated tag hub."""
+    """Hydrate and re-verify ``Recipe`` rows for one page of a tag hub."""
     start = (page - 1) * HUB_PAGE_SIZE
     ids = [row.id for row in members[start : start + HUB_PAGE_SIZE]]
     # Recheck the catalog predicates during hydration: under READ COMMITTED, a row
@@ -371,31 +534,56 @@ def _hydrate_hub_page(hub: TagHub, members: list[Any], page: int) -> list[Recipe
             continue
         # Tags can change between the catalog snapshot and hydration too; only
         # render recipes that still belong to this hub in their current data.
-        if hub not in hubs_for_tags(_recipe_tags(recipe.data or {})):
+        if hub.slug not in {hub_slug_for_tag(tag) for tag in _recipe_tags(recipe.data or {})}:
             continue
         recipes.append(recipe)
     return recipes
 
 
+def _hub_listing(hub: TagHub, rows: list[Any], page: int) -> tuple[list[Recipe], int, int]:
+    """One page of ``hub`` from its catalog ``rows``: the page's recipes, recipe count, page count.
+
+    The recipes are empty when ``page`` is past the last. The count is what
+    the catalog holds less what hydration dropped, so it is 0 when the hub's
+    last recipe went between the scan and the load, and a one-recipe hub never
+    claims a recipe it does not show.
+    """
+    # ``row.id`` breaks ties so recipes created in the same second stay in a
+    # stable order across requests: ``_catalog_tag_rows`` has no ``ORDER BY``,
+    # so heap order alone would let the top cards and CollectionPage positions
+    # drift between requests.
+    members = sorted(rows, key=lambda row: (row.created_at or datetime.min, row.id), reverse=True)
+    total_pages = max(1, ceil(len(members) / HUB_PAGE_SIZE))
+    on_page = len(members[(page - 1) * HUB_PAGE_SIZE : page * HUB_PAGE_SIZE])
+    recipes = _hydrate_hub_page(hub, members, page) if on_page else []
+    return recipes, len(members) - (on_page - len(recipes)), total_pages
+
+
 def _sitemap_hub_entries(recipes: list[Any]) -> list[dict[str, Any]]:
-    """Build sitemap entry dicts for indexable hubs from the catalog scan."""
-    # KAN-274: indexable hubs, lastmod from their newest-changed member. Reuses
-    # the ``recipes`` rows ``sitemap_xml`` already fetched.
+    """Build sitemap entry dicts for every indexable hub, from the catalog scan."""
+    # KAN-274: lastmod from the hub's newest-changed member. Reuses the
+    # ``recipes`` rows ``sitemap_xml`` already fetched. KAN-389: the curated
+    # hubs first, in their order, then every other tag's hub by slug.
     hub_members = _hub_members(recipes)
-    counts = _counts_from_members(hub_members)
+    curated = [hub.slug for hub in _linkable_hubs(_counts_from_members(hub_members))]
+    derived = sorted(
+        slug
+        for slug, rows in hub_members.items()
+        if slug not in HUBS_BY_SLUG and _hub_indexable(len(rows))
+    )
     entries: list[dict[str, Any]] = []
-    for hub in _linkable_hubs(counts):
+    for slug in (*curated, *derived):
         stamps = [
             row.updated_at or row.created_at
-            for row in hub_members[hub.slug]
+            for row in hub_members[slug]
             if row.updated_at or row.created_at
         ]
         entries.append(
             {
-                "loc": _hub_url(hub),
+                "loc": _hub_slug_url(slug),
                 "lastmod": max(stamps).date().isoformat() if stamps else None,
                 "changefreq": "weekly",
-                "priority": "0.7",
+                "priority": "0.7" if slug in HUBS_BY_SLUG else "0.5",
             }
         )
     return entries

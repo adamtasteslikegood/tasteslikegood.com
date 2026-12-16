@@ -1,7 +1,9 @@
 {% extends "public/base_public.html" %}
 
-{# Curated category hub (KAN-274): services/tag_hubs.py defines the hubs and
-   their intros; membership comes from recipe tags. #}
+{# A tag's hub (KAN-274, KAN-389): every public recipe carrying the tag.
+   services/tag_hubs.py holds the curated hubs' titles and intros and derives
+   the text of every other tag's hub. The route never renders this without a
+   recipe, so the page has no empty state. #}
 
 {% block title %}{{ page_title }}{% endblock %}
 
@@ -37,14 +39,15 @@
                 {% for crumb in breadcrumbs[:-1] %}
                 <li><a href="{{ crumb.url }}">{{ crumb.name }}</a></li>
                 {% endfor %}
+                <li aria-current="page">{{ hub.label }}</li>
             </ol>
         </nav>
-        <h1>{{ hub.title }}</h1>
-        <p class="public-hub-intro">{{ hub.intro }}</p>
+        <h1>{{ hub.title }} <span class="public-hub-count">({{ total }})</span></h1>
+        <p class="public-hub-intro">{{ intro }}</p>
+        <p><a class="public-hub-reset" href="{{ url_for('public.browse_public_recipes') }}">All recipes</a></p>
         {% include "public/_pagination_compact.html" %}
     </header>
 
-    {% if recipes %}
     {% set card_priority = namespace(given=false) %}
     <ul class="public-browse-list">
         {% for recipe in recipes %}
@@ -78,12 +81,6 @@
         </li>
         {% endfor %}
     </ul>
-    {% else %}
-    <p class="public-browse-empty">
-        No recipes here yet. <a href="{{ url_for('public.browse_public_recipes') }}">Browse all recipes</a>
-        or <a href="/">generate one</a>.
-    </p>
-    {% endif %}
 
     {% include "public/_pagination.html" %}
 
