@@ -440,6 +440,16 @@ def queue_metadata(recipe_id: str, digest: str, *, model_retry: bool = False) ->
         )
 
 
+def clear_private_queue_markers(recipe: Recipe) -> None:
+    """Release throttles for a delivery consumed while the locked recipe is private."""
+    from utils.cache_utils import safe_delete
+
+    digest = inputs_hash(metadata_inputs(recipe))
+    key = recipe_metadata_queued_key(recipe.id, digest)
+    safe_delete(key)
+    safe_delete(f"{key}:model")
+
+
 def metadata_for_page(recipe: Recipe) -> Optional[RecipeMetadata]:
     """Current metadata for a public page, queueing a build when one is owed.
 

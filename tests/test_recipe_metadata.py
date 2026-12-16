@@ -805,6 +805,40 @@ def test_republishing_with_undecided_cuisine_queues_a_build_without_a_page_read(
     assert _versions(republished) == [old_metadata]
 
 
+def test_consumed_private_retry_is_replaced_on_republication(
+    client, publishable_recipe, no_model, no_metadata_queue, monkeypatch
+):
+    recipe_id, owner = publishable_recipe
+    published = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+    inputs = engine.metadata_inputs(published)
+    db.session.add(
+        RecipeMetadata(
+            recipe_id=recipe_id,
+            version=1,
+            seo_title="Vegan Cornbread Recipe",
+            meta_description=LONG_SENTENCE,
+            source="model",
+            inputs_hash=engine.inputs_hash(inputs),
+            inputs=inputs,
+        )
+    )
+    db.session.commit()
+    no_metadata_queue.clear()
+    db_recipe_repository.update_recipe(recipe_id, {"name": published.name}, user_id=owner)
+    assert len(no_metadata_queue) == 1
+    db_recipe_repository.update_recipe(recipe_id, {"is_public": False}, user_id=owner)
+    assert _push(client, recipe_id).status_code == 200
+
+    republished = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+    assert len(no_metadata_queue) == 2
+    db_recipe_repository.update_recipe(recipe_id, {"name": republished.name}, user_id=owner)
+    monkeypatch.setattr(engine, "_run_in_background", lambda fn: fn())
+    engine.metadata_for_page(republished)
+    assert len(no_metadata_queue) == 2
+    assert _push(client, recipe_id).status_code == 200
+    assert _versions(republished)[0].cuisine == "Southern"
+
+
 def test_first_publication_stores_tag_cuisine_even_if_title_generation_fails(
     client, publishable_recipe, no_metadata_queue, monkeypatch
 ):
