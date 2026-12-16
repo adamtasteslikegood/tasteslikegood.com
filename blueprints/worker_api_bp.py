@@ -270,7 +270,11 @@ def process_metadata():
     """
     from extensions import db
     from models.recipe import Recipe
-    from services.recipe_metadata import MetadataBuildBusy, build_metadata
+    from services.recipe_metadata import (
+        MetadataBuildBusy,
+        build_metadata,
+        clear_private_queue_markers,
+    )
 
     data, early_response = _decode_pubsub_push(silent=True)
     if early_response is not None:
@@ -278,9 +282,18 @@ def process_metadata():
     assert data is not None
     recipe_id = data.get("recipe_id")
 
-    recipe = db.session.get(Recipe, recipe_id) if isinstance(recipe_id, str) else None
-    if recipe is None or not recipe.is_public:
+    recipe = (
+        Recipe.query.filter_by(id=recipe_id).with_for_update().one_or_none()
+        if isinstance(recipe_id, str)
+        else None
+    )
+    if recipe is None:
         return jsonify({"status": "ok"}), 200
+    if not recipe.is_public:
+        clear_private_queue_markers(recipe)
+        db.session.commit()
+        return jsonify({"status": "ok"}), 200
+    db.session.commit()
     try:
         build_metadata(recipe)
     except MetadataBuildBusy:
