@@ -361,6 +361,8 @@ def _recipe_json_ld(
 
     author_name = author_display_name(recipe.user)
 
+    from services.public_images import recipe_json_ld_images
+
     json_ld = {
         "@context": "https://schema.org",
         "@type": "Recipe",
@@ -368,7 +370,7 @@ def _recipe_json_ld(
         "description": _recipe_description(data),
         "url": canonical_url,
         "mainEntityOfPage": canonical_url,
-        "image": [image_url] if image_url else None,
+        "image": recipe_json_ld_images(recipe, image_url),
         "author": (
             {"@type": "Person", "name": author_name} if author_name else _site_organization()
         ),

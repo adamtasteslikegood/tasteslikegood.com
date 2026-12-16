@@ -22,10 +22,11 @@ from flask.typing import ResponseReturnValue
 from config import DEFAULT_MODEL, GCS_BUCKET_NAME
 from repositories import db_recipe_repository
 from services import gcs_service
-from services.image_variants import make_pin_variant, make_webp_variant
+from services.image_variants import make_crop_variant, make_pin_variant, make_webp_variant
 from utils.cache_utils import (
     TTL_IMAGE,
     invalidate_recipe,
+    recipe_image_crop_key,
     recipe_image_pin_key,
     recipe_image_variant_key,
     safe_get,
@@ -293,7 +294,7 @@ def _serve_derived_image(
     mimetype: str,
     http_cache_control: str,
 ) -> ResponseReturnValue | None:
-    """A derived image (sized WebP, pin JPEG) of the recipe's photo, or ``None``.
+    """A derived image (sized WebP, pin JPEG, crop JPEG) of the recipe's photo, or ``None``.
 
     ``key`` must be keyed on the image's version (``_image_cache_version``), and
     the bytes are built from storage, never from the full-size Valkey entry, so
@@ -367,6 +368,26 @@ def _serve_pin_image(recipe, http_cache_control: str) -> ResponseReturnValue | N
         recipe,
         pin_key_fn(recipe.id, version_fn(recipe)),
         pin_variant_fn,
+        "image/jpeg",
+        http_cache_control,
+    )
+
+
+def _serve_crop_image(
+    recipe, aspect: str, token: str, http_cache_control: str
+) -> ResponseReturnValue | None:
+    """The 16x9, 4x3 or 1x1 JPEG crop of the recipe's image (KAN-435), or ``None``."""
+    serve_derived_fn = _bp_attr("_serve_derived_image", _serve_derived_image)
+    crop_key_fn = _bp_attr("recipe_image_crop_key", recipe_image_crop_key)
+    crop_variant_fn = _bp_attr("make_crop_variant", make_crop_variant)
+
+    def build_crop_variant(source: bytes) -> bytes | None:
+        return crop_variant_fn(source, aspect)
+
+    return serve_derived_fn(
+        recipe,
+        crop_key_fn(recipe.id, aspect, token),
+        build_crop_variant,
         "image/jpeg",
         http_cache_control,
     )

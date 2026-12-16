@@ -13,11 +13,13 @@ Covers:
 
 import base64
 import io
+import json
 import re
 import sys
 import uuid
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from PIL import Image
@@ -28,6 +30,8 @@ from app import create_app  # noqa: E402
 from blueprints.public_bp import _image_version_token  # noqa: E402
 from extensions import db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
+from models.user import User  # noqa: E402
+from repositories import db_recipe_repository  # noqa: E402
 from services.image_variants import (  # noqa: E402
     MAX_SOURCE_PIXELS,
     PIN_SIZE,
@@ -600,3 +604,140 @@ def test_undecodable_image_pin_falls_back_uncached(app, client):
     assert resp.status_code == 200
     assert resp.data == broken
     assert resp.headers["Cache-Control"] == "no-store"
+
+
+def _recipe_markup(html):
+    return next(
+        value
+        for text in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        if (value := json.loads(text)).get("@type") == "Recipe"
+    )
+
+
+def _assert_image_crops(client, page, recipe_id):
+    assert page.status_code == 200
+    urls = _recipe_markup(page.get_data(as_text=True))["image"]
+    assert len(urls) == len(set(urls)) == 3
+    for url, (across, down) in zip(urls, [(16, 9), (4, 3), (1, 1)], strict=True):
+        parts = urlsplit(url)
+        assert (parts.scheme, parts.netloc) == ("http", "localhost")
+        assert parts.path == f"/api/recipes/{recipe_id}/image"
+        assert parse_qs(parts.query)["crop"] == [f"{across}x{down}"]
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.mimetype == "image/jpeg"
+        assert response.cache_control.immutable
+        with Image.open(io.BytesIO(response.data)) as image:
+            assert image.format == "JPEG"
+            assert image.width * down == image.height * across
+            assert image.width * image.height >= 50_000
+    return urls
+
+
+@pytest.mark.parametrize("size", [(1408, 768), (1024, 1024), (128, 192)])
+def test_json_ld_image_crops_for_existing_recipes(app, client, size):
+    recipe_id = _add_image_recipe("existing-crop", _jpeg(*size))
+    page = client.get("/r/existing-crop")
+    _assert_image_crops(client, page, recipe_id)
+    assert "crop=" not in _hero_img(page.get_data(as_text=True))
+
+
+def test_image_crops_available_on_first_read_after_publish(app, client, mark_generated):
+    author = User(email="crop-author@example.com", name="Crop Author")
+    db.session.add(author)
+    db.session.commit()
+    recipe = db_recipe_repository.create_recipe(
+        {
+            "name": "Newly Published Tart",
+            "ai_image_data": base64.b64encode(_jpeg(130, 95)).decode("ascii"),
+        },
+        user_id=author.id,
+    )
+    assert recipe is not None
+    mark_generated(recipe.id)
+    with client.session_transaction() as session:
+        session["user_id"] = author.id
+    assert client.get("/r/newly-published-tart").status_code == 404
+    response = client.put(f"/api/recipes/{recipe.id}", json={"is_public": True})
+    assert response.status_code == 200
+    anonymous = app.test_client()
+    _assert_image_crops(anonymous, anonymous.get("/r/newly-published-tart"), recipe.id)
+
+
+def test_json_ld_image_crops_follow_saved_copy_source(app, client):
+    source_id = _add_image_recipe("crop-source", _jpeg())
+    db.session.add(
+        Recipe(
+            id=str(uuid.uuid4()),
+            name="Saved crop",
+            slug="saved-crop",
+            is_public=True,
+            source_recipe_id=source_id,
+            data={},
+        )
+    )
+    db.session.commit()
+    _assert_image_crops(client, client.get("/r/saved-crop"), source_id)
+
+
+def test_json_ld_omits_image_without_a_hero(app, client):
+    db.session.add(
+        Recipe(id=str(uuid.uuid4()), name="No photo", slug="no-photo", is_public=True, data={})
+    )
+    db.session.commit()
+    page = client.get("/r/no-photo")
+    assert page.status_code == 200
+    assert "image" not in _recipe_markup(page.get_data(as_text=True))
+
+
+def test_image_crops_cannot_serve_new_bytes_under_an_old_version(app, client):
+    recipe_id = _add_image_recipe("crop-regenerated", _jpeg())
+    url = _assert_image_crops(client, client.get("/r/crop-regenerated"), recipe_id)[0]
+    recipe = db.session.get(Recipe, recipe_id)
+    recipe.data = {**recipe.data, "ai_image_data": base64.b64encode(_jpeg(600, 600)).decode()}
+    db.session.commit()
+    response = client.get(url)
+    assert response.status_code == 404
+    assert response.cache_control.no_store
+    new_url = _assert_image_crops(client, client.get("/r/crop-regenerated"), recipe_id)[0]
+    recipe.is_public = False
+    db.session.commit()
+    assert client.get(new_url).status_code == 404
+
+
+def test_image_crops_decode_failure_does_not_serve_original(app, client):
+    recipe_id = _add_image_recipe("broken-crop", b"\x89PNG\r\n\x1a\nnot really a png")
+    page = _recipe_markup(client.get("/r/broken-crop").get_data(as_text=True))
+    response = client.get(page["image"][0])
+    assert response.status_code == 404
+    assert response.cache_control.no_store
+    assert client.get(f"/api/recipes/{recipe_id}/image").status_code == 200
+
+
+def test_image_crops_use_cached_bytes_for_versioned_gcs_hero(app, client, monkeypatch):
+    recipe_id = str(uuid.uuid4())
+    uri = f"gs://test-bucket/images/{recipe_id}/original.png"
+    db.session.add(
+        Recipe(
+            id=recipe_id,
+            name="Crop from GCS",
+            slug="crop-from-gcs",
+            is_public=True,
+            data={"ai_image_gcs": uri},
+        )
+    )
+    db.session.commit()
+    download = mock.Mock(return_value=_jpeg())
+    monkeypatch.setattr("blueprints.generation_api_bp.GCS_BUCKET_NAME", "test-bucket")
+    monkeypatch.setattr("services.gcs_service.download_image", download)
+    urls = _assert_image_crops(client, client.get("/r/crop-from-gcs"), recipe_id)
+    for url in urls:
+        assert client.get(url).status_code == 200
+    assert download.call_args_list == [mock.call("test-bucket", recipe_id, uri)] * 3
+
+
+@pytest.mark.parametrize(
+    "query", ["", "2x3", "1x1&crop=1x1", "1x1&w=400", "1x1&pin=1", "1x1&step=abc"]
+)
+def test_image_crops_reject_unsupported_or_conflicting_parameters(client, query):
+    assert client.get(f"/api/recipes/invalid/image?crop={query}").status_code == 400
