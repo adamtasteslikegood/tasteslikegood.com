@@ -271,6 +271,7 @@ def process_metadata():
     from extensions import db
     from models.recipe import Recipe
     from services.recipe_metadata import MetadataBuildBusy, build_metadata
+    from services.step_images import STEP_IMAGES_JOB, deliver_build
 
     data, early_response = _decode_pubsub_push(silent=True)
     if early_response is not None:
@@ -281,6 +282,10 @@ def process_metadata():
     recipe = db.session.get(Recipe, recipe_id) if isinstance(recipe_id, str) else None
     if recipe is None or not recipe.is_public:
         return jsonify({"status": "ok"}), 200
+    if data.get("job") == STEP_IMAGES_JOB:
+        # KAN-472: step sketches share this topic; the engine decides the answer.
+        status, code = deliver_build(recipe)
+        return jsonify({"status": status}), code
     try:
         build_metadata(recipe)
     except MetadataBuildBusy:

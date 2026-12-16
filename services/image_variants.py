@@ -106,6 +106,35 @@ def make_webp_variant(image_bytes: bytes, width: int) -> bytes | None:
         return None
 
 
+def make_jpeg_variant(image_bytes: bytes, width: int, quality: int) -> bytes | None:
+    """Encode ``image_bytes`` as a JPEG exactly ``width`` wide (KAN-472).
+
+    For an image that has to be a JPEG wherever it is read: a step sketch is
+    also ``HowToStep.image``, where Google accepts .jpg, .png and .gif but not
+    WebP. JPEG has no alpha, so a transparent source is laid on white. Returns
+    ``None`` when the bytes cannot be decoded, like ``make_webp_variant``.
+    """
+    try:
+        image = _open_source(image_bytes)
+        if image.width != width:
+            height = max(1, round(image.height * width / image.width))
+            if width * height > MAX_SOURCE_PIXELS:
+                raise ValueError(
+                    f"output image exceeds {MAX_SOURCE_PIXELS} pixels: {width}x{height}"
+                )
+            image = image.resize((width, height), Image.Resampling.LANCZOS)
+        if image.mode == "RGBA":
+            flat = Image.new("RGB", image.size, "white")
+            flat.paste(image, (0, 0), image)
+            image = flat
+        out = io.BytesIO()
+        image.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+        return out.getvalue()
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        logger.warning("Could not build %dw JPEG variant: %s", width, exc)
+        return None
+
+
 def make_pin_variant(image_bytes: bytes) -> bytes | None:
     """A 1000x1500 (2:3) JPEG of the photo for Pinterest pins (KAN-284).
 

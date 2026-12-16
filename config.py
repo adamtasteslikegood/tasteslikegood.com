@@ -56,6 +56,9 @@ REDIS_URL = _VALKEY.redis_url
 # Default Model Configuration
 DEFAULT_MODEL = os.getenv("GEMINI_DEFAULT_MODEL") or "gemini-3.8-flash"
 IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL") or "gemini-nano-banana-2.1"
+# Step sketches on published recipes (KAN-472). Its own setting: the sketch
+# model is chosen for price per image, the hero-photo model for the photo.
+STEP_IMAGE_MODEL = os.getenv("GEMINI_STEP_IMAGE_MODEL") or "gemini-3.1-flash-lite-image"
 
 
 def _env_switch(name: str, default: bool) -> bool:

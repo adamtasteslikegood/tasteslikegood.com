@@ -189,9 +189,31 @@
             <div class="public-recipe-panel-body">
                 <ol class="public-recipe-steps">
                     {% for step in instructions %}
+                    {# KAN-472: a step with a stored sketch offers it, closed until
+                       asked for. <details> is the control: no script, and the
+                       <img> with its real src is in the HTML either way. A step
+                       without a sketch is text only, with nothing in its place. #}
+                    {% set sketch = step_sketches[loop.index0] if step_sketches else none %}
                     <li class="public-recipe-step" id="step-{{ loop.index }}">
                         <span class="public-step-number">{{ loop.index }}.</span>
+                        {% if sketch %}
+                        <div class="public-step-body">
+                            <span class="public-step-text">{{ step }}</span>
+                            <details class="public-step-sketch">
+                                <summary><span class="public-step-sketch-show">Show sketch</span><span class="public-step-sketch-hide">Hide sketch</span><span class="public-visually-hidden"> for step {{ loop.index }}</span></summary>
+                                <img
+                                    src="{{ sketch.src }}"
+                                    {% if sketch.width and sketch.height %}width="{{ sketch.width }}" height="{{ sketch.height }}"{% endif %}
+                                    alt="{{ sketch.alt }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    data-pin-nopin="true"
+                                />
+                            </details>
+                        </div>
+                        {% else %}
                         <span class="public-step-text">{{ step }}</span>
+                        {% endif %}
                     </li>
                     {% endfor %}
                 </ol>

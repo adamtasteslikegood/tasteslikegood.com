@@ -228,6 +228,70 @@ def delete_image(
         return False
 
 
+def _step_image_object_name(recipe_id: str, version: str) -> str:
+    """Object name of one step sketch (KAN-472): ``version`` names bytes that never change."""
+    return f"step-images/{recipe_id}/{version}.jpg"
+
+
+def upload_step_image(bucket_name: str, recipe_id: str, version: str, image_bytes: bytes) -> bool:
+    """Store a step sketch's JPEG bytes. True when the bucket has them."""
+    if not _init_gcs(bucket_name):
+        return False
+    assert _bucket is not None
+    try:
+        blob = _bucket.blob(_step_image_object_name(recipe_id, version))
+        blob.upload_from_string(image_bytes, content_type="image/jpeg")
+        return True
+    except Exception as e:
+        logger.error(
+            "Failed to upload step sketch for recipe %s: %s",
+            sanitize_log_value(recipe_id),
+            sanitize_log_value(e),
+        )
+        return False
+
+
+def download_step_image(bucket_name: str, recipe_id: str, version: str) -> Optional[bytes]:
+    """A step sketch's JPEG bytes, or None when missing or unreadable."""
+    if not _init_gcs(bucket_name):
+        return None
+    assert _bucket is not None
+    with tracer.trace("image.gcs_fetch") as span:
+        try:
+            blob = _bucket.blob(_step_image_object_name(recipe_id, version))
+            image_bytes: bytes = blob.download_as_bytes(single_shot_download=True)
+        except NotFound:
+            return None
+        except Exception as e:
+            logger.error(
+                "Failed to download step sketch for recipe %s: %s",
+                sanitize_log_value(recipe_id),
+                sanitize_log_value(e),
+            )
+            return None
+        span.set_metric("image.bytes", len(image_bytes))
+    return image_bytes
+
+
+def delete_step_image(bucket_name: str, recipe_id: str, version: str) -> bool:
+    """Delete a step sketch. True when it is gone (or never existed)."""
+    if not _init_gcs(bucket_name):
+        return False
+    assert _bucket is not None
+    try:
+        _bucket.blob(_step_image_object_name(recipe_id, version)).delete()
+        return True
+    except NotFound:
+        return True
+    except Exception as e:
+        logger.error(
+            "Failed to delete step sketch for recipe %s: %s",
+            sanitize_log_value(recipe_id),
+            sanitize_log_value(e),
+        )
+        return False
+
+
 def image_exists(bucket_name: str, recipe_id: str) -> bool:
     """Check if an image exists in GCS for a given recipe."""
     if not _init_gcs(bucket_name):

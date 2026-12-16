@@ -30,6 +30,13 @@ def no_metadata_queue(monkeypatch):
         "services.recipe_metadata.publish_message",
         lambda topic, data, timeout=None: calls.append((topic, data)) or "test-message",
     )
+    # KAN-472: saving a public recipe also queues its step sketches, on the same
+    # topic. Kept off the network the same way, and out of ``calls``, which the
+    # metadata tests count.
+    monkeypatch.setattr(
+        "services.step_images.publish_message",
+        lambda topic, data, timeout=None: "test-message",
+    )
     return calls
 
 
