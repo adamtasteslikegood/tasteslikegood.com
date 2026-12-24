@@ -462,7 +462,7 @@ def metadata_for_page(recipe: Recipe) -> Optional[RecipeMetadata]:
 
 
 def queue_if_missing(recipe: Recipe) -> None:
-    """After a save: queue a build when a public recipe has no current metadata."""
+    """After a save: queue a build for missing metadata or cuisine on a public recipe."""
     # Read before anything can fail: after a rollback the id would need the
     # database again, and an error here must never fail a save that committed.
     recipe_id = recipe.id
@@ -470,11 +470,13 @@ def queue_if_missing(recipe: Recipe) -> None:
         if not recipe.is_public:
             return
         digest = inputs_hash(metadata_inputs(recipe))
-        missing = _usable(_versions(recipe_id, digest), digest) is None
+        current = _usable(_versions(recipe_id, digest), digest)
+        missing = current is None
+        undecided = current is not None and current.cuisine is None
         # End the read transaction so the cache and queue calls hold no connection.
         db.session.commit()
-        if missing:
-            queue_metadata(recipe_id, digest)
+        if missing or undecided:
+            queue_metadata(recipe_id, digest, model_retry=undecided)
     except Exception as e:
         db.session.rollback()
         logger.warning(
@@ -517,14 +519,18 @@ def parse_model_cuisine(text: str) -> Optional[str]:
 def _store_cuisine_once(
     row_id: int, recipe_id: str, expected_digest: str, cuisine: str
 ) -> Optional[str]:
-    """Atomically store the first current-content cuisine decision and return the winner."""
+    """Atomically store the first current-content cuisine decision for a public recipe."""
     # Serialize against recipe edits and refresh past any identity-map copy:
     # an answer prompted from old content must not become the recipe's
     # permanent, inherited cuisine after that content changes.
     recipe = (
         Recipe.query.populate_existing().filter_by(id=recipe_id).with_for_update().one_or_none()
     )
-    if recipe is None or inputs_hash(metadata_inputs(recipe)) != expected_digest:
+    if (
+        recipe is None
+        or not recipe.is_public
+        or inputs_hash(metadata_inputs(recipe)) != expected_digest
+    ):
         db.session.commit()
         return None
     RecipeMetadata.query.filter(
@@ -697,8 +703,8 @@ def build_metadata(recipe: Recipe, *, use_model: bool = True) -> Optional[Recipe
 
     The version returned also gets its cuisine decided when it has none yet
     (KAN-423), including a model version written before cuisines were stored.
-    A tag that names the cuisine decides it on the version already in use
-    before the model is asked for a title, so a title call that keeps failing
+    A tag that names the cuisine decides it on the current or newly seeded
+    metadata before the model is asked for a title, so a failing title call
     does not leave that cuisine undecided.
     """
     current = _current(recipe)
@@ -764,6 +770,8 @@ def _build_title_and_description(
             "rule",
             None,
         )
+        if latest.cuisine is None:
+            fill_cuisine(latest, inputs, use_model=False)
     if not use_model or _model_exhausted(latest):
         # Also what answers a message queued before the rejection was
         # recorded: finished work, not a claim to wait on.

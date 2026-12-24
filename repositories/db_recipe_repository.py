@@ -20,7 +20,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, cast
 
 from extensions import db
-from models import Recipe, RetiredSlug
+from models import Recipe, RecipeFeedback, RetiredSlug
 from models.retired_slug import lock_slug
 from repositories.recipe_image_queue import (
     ImageGenerationQueue,
@@ -555,10 +555,20 @@ def update_recipe(
         return None
 
 
+class FeedbackCopyRequiredError(ValueError):
+    pass
+
+
+class FeedbackChangedError(ValueError):
+    pass
+
+
 def delete_recipe(
     recipe_id: str,
     user_id: Optional[int] = None,
     guest_session_id: Optional[str] = None,
+    *,
+    expected_feedback_id: int | None = None,
 ) -> bool:
     """
     Delete a recipe from the database.
@@ -566,10 +576,14 @@ def delete_recipe(
     Args:
         recipe_id: UUID of the recipe to delete
         user_id: Optional user ID for ownership verification
+        expected_feedback_id: Also remove this active cook entry from the copy's source.
 
     Returns:
         True if deleted successfully, False otherwise
     """
+    if expected_feedback_id is not None and user_id is None:
+        raise FeedbackCopyRequiredError
+
     try:
         # Serialize deletion with publish/rename updates.  In addition to the
         # row lock, ``populate_existing`` is important here: this scoped
@@ -613,6 +627,27 @@ def delete_recipe(
             )
             raise PublishedRecipeDeleteError(PUBLISHED_RECIPE_DELETE_ERROR)
 
+        if expected_feedback_id is not None:
+            source = (
+                db.session.get(Recipe, recipe.source_recipe_id) if recipe.source_recipe_id else None
+            )
+            if source is None or source.user_id == user_id:
+                raise FeedbackCopyRequiredError
+            entry = (
+                RecipeFeedback.query.populate_existing()
+                .filter(
+                    RecipeFeedback.recipe_id == source.id,
+                    RecipeFeedback.user_id == user_id,
+                    RecipeFeedback.id == expected_feedback_id,
+                    RecipeFeedback.deleted_at.is_(None),
+                )
+                .with_for_update()
+                .first()
+            )
+            if entry is None:
+                raise FeedbackChangedError
+            entry.deleted_at = datetime.utcnow()
+
         db.session.delete(recipe)
         db.session.commit()
 
@@ -622,12 +657,14 @@ def delete_recipe(
     except (CanonicalRecipeError, PublishedRecipeDeleteError):
         raise
     except Exception as e:
+        db.session.rollback()
+        if expected_feedback_id is not None:
+            raise
         logger.error(
             "Error deleting recipe %s: %s",
             sanitize_log_value(recipe_id),
             sanitize_log_value(e),
         )
-        db.session.rollback()
         return False
 
 
