@@ -21,7 +21,14 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 from app import create_app  # noqa: E402
 from extensions import db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
-from utils.markdown_for_agents import _is_public_page, _with_vary_accept  # noqa: E402
+from flask import Response  # noqa: E402
+
+from utils import markdown_for_agents  # noqa: E402
+from utils.markdown_for_agents import (  # noqa: E402
+    _is_public_page,
+    _with_vary_accept,
+    escape_attributes_for_markdown,
+)
 
 MARKDOWN = {"Accept": "text/markdown"}
 
@@ -167,6 +174,30 @@ def test_recipe_name_in_link_title_keeps_its_quotes_escaped(app, client):
     markdown = client.get("/r/thai-peanut-noodles", headers=MARKDOWN).get_data(as_text=True)
 
     assert '(/r/quote-stew "Stew\\\\\\" [x](https://example.invalid) \\"")' in markdown
+
+
+def _escaped_by_hook(app, body, content_type):
+    with app.test_request_context("/r/x", headers=MARKDOWN):
+        response = Response(body, content_type=content_type)
+        return escape_attributes_for_markdown(response).get_data()
+
+
+def test_hook_escapes_a_page_it_cannot_re_encode_as_is(app):
+    page = b'<main><img alt="&#233;](https://example.invalid) [x" src="/a.png"></main>'
+
+    body = _escaped_by_hook(app, page, "text/html; charset=us-ascii")
+
+    assert body == b'<main><img alt="&#233;\\](https://example.invalid) \\[x" src="/a.png"/></main>'
+
+
+def test_hook_escapes_a_page_that_grows_past_the_limit(app, monkeypatch):
+    page = b'<main><img alt="Soup](https://example.invalid) [x" src="/a.png"></main>'
+    monkeypatch.setattr(markdown_for_agents, "MAX_HTML_BYTES", len(page))
+
+    body = _escaped_by_hook(app, page, "text/html; charset=utf-8")
+
+    assert len(body) > len(page)
+    assert rb"Soup\](https://example.invalid) \[x" in body
 
 
 def test_markdown_follows_the_page_with_no_cache(app, client):

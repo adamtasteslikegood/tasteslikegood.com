@@ -13,7 +13,7 @@ from typing import Any, Callable, Iterable
 
 from bs4 import BeautifulSoup
 from flask import Response, request
-from md4a._negotiation import accepts_markdown
+from md4a._negotiation import accepts_markdown, declared_charset
 from md4a.wsgi import MarkdownForAgentsWSGIMiddleware
 
 StartResponse = Callable[..., Any]
@@ -81,14 +81,15 @@ def escape_attributes_for_markdown(response: Response) -> Response:
     body = response.get_data()
     if len(body) > MAX_HTML_BYTES:
         return response
-    charset = response.mimetype_params.get("charset", "utf-8")
+    charset = declared_charset(response.headers.get("Content-Type", ""))
     try:
-        escaped = escape_attributes(body.decode(charset)).encode(charset)
+        html = body.decode(charset)
     except (LookupError, UnicodeError):
+        # md4a cannot decode it either, so it passes the page on unconverted.
         return response
-    if len(escaped) > MAX_HTML_BYTES:
-        return response
-    response.set_data(escaped)
+    # Always the escaped page from here: should escaping push it past md4a's
+    # limit, md4a sends this HTML on unconverted rather than the original.
+    response.set_data(escape_attributes(html).encode(charset, "xmlcharrefreplace"))
     return response
 
 
