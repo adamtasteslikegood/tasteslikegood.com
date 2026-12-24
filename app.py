@@ -164,10 +164,14 @@ def create_app(**config_overrides):
         app.config.update(config_overrides)
 
     if app.config["MARKDOWN_FOR_AGENTS"] is True:
-        from utils.markdown_for_agents import PublicPagesMarkdown
+        from utils.markdown_for_agents import (
+            PublicPagesMarkdown,
+            escape_attributes_for_markdown,
+        )
 
         # Outside ProxyFix, so it adds one frame to the public pages only.
         app.wsgi_app = PublicPagesMarkdown(app.wsgi_app)
+        app.after_request(escape_attributes_for_markdown)
 
     # Initialize extensions
     from extensions import cache, db, migrate

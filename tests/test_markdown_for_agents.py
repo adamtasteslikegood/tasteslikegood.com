@@ -160,6 +160,15 @@ def test_recipe_name_in_image_alt_stays_text(app, client, path):
     assert 'alt="Soup](https://example.invalid) [more"' in html
 
 
+def test_recipe_name_in_link_title_keeps_its_quotes_escaped(app, client):
+    _add_recipe(app)
+    _add_recipe(app, name='Stew\\" [x](https://example.invalid) "', slug="quote-stew")
+
+    markdown = client.get("/r/thai-peanut-noodles", headers=MARKDOWN).get_data(as_text=True)
+
+    assert '(/r/quote-stew "Stew\\\\\\" [x](https://example.invalid) \\"")' in markdown
+
+
 def test_markdown_follows_the_page_with_no_cache(app, client):
     _add_recipe(app)
     assert client.get("/r/thai-peanut-noodles", headers=MARKDOWN).status_code == 200

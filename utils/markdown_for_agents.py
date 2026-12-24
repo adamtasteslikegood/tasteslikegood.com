@@ -12,13 +12,17 @@ import re
 from typing import Any, Callable, Iterable
 
 from bs4 import BeautifulSoup
+from flask import Response, request
 from md4a._negotiation import accepts_markdown
 from md4a.wsgi import MarkdownForAgentsWSGIMiddleware
 
 StartResponse = Callable[..., Any]
 WSGIApp = Callable[[dict[str, Any], StartResponse], Iterable[bytes]]
 
-_ALT_SPECIALS = re.compile(r"([\\\[\]`*_<>&!])")
+# md4a's own limit; it hands a larger page back unconverted.
+MAX_HTML_BYTES = 5_000_000
+
+_ALT_SPECIALS = re.compile(r"([\\\[\]`*_<>&!|])")
 
 
 def _is_public_page(path: str) -> bool:
@@ -55,56 +59,33 @@ def escape_attributes(html: str) -> str:
     return str(soup)
 
 
-class _EscapedAttributes:
-    """Run ``escape_attributes`` on the HTML that md4a is about to convert.
+def escape_attributes_for_markdown(response: Response) -> Response:
+    """``after_request``: run ``escape_attributes`` on a page md4a will convert.
 
-    md4a also calls the application for a browser's request; that HTML is
-    passed on untouched.
+    Only a successful, fully rendered HTML response to a Markdown request for
+    a public page is touched; a browser's HTML, redirects, errors and streamed
+    or oversized bodies go out exactly as rendered.
     """
-
-    def __init__(self, app: WSGIApp) -> None:
-        self.app = app
-
-    def __call__(self, environ: dict[str, Any], start_response: StartResponse) -> Iterable[bytes]:
-        if environ.get("REQUEST_METHOD") != "GET" or not accepts_markdown(
-            environ.get("HTTP_ACCEPT", "")
-        ):
-            return self.app(environ, start_response)
-
-        captured: dict[str, Any] = {}
-
-        def capture(status: str, headers: list[tuple[str, str]], exc_info: Any = None) -> Any:
-            captured.update(status=status, headers=headers, exc_info=exc_info)
-            return lambda data: captured.setdefault("written", []).append(data)
-
-        result = self.app(environ, capture)
-        try:
-            body = b"".join([*captured.get("written", []), *result])
-        finally:
-            close = getattr(result, "close", None)
-            if close is not None:
-                close()
-
-        status, headers = captured["status"], captured["headers"]
-        content_type = next((v for k, v in headers if k.lower() == "content-type"), "")
-        encoded = any(
-            k.lower() == "content-encoding" and v.strip().lower() != "identity" for k, v in headers
-        )
-        if content_type.partition(";")[0].strip().lower() == "text/html" and not encoded:
-            try:
-                body = escape_attributes(body.decode("utf-8")).encode("utf-8")
-            except UnicodeDecodeError:
-                pass
-            else:
-                headers = [
-                    *((k, v) for k, v in headers if k.lower() != "content-length"),
-                    ("Content-Length", str(len(body))),
-                ]
-        if captured["exc_info"] is not None:
-            start_response(status, headers, captured["exc_info"])
-        else:
-            start_response(status, headers)
-        return [body]
+    if (
+        request.method != "GET"
+        or not _is_public_page(request.path)
+        or not accepts_markdown(", ".join(request.headers.getlist("Accept")))
+        or not 200 <= response.status_code < 300
+        or response.mimetype != "text/html"
+        or response.is_streamed
+        or response.headers.get("Content-Encoding", "identity").lower() != "identity"
+        or response.headers.get("Content-Range")
+    ):
+        return response
+    body = response.get_data()
+    if len(body) > MAX_HTML_BYTES:
+        return response
+    try:
+        html = body.decode(response.mimetype_params.get("charset", "utf-8"))
+    except (LookupError, UnicodeDecodeError):
+        return response
+    response.set_data(escape_attributes(html))
+    return response
 
 
 class PublicPagesMarkdown:
@@ -118,8 +99,9 @@ class PublicPagesMarkdown:
     def __init__(self, app: WSGIApp) -> None:
         self.app = app
         self.markdown = MarkdownForAgentsWSGIMiddleware(
-            _EscapedAttributes(app),
+            app,
             cache_responses=False,
+            max_html_bytes=MAX_HTML_BYTES,
             # Convert the page content, not the site header and footer around
             # it. Inside it, drop what only a browser needs: the breadcrumb and
             # the browse page's label (the eyebrow), the sort and tag form, and
