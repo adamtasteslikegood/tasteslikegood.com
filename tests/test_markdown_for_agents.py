@@ -6,8 +6,10 @@ Covers:
 - both representations say ``Vary: Accept``
 - a 404 and a redirect are passed on as they are
 - other paths are not touched, and the switch turns it all off
+- a recipe name in an image's alt text stays text in the Markdown
 """
 
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -49,7 +51,7 @@ def client(app):
     return app.test_client()
 
 
-def _add_recipe(app, name="Thai Peanut Noodles", slug="thai-peanut-noodles"):
+def _add_recipe(app, name="Thai Peanut Noodles", slug="thai-peanut-noodles", **extra):
     with app.app_context():
         db.session.add(
             Recipe(
@@ -65,6 +67,7 @@ def _add_recipe(app, name="Thai Peanut Noodles", slug="thai-peanut-noodles"):
                         "Main": [{"name": "rice noodles", "amount": [200], "units": "g"}]
                     },
                     "instructions": ["Boil the noodles."],
+                    **extra,
                 },
             )
         )
@@ -133,6 +136,28 @@ def test_browse_is_markdown_when_asked(app, client):
     assert response.mimetype == "text/markdown"
     assert "(/r/thai-peanut-noodles)" in response.get_data(as_text=True)
     assert "accept" in _vary(response)
+
+
+@pytest.mark.parametrize("path", ["/r/bracket-soup", "/browse", "/browse/tag/dinner"])
+def test_recipe_name_in_image_alt_stays_text(app, client, path):
+    name = "Soup](https://example.invalid) [more"
+    _add_recipe(
+        app,
+        name=name,
+        slug="bracket-soup",
+        tags=["dinner"],
+        stock_image_url="https://images.example.test/soup.jpg",
+    )
+
+    markdown = client.get(path, headers=MARKDOWN).get_data(as_text=True)
+    html = client.get(path, headers={"Accept": "text/html"}).get_data(as_text=True)
+
+    assert (
+        r"![Soup\](https://example.invalid) \[more](https://images.example.test/soup.jpg"
+        in markdown
+    )
+    assert not re.search(r"(?<!\\)\]\(https://example\.invalid", markdown)
+    assert 'alt="Soup](https://example.invalid) [more"' in html
 
 
 def test_markdown_follows_the_page_with_no_cache(app, client):
