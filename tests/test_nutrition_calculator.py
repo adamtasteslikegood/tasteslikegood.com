@@ -247,6 +247,7 @@ def test_nutrition_counts_none_of_the_boiling_or_simmering_liquid():
         ing("Vegetable broth", 4, "cups", "For simmering"),
         ing("Low-sodium vegetable broth", 1, "cup", "for simmering"),
         ing("Salt", 1, "Tbsp", "for boiling water"),
+        ing("Salt", 1, "to taste", "for boiling water"),
         ing("Salt", 0.5, "tsp", "for parboiling tofu"),
         ing("Water", 2.25, "cup", "for boiling the rice"),
     ]:
@@ -263,6 +264,24 @@ def test_nutrition_counts_none_of_the_boiling_or_simmering_liquid():
     ]:
         assert counted(line)["grams"] > 0
     assert codes(recipe(4, a=[gluten, ing("Salt", 1, "tsp", "for brining")])) == ["cooking_liquid"]
+    assert codes(recipe(4, a=[gluten, ing("Salt", 1, "to taste", "for brining")])) == [
+        "cooking_liquid"
+    ]
+    assert counted(ing("Salt", 1, "to taste"))["grams"] > 0
+    assert codes(recipe(4, a=[gluten, ing("Salt", "unknown", "tsp", "for boiling water")])) == [
+        "amount_unparseable"
+    ]
+
+
+@pytest.mark.parametrize(
+    "name,notes",
+    [
+        ("Canned black beans", "no salt added, drained and rinsed"),
+        ("Canned black beans (low sodium)", "drained and rinsed"),
+    ],
+)
+def test_drained_beans_never_drop_the_sodium_qualifier(name, notes):
+    assert codes(recipe(4, a=[ing(name, 1, "cup", notes)])) == ["sodium_variant"]
 
 
 @pytest.mark.parametrize(

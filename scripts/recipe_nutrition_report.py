@@ -136,15 +136,18 @@ def recipes_from_dir(path: Path) -> list[tuple[str, Any]]:
 def recipes_from_db(write: bool, app: Any = None) -> list[tuple[str, Any]]:
     from app import create_app
     from models.recipe import Recipe
-    from services.recipe_nutrition import nutrition_inputs, store_nutrition
+    from services.recipe_nutrition import RecipeNoLongerPublic, nutrition_inputs, store_nutrition
 
     app = app or create_app()
     with app.app_context():
         pairs: list[tuple[str, Any]] = []
         for recipe in Recipe.query.filter_by(is_public=True).order_by(Recipe.slug).all():
-            pairs.append((recipe.slug or recipe.id, nutrition_inputs(recipe)))
             if write:
-                store_nutrition(recipe)
+                try:
+                    store_nutrition(recipe)
+                except RecipeNoLongerPublic:
+                    continue
+            pairs.append((recipe.slug or recipe.id, nutrition_inputs(recipe)))
         return pairs
 
 

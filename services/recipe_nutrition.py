@@ -1,9 +1,8 @@
 """Stored per-serving nutrition for published recipes (KAN-424).
 
 ``services.nutrition.calculator`` does the arithmetic; this module keeps the
-result. A recipe page reads the stored row, and the first read after a recipe
-is published (or after its ingredients, its serving count or the nutrition
-tables change) computes and stores it. So every figure a page shows has a
+result. Publication attempts to compute and store it, and a recipe page
+repairs missing or stale results. So every figure a page shows has a
 stored source and date, and a recipe that cannot be computed has a stored
 reason for the skipped-recipe report.
 
@@ -19,6 +18,7 @@ from typing import Any, Optional
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from extensions import db
 from models.recipe import Recipe
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 # Part of the inputs hash, with the tables' own version: bump it when the
 # calculation changes and every stored result is recomputed.
-ENGINE_VERSION = 3
+ENGINE_VERSION = 4
 
 # Tries at writing a result that is for the recipe as it is at that moment.
 _STORE_ATTEMPTS = 3
@@ -99,21 +99,26 @@ def label_amount(name: str, value: float) -> str:
     return str(int(rounded)) if rounded == int(rounded) else f"{rounded:.1f}"
 
 
-def _stored(recipe_id: str) -> Optional[RecipeNutrition]:
-    row: Optional[RecipeNutrition] = RecipeNutrition.query.filter_by(recipe_id=recipe_id).first()
-    return row
+class RecipeNoLongerPublic(RuntimeError):
+    pass
 
 
-def _inputs_now(recipe_id: str) -> Optional[dict[str, Any]]:
+def _stored(session: Session, recipe_id: str) -> Optional[RecipeNutrition]:
+    return session.scalars(select(RecipeNutrition).filter_by(recipe_id=recipe_id)).first()
+
+
+def _inputs_now(session: Session, recipe_id: str) -> Optional[dict[str, Any]]:
     """The recipe's inputs as the database has them now, with its row locked.
 
     The caller's ``Recipe`` was loaded when its request began, and the recipe may
     have been edited since. Where the database has row locks (PostgreSQL), an
     edit waits until this transaction ends, so the check and the write that
-    follows it are one step. None when the recipe is gone.
+    follows it are one step. None when the recipe is gone or private.
     """
-    found = db.session.execute(
-        select(Recipe.data).where(Recipe.id == recipe_id).with_for_update()
+    found = session.execute(
+        select(Recipe.data)
+        .where(Recipe.id == recipe_id, Recipe.is_public.is_(True))
+        .with_for_update()
     ).first()
     return None if found is None else _inputs(found[0])
 
@@ -125,8 +130,10 @@ def store_nutrition(recipe: Recipe) -> RecipeNutrition:
     changed while its figures were being worked out, they are worked out again
     from the new inputs, so a slow request never writes over a newer result.
     """
-    recipe_id = recipe.id
-    inputs = nutrition_inputs(recipe)
+    return _store(recipe.id, nutrition_inputs(recipe))
+
+
+def _store(recipe_id: str, inputs: dict[str, Any]) -> RecipeNutrition:
     for _ in range(_STORE_ATTEMPTS):
         digest = inputs_hash(inputs)
         result = compute(inputs)
@@ -140,33 +147,52 @@ def store_nutrition(recipe: Recipe) -> RecipeNutrition:
             "source": result.get("sources"),
             "computed_at": datetime.utcnow(),
         }
-        latest = _inputs_now(recipe_id)
-        if latest is None:
-            raise RuntimeError("recipe no longer exists")
-        if inputs_hash(latest) != digest:
-            inputs = latest
-            continue
-        existing = _stored(recipe_id)
-        row = existing or RecipeNutrition(recipe_id=recipe_id)
-        for name, value in values.items():
-            setattr(row, name, value)
-        try:
-            if existing is None:
-                db.session.add(row)
-            db.session.commit()
-            return row
-        except IntegrityError:
-            # Another request stored this recipe's row first: write over theirs.
-            db.session.rollback()
+        with Session(db.engine, expire_on_commit=False) as session:
+            latest = _inputs_now(session, recipe_id)
+            if latest is None:
+                raise RecipeNoLongerPublic("recipe no longer public")
+            if inputs_hash(latest) != digest:
+                inputs = latest
+                continue
+            existing = _stored(session, recipe_id)
+            row = existing or RecipeNutrition(recipe_id=recipe_id)
+            for name, value in values.items():
+                setattr(row, name, value)
+            try:
+                if existing is None:
+                    session.add(row)
+                session.commit()
+                return row
+            except IntegrityError:
+                continue
     raise RuntimeError("could not store nutrition")
 
 
 def current_nutrition(recipe: Recipe) -> RecipeNutrition:
     """The stored result for the recipe as it is now, computing it when missing or stale."""
-    row = _stored(recipe.id)
-    if row is not None and row.inputs_hash == inputs_hash(nutrition_inputs(recipe)):
-        return row
-    return store_nutrition(recipe)
+    return _current(recipe.id, nutrition_inputs(recipe))
+
+
+def _current(recipe_id: str, inputs: dict[str, Any]) -> RecipeNutrition:
+    with Session(db.engine) as session:
+        row = _stored(session, recipe_id)
+        if row is not None and row.inputs_hash == inputs_hash(inputs):
+            return row
+    return _store(recipe_id, inputs)
+
+
+def refresh_published_nutrition(recipe_id: str) -> None:
+    try:
+        with Session(db.engine) as session:
+            data = session.execute(
+                select(Recipe.data).where(Recipe.id == recipe_id, Recipe.is_public.is_(True))
+            ).first()
+        if data is not None:
+            _current(recipe_id, _inputs(data[0]))
+    except RecipeNoLongerPublic:
+        return
+    except Exception as error:  # noqa: BLE001 - publication has already succeeded
+        logger.warning("Could not refresh published nutrition: %s", sanitize_log_value(error))
 
 
 def _page_view(row: RecipeNutrition) -> dict[str, Any]:
@@ -211,14 +237,17 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
 def nutrition_for_page(recipe: Recipe) -> Optional[dict[str, Any]]:
     """What the recipe page shows and its JSON-LD carries, or None. Never raises."""
     try:
-        row = current_nutrition(recipe)
-        if row.status != "ok" or "kcal" not in (row.per_serving or {}):
+        inputs = nutrition_inputs(recipe)
+        row = _current(recipe.id, inputs)
+        if (
+            row.inputs_hash != inputs_hash(inputs)
+            or row.status != "ok"
+            or "kcal" not in (row.per_serving or {})
+        ):
             return None
         return _page_view(row)
+    except RecipeNoLongerPublic:
+        return None
     except Exception as error:  # noqa: BLE001 - a page must render without nutrition
         logger.warning("No nutrition for a recipe page: %s", sanitize_log_value(error))
-        try:
-            db.session.rollback()
-        except Exception:  # noqa: BLE001
-            logger.warning("Could not roll back after a failed nutrition read")
         return None

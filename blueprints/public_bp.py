@@ -20,7 +20,7 @@ from typing import Any
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 from sqlalchemy import func
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import Session, joinedload
 
 from blueprints.feedback_bp import aggregate_rating_json_ld, public_feedback_summary
 from extensions import db
@@ -179,14 +179,17 @@ def show_public_recipe(slug):
     Returns 404 when no recipe matches the slug or the recipe is not public,
     410 when the slug belonged to a deleted recipe (KAN-288).
     """
-    recipe = (
-        Recipe.query.options(joinedload(Recipe.user))
-        .filter(Recipe.slug == slug, Recipe.is_public.is_(True))
-        .first()
-    )
+    with Session(db.engine) as session:
+        recipe = (
+            session.query(Recipe)
+            .options(joinedload(Recipe.user))
+            .filter_by(slug=slug, is_public=True)
+            .first()
+        )
     if recipe is None:
         return _missing_recipe_response(slug, "public.show_public_recipe", canonical=True)
 
+    facts = nutrition_for_page(recipe)  # KAN-424: None when it cannot be computed
     data = recipe.data or {}
     canonical_url = _canonical_url("public.show_public_recipe", slug=recipe.slug)
     # KAN-195: versioned, so a regenerated photo is not hidden behind the
@@ -222,7 +225,6 @@ def show_public_recipe(slug):
     # line only and leaves the rest of the page as it was.
     feedback = public_feedback_summary(recipe)
     rating = aggregate_rating_json_ld(feedback)
-    facts = nutrition_for_page(recipe)  # KAN-424: None when it cannot be computed
 
     return render_template(
         "public/recipe.html",

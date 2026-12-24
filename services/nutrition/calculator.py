@@ -146,6 +146,11 @@ def _refine(
     """
     food = base.food
     if food.canned and _DRAINED.search(said) and not _UNDRAINED.search(said):
+        if any(
+            qualifier in _SODIUM_QUALIFIERS and pattern.search(said)
+            for qualifier, pattern in _QUALIFIERS
+        ):
+            return None, None, "sodium_variant"
         by_weight = unit.kind == "weight"
         if food.drained_food is None or (by_weight and food.drained_share is None):
             return None, None, "drained_weight"
@@ -229,17 +234,16 @@ def _line(
         ):
             line["grams"] = grams * _FRYING_OIL_SHARE
             line["note"] = "assumed 10% of the listed frying oil was absorbed"
-    if unit.kind != "vague":
-        notes = str(ingredient.get("notes") or "").lower()
-        if _BOILING_LIQUID.match(notes) and (
-            food.key in _BOILING_LIQUID_FOODS or food.group in _BOILING_SEASONING_GROUPS
-        ):
-            line["ml" if "ml" in line else "grams"] = 0.0
-            line["note"] = "assumed none of the boiling or simmering liquid was consumed"
-        elif _COOKING_LIQUID.match(notes) and food.key != "water":
-            return None, _skip("cooking_liquid", name, f"{amount:g} {raw_unit}")
-        elif _PART_USED.search(notes) and food.key != "water":
-            return None, _skip("part_used", name, f"{amount:g} {raw_unit}")
+    notes = str(ingredient.get("notes") or "").lower()
+    if _BOILING_LIQUID.match(notes) and (
+        food.key in _BOILING_LIQUID_FOODS or food.group in _BOILING_SEASONING_GROUPS
+    ):
+        line["ml" if "ml" in line else "grams"] = 0.0
+        line["note"] = "assumed none of the boiling or simmering liquid was consumed"
+    elif _COOKING_LIQUID.match(notes) and food.key != "water":
+        return None, _skip("cooking_liquid", name, f"{amount:g} {raw_unit}")
+    elif _PART_USED.search(notes) and food.key != "water":
+        return None, _skip("part_used", name, f"{amount:g} {raw_unit}")
     if match.stand_in:
         line["stand_in"] = food.label
     if food.product:

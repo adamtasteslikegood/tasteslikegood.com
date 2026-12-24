@@ -24,6 +24,9 @@ from app import create_app  # noqa: E402
 from extensions import db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
 from models.recipe_nutrition import RecipeNutrition  # noqa: E402
+from models.user import User  # noqa: E402
+from repositories import db_recipe_repository  # noqa: E402
+from scripts.recipe_nutrition_report import recipes_from_db  # noqa: E402
 from services import recipe_nutrition  # noqa: E402
 from services.nutrition.tables import load_tables  # noqa: E402
 from services.public_seo import _recipe_json_ld  # noqa: E402
@@ -203,10 +206,10 @@ def test_stored_nutrition_survives_another_request_storing_first(app, monkeypatc
     real = recipe_nutrition._stored
     seen = []
 
-    def stale_read(wanted):
+    def stale_read(session, wanted):
         if not seen:
             seen.append(1)
-            db.session.execute(
+            session.execute(
                 RecipeNutrition.__table__.insert().values(
                     recipe_id=wanted,
                     inputs_hash="theirs",
@@ -214,9 +217,9 @@ def test_stored_nutrition_survives_another_request_storing_first(app, monkeypatc
                     computed_at=datetime.utcnow(),
                 )
             )
-            db.session.commit()
+            session.commit()
             return None
-        return real(wanted)
+        return real(session, wanted)
 
     monkeypatch.setattr(recipe_nutrition, "_stored", stale_read)
 
@@ -279,15 +282,92 @@ def test_slow_request_never_writes_over_the_result_for_a_newer_recipe(file_app, 
     monkeypatch.setattr(recipe_nutrition, "compute", slow_compute)
     assert recipe.data["servings"] == 2  # the first request's copy, loaded before the edit
 
-    page = nutrition_for_page(recipe)
+    response = file_app.test_client().get("/r/cheese-sauce")
+    body = response.get_data(as_text=True)
 
     assert computed == [2, 4]
-    assert page["servings"] == 4 and page["json_ld"]["calories"] == "90 calories"
+    assert response.status_code == 200
+    assert str(recipe_json_ld(body)["recipeYield"]).startswith("2")
+    assert panel(body) is None and "nutrition" not in recipe_json_ld(body)
     with Session(db.engine) as check:
         rows = check.query(RecipeNutrition).filter_by(recipe_id=recipe_id).all()
         assert [(row.inputs_hash, row.servings) for row in rows] == [(new_hash, 4)]
         assert rows[0].inputs_hash != old_hash
         assert rows[0].per_serving["kcal"] == pytest.approx(180.055 / 2, rel=0.01)
+
+
+@pytest.mark.parametrize("bulk", [False, True], ids=["public-route", "bulk-fill"])
+def test_nutrition_never_uses_a_recipe_withdrawn_while_computing(file_app, monkeypatch, bulk):
+    recipe = add_recipe()
+    recipe_id = recipe.id
+    real = recipe_nutrition.compute
+
+    def unpublish_during_compute(inputs):
+        with Session(db.engine) as other:
+            withdrawn = other.get(Recipe, recipe_id)
+            withdrawn.is_public = False
+            withdrawn.name = "Private draft title"
+            withdrawn.data = {
+                **withdrawn.data,
+                "name": withdrawn.name,
+                "servings": 9,
+                "instructions": [{"step": 1, "description": "Private draft instructions"}],
+            }
+            other.commit()
+        return real(inputs)
+
+    monkeypatch.setattr(recipe_nutrition, "compute", unpublish_during_compute)
+    if bulk:
+        assert recipes_from_db(True, file_app) == []
+    else:
+        client = file_app.test_client()
+        response = client.get("/r/cheese-sauce")
+        body = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert "Private draft" not in body
+        assert recipe_json_ld(body)["name"] == "Cheese Sauce"
+        assert panel(body) is None and "nutrition" not in recipe_json_ld(body)
+        assert client.get("/r/cheese-sauce").status_code == 404
+    assert RecipeNutrition.query.count() == 0
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_publishing_a_draft_attempts_nutrition_without_a_page_read(app, monkeypatch, fail):
+    owner = User(email="cook@example.com", name="Cook")
+    db.session.add(owner)
+    db.session.commit()
+    draft = Recipe(
+        id=str(uuid.uuid4()),
+        name="Cheese Sauce",
+        data={"name": "Cheese Sauce", "ingredients": CHEESE_SAUCE, "servings": 2},
+        user_id=owner.id,
+        is_public=False,
+        origin="generated",
+        status="ready",
+    )
+    db.session.add(draft)
+    db.session.commit()
+    assert RecipeNutrition.query.count() == 0
+    calls = []
+    real = recipe_nutrition.compute
+
+    def compute(inputs):
+        calls.append(inputs)
+        if fail:
+            raise RuntimeError("nutrition is down")
+        return real(inputs)
+
+    monkeypatch.setattr(recipe_nutrition, "compute", compute)
+    published = db_recipe_repository.update_recipe(
+        draft.id, {**draft.data, "is_public": True}, user_id=owner.id
+    )
+
+    assert published.is_public and len(calls) == 1
+    if fail:
+        assert RecipeNutrition.query.count() == 0
+    else:
+        row = RecipeNutrition.query.filter_by(recipe_id=published.id).one()
+        assert row.status == "ok" and row.servings == 2
 
 
 def test_recipe_that_keeps_changing_stores_nothing_rather_than_a_stale_result(app, monkeypatch):
@@ -303,6 +383,7 @@ def test_recipe_that_keeps_changing_stores_nothing_rather_than_a_stale_result(ap
             .where(Recipe.id == recipe_id)
             .values(data={**inputs, "servings": next(servings)})
         )
+        db.session.commit()
         return result
 
     monkeypatch.setattr(recipe_nutrition, "compute", edit_while_computing)
@@ -576,7 +657,8 @@ def test_private_recipe_page_stores_no_nutrition(app, client):
 
 def test_stored_row_without_calories_is_not_shown(app):
     recipe = add_recipe()
-    row = store_nutrition(recipe)
+    store_nutrition(recipe)
+    row = RecipeNutrition.query.filter_by(recipe_id=recipe.id).one()
     row.per_serving = {"protein_g": 1.0}
     db.session.commit()
 
