@@ -71,6 +71,7 @@ def escape_attributes_for_markdown(response: Response) -> Response:
         or not _is_public_page(request.path)
         or not accepts_markdown(", ".join(request.headers.getlist("Accept")))
         or not 200 <= response.status_code < 300
+        or response.status_code == 206
         or response.mimetype != "text/html"
         or response.is_streamed
         or response.headers.get("Content-Encoding", "identity").lower() != "identity"
@@ -80,11 +81,14 @@ def escape_attributes_for_markdown(response: Response) -> Response:
     body = response.get_data()
     if len(body) > MAX_HTML_BYTES:
         return response
+    charset = response.mimetype_params.get("charset", "utf-8")
     try:
-        html = body.decode(response.mimetype_params.get("charset", "utf-8"))
-    except (LookupError, UnicodeDecodeError):
+        escaped = escape_attributes(body.decode(charset)).encode(charset)
+    except (LookupError, UnicodeError):
         return response
-    response.set_data(escape_attributes(html))
+    if len(escaped) > MAX_HTML_BYTES:
+        return response
+    response.set_data(escaped)
     return response
 
 
