@@ -55,14 +55,26 @@ _COOKED = re.compile(r"\b(?:pre-?)?cooked\b")
 _DRAINED = re.compile(r"\b(?:drain(?:ed)?|rinsed?)\b")
 # A note that rules draining, rinsing or cooking out ("not drained", "don't
 # rinse or drain", "not cooked through", "undrained") does not say which food
-# to count, so the recipe emits nothing. The one reading that is declared is a
-# canned food kept with its liquid: the map's canned entry is the whole can.
-# A negation reaches every such word after it up to the next comma or "but".
-_STATE = re.compile(r"\b(?:(drain(?:ed|ing|s)?)|(rins(?:e|ed|es|ing))|((?:pre-?)?cook(?:ed|s)?))\b")
-_STATE_KINDS = ("drain", "rinse", "cook")
-_NEGATOR = re.compile(r"\b(?:not|cannot|never|without|no need|skip\w*|avoid\w*)\b|n['’]t\b")
-_UN_STATE = re.compile(r"\b(?:un-?(drained)|un-?(rinsed))\b")
-_CLAUSE = re.compile(r"[,;:.()\[\]/]|\bbut\b")
+# to count, so the recipe emits nothing. A negation reaches every such word
+# after it in its clause; a clause ends at a comma, a bracket or "but".
+_STATE = re.compile(
+    r"\b(?:drain(?:ed|ing|s)?|rins(?:e|ed|es|ing)"
+    r"|(?:pre-?)?cook(?:ed|s|ing(?! (?:spray|oil|liquid|water|wine|sherry|time)\b))?)\b"
+)
+_NEGATOR = re.compile(
+    r"\b(?:not?|non|neither|nor|cannot|never|without|instead of|rather than|skip\w*|omit\w*"
+    r"|(?:do|does|did|is|are|was|were|wo|ca|should|must|need)n'?t)\b"
+)
+_UN_STATE = re.compile(r"\bun-?(?:drained|rinsed)\b")
+_APOSTROPHES = re.compile("[\u2018\u2019\u02bc\u00b4`]")
+_CLAUSE = re.compile(r"[,;:.()\[\]]|\bbut\b")
+# The one reading that is declared: a canned food whose whole note is one of
+# these is kept with its liquid, and the map's canned entry is the whole can.
+_WET = r"(?:drain(?:ed)?|rinsed?)"
+_KEPT_LIQUID = re.compile(
+    rf"(?:(?:do not|don't|not) {_WET}(?: (?:or|and) {_WET})?|undrained)"
+    r"(?:, with (?:their|the|its) liquid)?"
+)
 
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
@@ -146,24 +158,20 @@ def _skip(code: str, name: str = "", detail: str = "") -> dict[str, str]:
     return {k: v for k, v in reason.items() if v}
 
 
-def _states(name: str, said: str) -> tuple[set[str], set[str]]:
-    """The states a line rules out and the ones it names: drain, rinse, cook.
+def _plain(text: str) -> str:
+    """Text with one kind of apostrophe and single spaces."""
+    return " ".join(_APOSTROPHES.sub("'", text).split())
 
-    The name and the notes are read apart, so a "not" in one never reaches a
-    word in the other.
-    """
-    negated: set[str] = set()
-    named: set[str] = set()
-    for clause in _CLAUSE.split(said[: len(name)]) + _CLAUSE.split(said[len(name) :]):
-        for found in _UN_STATE.finditer(clause):
-            negated.add("drain" if found.group(1) else "rinse")
-        clause = _UN_STATE.sub(" ", clause)
+
+def _rules_out_a_state(text: str) -> bool:
+    """True when the text says not to drain, rinse or cook, in any wording."""
+    for clause in _CLAUSE.split(_plain(text)):
+        if _UN_STATE.search(clause):
+            return True
         negator = _NEGATOR.search(clause)
-        for found in _STATE.finditer(clause):
-            kind = _STATE_KINDS[(found.lastindex or 1) - 1]
-            ruled_out = negator is not None and negator.start() < found.start()
-            (negated if ruled_out else named).add(kind)
-    return negated, named
+        if negator is not None and _STATE.search(clause, negator.end()):
+            return True
+    return False
 
 
 def _refine(
@@ -175,11 +183,18 @@ def _refine(
     words rule the mapped food out and nothing declared takes its place.
     """
     food = base.food
-    negated, named = _states(name, said)
-    wet = {"drain", "rinse"}
-    kept_liquid = bool(negated) and food.canned and negated <= wet and not named & wet
-    if negated and not kept_liquid:
-        return None, None, "state_negated"
+    # The name and the notes are read apart: a "not" in one never reaches the other.
+    low_name = name.lower()
+    notes = _plain(said[len(low_name) :]).strip(" .!")
+    kept_liquid = False
+    if _rules_out_a_state(low_name) or _rules_out_a_state(notes):
+        kept_liquid = (
+            food.canned
+            and _STATE.search(low_name) is None
+            and _KEPT_LIQUID.fullmatch(notes) is not None
+        )
+        if not kept_liquid:
+            return None, None, "state_negated"
     if food.canned and not kept_liquid and _DRAINED.search(said):
         if any(
             qualifier in _SODIUM_QUALIFIERS and pattern.search(said)
