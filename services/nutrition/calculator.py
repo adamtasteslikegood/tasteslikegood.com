@@ -53,12 +53,13 @@ _PART_USED = re.compile(r"\b(?:scoop(?:ed)? out|discard\w*)\b")
 _SODIUM_QUALIFIERS = ("low sodium", "unsalted")
 _COOKED = re.compile(r"\b(?:pre-?)?cooked\b")
 _DRAINED = re.compile(r"\b(?:drain(?:ed)?|rinsed?)\b")
-# A state the line rules out ("not drained", "do not rinse", "not cooked") is
-# taken out before the state words are looked for, so "drained but not rinsed"
-# is drained and "not cooked" is not cooked.
-_NOT = r"(?:not|don't|without)\s+(?:be\s+|been\s+|pre-?)?"
-_NEGATED_STATE = re.compile(rf"\b(?:undrained|unrinsed|{_NOT}(?:drain|rins|cook)\w*)\b")
-_KEPT_LIQUID = re.compile(rf"\b(?:undrained|{_NOT}drain\w*)\b")
+_UNDRAINED = re.compile(r"\b(?:undrained|(?:not|don't|without) (?:drain|rins)\w*)\b")
+# "not drained", "not rinsed", "not cooked through": the line rules a state out,
+# or half in. Where that state decides the food or its weight, nothing is emitted.
+_NEGATED_STATE = re.compile(
+    r"(?:\b(?:not|never)|n['’]t)\s+(?:\w+\s+){0,2}?(?:pre-?)?(drained|rinsed|cooked)\b"
+)
+_CANNED = re.compile(r"\bcanned\b")
 
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
@@ -71,6 +72,7 @@ REASON_TEXT = {
     "cooking_liquid": "used for poaching, brining or blanching: the amount eaten is unknown",
     "cooked_or_dry": "listed as cooked, but only the dry food is in the map",
     "drained_weight": "canned and drained: the weight eaten is unknown",
+    "state_negated": "listed as not drained, not rinsed or not cooked: the food counted is unclear",
     "part_used": "only part of the listed amount is used: the amount eaten is unknown",
     "sodium_variant": "low-sodium or unsalted, but only the salted food is in the map",
 }
@@ -150,12 +152,13 @@ def _refine(
     words rule the mapped food out and nothing declared takes its place.
     """
     food = base.food
-    stated = _NEGATED_STATE.sub(" ", said)
-    if food.canned and _DRAINED.search(stated):
-        if _KEPT_LIQUID.search(said):
-            return None, None, "drained_weight"  # "rinsed, not drained": no declared weight
+    negated = {found.group(1) for found in _NEGATED_STATE.finditer(said)}
+    not_drained = bool(negated & {"drained", "rinsed"})
+    if not_drained and (food.canned or _CANNED.search(said)):
+        return None, None, "state_negated"
+    if food.canned and _DRAINED.search(said) and not _UNDRAINED.search(said):
         if any(
-            qualifier in _SODIUM_QUALIFIERS and pattern.search(stated)
+            qualifier in _SODIUM_QUALIFIERS and pattern.search(said)
             for qualifier, pattern in _QUALIFIERS
         ):
             return None, None, "sodium_variant"
@@ -166,14 +169,18 @@ def _refine(
         return drained, (food.drained_share if by_weight else 1.0), None
     plain = tables.normalise(name)
     for qualifier, pattern in _QUALIFIERS:
-        if not pattern.search(stated) or qualifier in plain:
+        if not pattern.search(said) or qualifier in plain:
             continue
         found = tables.match(f"{qualifier} {name}")
         if found is not None:
+            if (qualifier == "drained" and not_drained) or (
+                qualifier == "cooked" and "cooked" in negated
+            ):
+                return None, None, "state_negated"
             return found, 1.0, None
         if qualifier in _SODIUM_QUALIFIERS:
             return None, None, "sodium_variant"  # the salted food would overstate sodium
-    if food.dry and _COOKED.search(stated):
+    if food.dry and _COOKED.search(said):
         return None, None, "cooked_or_dry"
     return base, 1.0, None
 
