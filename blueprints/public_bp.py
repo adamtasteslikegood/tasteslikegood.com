@@ -20,7 +20,7 @@ from typing import Any
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 from sqlalchemy import func
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import Session, joinedload
 
 from blueprints.feedback_bp import aggregate_rating_json_ld, public_feedback_summary
 from extensions import db
@@ -117,6 +117,7 @@ from services.public_seo import (
     _trim_to_words,
 )
 from services.recipe_metadata import SITE_TITLE_SUFFIX, metadata_for_page
+from services.recipe_nutrition import nutrition_for_page
 from services.tag_hubs import (
     HUBS_BY_SLUG,
     MIN_INDEXABLE_RECIPES,
@@ -178,14 +179,17 @@ def show_public_recipe(slug):
     Returns 404 when no recipe matches the slug or the recipe is not public,
     410 when the slug belonged to a deleted recipe (KAN-288).
     """
-    recipe = (
-        Recipe.query.options(joinedload(Recipe.user))
-        .filter(Recipe.slug == slug, Recipe.is_public.is_(True))
-        .first()
-    )
+    with Session(db.engine) as session:
+        recipe = (
+            session.query(Recipe)
+            .options(joinedload(Recipe.user))
+            .filter_by(slug=slug, is_public=True)
+            .first()
+        )
     if recipe is None:
         return _missing_recipe_response(slug, "public.show_public_recipe", canonical=True)
 
+    facts = nutrition_for_page(recipe)  # KAN-424: None when it cannot be computed
     data = recipe.data or {}
     canonical_url = _canonical_url("public.show_public_recipe", slug=recipe.slug)
     # KAN-195: versioned, so a regenerated photo is not hidden behind the
@@ -225,6 +229,7 @@ def show_public_recipe(slug):
     return render_template(
         "public/recipe.html",
         recipe=recipe,
+        nutrition=facts,
         page_title=metadata.seo_title if metadata else _page_title(recipe.name),
         meta_description=(metadata and metadata.meta_description) or _meta_description(description),
         breadcrumbs=breadcrumbs,
@@ -244,7 +249,7 @@ def show_public_recipe(slug):
         ingredient_groups=_recipe_ingredient_groups(data),
         instructions=instructions,
         tags=tags,
-        recipe_json_ld=_recipe_json_ld(recipe, canonical_url, image_url, cuisine, rating),
+        recipe_json_ld=_recipe_json_ld(recipe, canonical_url, image_url, cuisine, rating, facts),
         feedback=feedback,
         spa_feedback_url=f"{_public_base_url()}/?feedback={recipe.slug}",
         pinterest_share_url=(

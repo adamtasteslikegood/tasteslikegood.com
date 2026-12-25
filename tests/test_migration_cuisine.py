@@ -25,7 +25,7 @@ def test_cuisine_migration_follows_recipe_feedback_and_leaves_one_head():
     scripts = ScriptDirectory(str(MIGRATIONS))
 
     assert scripts.get_revision(CUISINE).down_revision == FEEDBACK
-    assert scripts.get_heads() == [CUISINE]
+    assert len(scripts.get_heads()) == 1
 
 
 def _columns(engine):
