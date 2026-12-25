@@ -53,13 +53,16 @@ _PART_USED = re.compile(r"\b(?:scoop(?:ed)? out|discard\w*)\b")
 _SODIUM_QUALIFIERS = ("low sodium", "unsalted")
 _COOKED = re.compile(r"\b(?:pre-?)?cooked\b")
 _DRAINED = re.compile(r"\b(?:drain(?:ed)?|rinsed?)\b")
-_UNDRAINED = re.compile(r"\b(?:undrained|(?:not|don't|without) (?:drain|rins)\w*)\b")
-# "not drained", "not rinsed", "not cooked through": the line rules a state out,
-# or half in. Where that state decides the food or its weight, nothing is emitted.
-_NEGATED_STATE = re.compile(
-    r"(?:\b(?:not|never)|n['’]t)\s+(?:\w+\s+){0,2}?(?:pre-?)?(drained|rinsed|cooked)\b"
-)
-_CANNED = re.compile(r"\bcanned\b")
+# A note that rules draining, rinsing or cooking out ("not drained", "don't
+# rinse or drain", "not cooked through", "undrained") does not say which food
+# to count, so the recipe emits nothing. The one reading that is declared is a
+# canned food kept with its liquid: the map's canned entry is the whole can.
+# A negation reaches every such word after it up to the next comma or "but".
+_STATE = re.compile(r"\b(?:(drain(?:ed|ing|s)?)|(rins(?:e|ed|es|ing))|((?:pre-?)?cook(?:ed|s)?))\b")
+_STATE_KINDS = ("drain", "rinse", "cook")
+_NEGATOR = re.compile(r"\b(?:not|cannot|never|without|no need|skip\w*|avoid\w*)\b|n['’]t\b")
+_UN_STATE = re.compile(r"\b(?:un-?(drained)|un-?(rinsed))\b")
+_CLAUSE = re.compile(r"[,;:.()\[\]/]|\bbut\b")
 
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
@@ -72,7 +75,7 @@ REASON_TEXT = {
     "cooking_liquid": "used for poaching, brining or blanching: the amount eaten is unknown",
     "cooked_or_dry": "listed as cooked, but only the dry food is in the map",
     "drained_weight": "canned and drained: the weight eaten is unknown",
-    "state_negated": "listed as not drained, not rinsed or not cooked: the food counted is unclear",
+    "state_negated": "a note says not to drain, rinse or cook it: the food to count is unclear",
     "part_used": "only part of the listed amount is used: the amount eaten is unknown",
     "sodium_variant": "low-sodium or unsalted, but only the salted food is in the map",
 }
@@ -143,6 +146,26 @@ def _skip(code: str, name: str = "", detail: str = "") -> dict[str, str]:
     return {k: v for k, v in reason.items() if v}
 
 
+def _states(name: str, said: str) -> tuple[set[str], set[str]]:
+    """The states a line rules out and the ones it names: drain, rinse, cook.
+
+    The name and the notes are read apart, so a "not" in one never reaches a
+    word in the other.
+    """
+    negated: set[str] = set()
+    named: set[str] = set()
+    for clause in _CLAUSE.split(said[: len(name)]) + _CLAUSE.split(said[len(name) :]):
+        for found in _UN_STATE.finditer(clause):
+            negated.add("drain" if found.group(1) else "rinse")
+        clause = _UN_STATE.sub(" ", clause)
+        negator = _NEGATOR.search(clause)
+        for found in _STATE.finditer(clause):
+            kind = _STATE_KINDS[(found.lastindex or 1) - 1]
+            ruled_out = negator is not None and negator.start() < found.start()
+            (negated if ruled_out else named).add(kind)
+    return negated, named
+
+
 def _refine(
     tables: Tables, name: str, said: str, base: Match, unit: Unit
 ) -> tuple[Optional[Match], Optional[float], Optional[str]]:
@@ -152,11 +175,12 @@ def _refine(
     words rule the mapped food out and nothing declared takes its place.
     """
     food = base.food
-    negated = {found.group(1) for found in _NEGATED_STATE.finditer(said)}
-    not_drained = bool(negated & {"drained", "rinsed"})
-    if not_drained and (food.canned or _CANNED.search(said)):
+    negated, named = _states(name, said)
+    wet = {"drain", "rinse"}
+    kept_liquid = bool(negated) and food.canned and negated <= wet and not named & wet
+    if negated and not kept_liquid:
         return None, None, "state_negated"
-    if food.canned and _DRAINED.search(said) and not _UNDRAINED.search(said):
+    if food.canned and not kept_liquid and _DRAINED.search(said):
         if any(
             qualifier in _SODIUM_QUALIFIERS and pattern.search(said)
             for qualifier, pattern in _QUALIFIERS
@@ -171,12 +195,10 @@ def _refine(
     for qualifier, pattern in _QUALIFIERS:
         if not pattern.search(said) or qualifier in plain:
             continue
+        if qualifier == "drained" and kept_liquid:
+            continue  # the can with its liquid is the mapped food
         found = tables.match(f"{qualifier} {name}")
         if found is not None:
-            if (qualifier == "drained" and not_drained) or (
-                qualifier == "cooked" and "cooked" in negated
-            ):
-                return None, None, "state_negated"
             return found, 1.0, None
         if qualifier in _SODIUM_QUALIFIERS:
             return None, None, "sodium_variant"  # the salted food would overstate sodium

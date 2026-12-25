@@ -395,7 +395,6 @@ def test_nutrition_cooked_measure_of_a_food_mapped_only_dry_emits_nothing():
         ing("Penne pasta", 8, "oz", "cooked according to package directions"),
         ing("Israeli couscous", 1, "cup", "pre-cooked"),
         ing("Lasagna noodles", 100, "g", "cooked"),
-        ing("Penne pasta", 100, "g", "parboiled, not cooked through"),
     ]:
         assert codes(recipe(4, a=[line])) == ["cooked_or_dry"], line
     assert counted(ing("Spaghetti", 8, "oz", "uncooked"))["food"] == "pasta_dry"
@@ -423,28 +422,83 @@ def test_nutrition_drained_can_counts_the_drained_food_and_only_the_part_eaten()
         assert (whole["food"], whole["grams"]) == ("chickpeas_canned", 448)
 
 
-def test_nutrition_negated_drained_rinsed_or_cooked_emits_nothing_where_it_matters():
-    for line in [
-        # A can: with its liquid or without decides the food and the weight.
-        ing("Chickpeas", 1, "can", "not drained"),
-        ing("Chickpeas", 15, "oz", "not drained, with the liquid"),
+@pytest.mark.parametrize(
+    "notes",
+    [
+        "do not drain",
+        "don't drain",
+        "don’t drain",
+        "not drained",
+        "not drained, with the liquid",
+        "undrained",
+        "un-drained, liquid included",
+        "without draining",
+        "no need to drain or rinse",
+        "do not rinse or drain",
+        "never rinsed",
+        "skip rinsing and draining",
+    ],
+)
+def test_nutrition_can_kept_with_its_liquid_counts_the_whole_can(notes):
+    by_can = counted(ing("Chickpeas", 1, "can", notes))
+    assert (by_can["food"], by_can["grams"], "note" in by_can) == ("chickpeas_canned", 448, False)
+    by_weight = counted(ing("Chickpeas", 15, "oz", notes))
+    assert by_weight["food"] == "chickpeas_canned"
+    assert by_weight["grams"] == pytest.approx(425.24, abs=0.01)
+    by_cup = counted(ing("Black beans", 1.5, "cup", notes))
+    assert (by_cup["food"], by_cup["grams"]) == ("black_beans_canned", 360)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # A can that is drained in one breath and not in the next.
+        ing("Chickpeas", 1, "can", "drained but not rinsed"),
         ing("Chickpeas", 15, "oz", "drained but not rinsed"),
+        ing("Chickpeas", 1, "cup", "drained, do not rinse"),
         ing("Chickpeas", 1, "cup", "rinsed, not drained"),
+        ing("Chickpeas", 1, "can", "rinse well; don’t drain"),
+        # One negation that reaches two words.
+        ing("Chickpeas", 1, "can", "not cooked or drained, include all the liquid"),
+        ing("White rice", 100, "g", "dry, not rinsed or cooked"),
+        # A food with no entry that carries its liquid: already drained in the map.
+        ing("Capers", 1, "tbsp", "not drained, include brine"),
+        ing("Drained chickpeas", 1, "can", "not rinsed"),
+        ing("Pineapple chunks", 1, "cup", "not drained"),
         ing("Pineapple chunks", 1, "cup", "canned, not drained"),
         ing("Canned pineapple chunks", 1, "cup", "not drained"),
-        # The word would otherwise pick the drained or the cooked entry.
-        ing("Pineapple chunks", 1, "cup", "not drained"),
-        ing("Black beans", 1.5, "cup", "not rinsed or drained"),
+        ing("Canned pineapple chunks", 1, "cup", "do not drain"),
+        ing("Canned pineapple chunks", 1, "cup", "undrained"),
+        # Cooking ruled out, or half in.
         ing("White rice", 100, "g", "not cooked"),
         ing("White rice", 100, "g", "not fully cooked"),
         ing("White rice", 100, "g", "isn’t cooked yet"),
-    ]:
-        assert codes(recipe(4, a=[line])) == ["state_negated"], line
+        ing("White rice", 100, "g", "do not cook"),
+        ing("Penne pasta", 100, "g", "parboiled, not cooked through"),
+        # Rinsing ruled out on a food that is not a can.
+        ing("White rice", 100, "g", "not rinsed"),
+        ing("White rice", 1, "cup", "do not rinse"),
+    ],
+)
+def test_nutrition_negated_drain_rinse_or_cook_note_emits_nothing(line):
+    assert codes(recipe(4, a=[line])) == ["state_negated"]
 
-    # Where the state names no other entry and no can, the food stands as listed.
-    assert counted(ing("White rice", 100, "g", "not rinsed"))["food"] == "rice_white_dry"
+
+def test_nutrition_negation_reaches_no_further_than_its_clause():
+    # The "not" belongs to another word, another clause, or the name.
+    assert counted(ing("Chickpeas", 1, "can", "not salted, drained"))["food"] == "chickpeas_drained"
+    by_can = counted(ing("Chickpeas", 1, "can", "drained (do not skip this), rinsed"))
+    assert (by_can["food"], by_can["grams"]) == ("chickpeas_drained", 254)
+    assert (
+        counted(ing("White rice", 100, "g", "not instant, cooked"))["food"] == "rice_white_cooked"
+    )
+    assert counted(ing("White rice (not instant)", 100, "g", "cooked"))["food"] == (
+        "rice_white_cooked"
+    )
+    assert counted(ing("White rice", 100, "g", "cooked, not hot"))["food"] == "rice_white_cooked"
+    # Words that only look like the states.
     assert counted(ing("White rice", 100, "g", "uncooked"))["food"] == "rice_white_dry"
-    assert counted(ing("White rice", 100, "g", "cooked"))["food"] == "rice_white_cooked"
+    assert counted(ing("White rice", 100, "g", "not for cooking spray"))["food"] == "rice_white_dry"
     assert counted(ing("Pineapple chunks", 1, "cup", "drained"))["food"] == "pineapple_canned"
 
 
