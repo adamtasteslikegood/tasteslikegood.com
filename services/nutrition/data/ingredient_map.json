@@ -2831,6 +2831,7 @@
   },
   "lasagna_noodles": {
    "fdc_id": 169736,
+   "dry": true,
    "label": "dry pasta",
    "names": [
     "lasagna noodles",

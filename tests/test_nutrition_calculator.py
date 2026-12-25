@@ -394,6 +394,7 @@ def test_nutrition_cooked_measure_of_a_food_mapped_only_dry_emits_nothing():
         ing("Elbow macaroni", 2, "cup", "cooked"),
         ing("Penne pasta", 8, "oz", "cooked according to package directions"),
         ing("Israeli couscous", 1, "cup", "pre-cooked"),
+        ing("Lasagna noodles", 100, "g", "cooked"),
     ]:
         assert codes(recipe(4, a=[line])) == ["cooked_or_dry"], line
     assert counted(ing("Spaghetti", 8, "oz", "uncooked"))["food"] == "pasta_dry"
@@ -412,10 +413,12 @@ def test_nutrition_drained_can_counts_the_drained_food_and_only_the_part_eaten()
     by_can = counted(ing("Chickpeas", 1, "can", "rinsed"))
     assert (by_can["food"], by_can["grams"]) == ("chickpeas_drained", 254)
 
-    for notes in [None, "do not drain", "undrained, with their liquid"]:
+    for notes in [None, "do not drain", "undrained, with their liquid", "not drained"]:
         whole = counted(ing("Chickpeas", 15, "oz", notes))
         assert (whole["food"], "note" in whole) == ("chickpeas_canned", False)
         assert whole["grams"] == pytest.approx(425.24, abs=0.01)
+    by_can = counted(ing("Chickpeas", 1, "can", "not drained, with the liquid"))
+    assert (by_can["food"], by_can["grams"]) == ("chickpeas_canned", 448)
 
 
 def test_nutrition_drained_can_with_no_declared_drained_weight_emits_nothing():

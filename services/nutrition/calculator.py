@@ -157,9 +157,12 @@ def _refine(
         drained = Match(tables.foods[food.drained_food], base.stand_in)
         return drained, (food.drained_share if by_weight else 1.0), None
     plain = tables.normalise(name)
+    undrained = bool(_UNDRAINED.search(said))
     for qualifier, pattern in _QUALIFIERS:
         if not pattern.search(said) or qualifier in plain:
             continue
+        if qualifier == "drained" and undrained:
+            continue  # "not drained" names the food with its liquid
         found = tables.match(f"{qualifier} {name}")
         if found is not None:
             return found, 1.0, None
