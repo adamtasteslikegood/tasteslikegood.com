@@ -53,7 +53,12 @@ _PART_USED = re.compile(r"\b(?:scoop(?:ed)? out|discard\w*)\b")
 _SODIUM_QUALIFIERS = ("low sodium", "unsalted")
 _COOKED = re.compile(r"\b(?:pre-?)?cooked\b")
 _DRAINED = re.compile(r"\b(?:drain(?:ed)?|rinsed?)\b")
-_UNDRAINED = re.compile(r"\b(?:undrained|(?:not|don't|without) (?:drain|rins)\w*)\b")
+# A state the line rules out ("not drained", "do not rinse", "not cooked") is
+# taken out before the state words are looked for, so "drained but not rinsed"
+# is drained and "not cooked" is not cooked.
+_NOT = r"(?:not|don't|without)\s+(?:be\s+|been\s+|pre-?)?"
+_NEGATED_STATE = re.compile(rf"\b(?:undrained|unrinsed|{_NOT}(?:drain|rins|cook)\w*)\b")
+_KEPT_LIQUID = re.compile(rf"\b(?:undrained|{_NOT}drain\w*)\b")
 
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
@@ -145,9 +150,12 @@ def _refine(
     words rule the mapped food out and nothing declared takes its place.
     """
     food = base.food
-    if food.canned and _DRAINED.search(said) and not _UNDRAINED.search(said):
+    stated = _NEGATED_STATE.sub(" ", said)
+    if food.canned and _DRAINED.search(stated):
+        if _KEPT_LIQUID.search(said):
+            return None, None, "drained_weight"  # "rinsed, not drained": no declared weight
         if any(
-            qualifier in _SODIUM_QUALIFIERS and pattern.search(said)
+            qualifier in _SODIUM_QUALIFIERS and pattern.search(stated)
             for qualifier, pattern in _QUALIFIERS
         ):
             return None, None, "sodium_variant"
@@ -157,18 +165,15 @@ def _refine(
         drained = Match(tables.foods[food.drained_food], base.stand_in)
         return drained, (food.drained_share if by_weight else 1.0), None
     plain = tables.normalise(name)
-    undrained = bool(_UNDRAINED.search(said))
     for qualifier, pattern in _QUALIFIERS:
-        if not pattern.search(said) or qualifier in plain:
+        if not pattern.search(stated) or qualifier in plain:
             continue
-        if qualifier == "drained" and undrained:
-            continue  # "not drained" names the food with its liquid
         found = tables.match(f"{qualifier} {name}")
         if found is not None:
             return found, 1.0, None
         if qualifier in _SODIUM_QUALIFIERS:
             return None, None, "sodium_variant"  # the salted food would overstate sodium
-    if food.dry and _COOKED.search(said):
+    if food.dry and _COOKED.search(stated):
         return None, None, "cooked_or_dry"
     return base, 1.0, None
 

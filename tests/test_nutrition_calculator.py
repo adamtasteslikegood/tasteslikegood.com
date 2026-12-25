@@ -421,6 +421,36 @@ def test_nutrition_drained_can_counts_the_drained_food_and_only_the_part_eaten()
     assert (by_can["food"], by_can["grams"]) == ("chickpeas_canned", 448)
 
 
+def test_nutrition_negated_state_words_do_not_name_the_state():
+    # "drained but not rinsed" is drained: the can, the weight and the cup.
+    mixed = "drained but not rinsed"
+    by_can = counted(ing("Chickpeas", 1, "can", mixed))
+    assert (by_can["food"], by_can["grams"]) == ("chickpeas_drained", 254)
+    by_weight = counted(ing("Chickpeas", 15, "oz", mixed))
+    assert by_weight["food"] == "chickpeas_drained"
+    assert by_weight["grams"] == pytest.approx(15 * 28.349523125 * 254 / 448, rel=0.001)
+    assert by_weight["note"] == "counted as 241 g drained for the nutrition figures"
+    by_cup = counted(ing("Chickpeas", 1, "cup", "drained, do not rinse"))
+    assert (by_cup["food"], by_cup["grams"]) == ("chickpeas_drained", 152)
+    # A food that is not flagged canned takes its drained entry the same way.
+    assert counted(ing("Pineapple chunks", 1, "cup", mixed))["food"] == "pineapple_canned"
+    assert counted(ing("Pineapple chunks", 1, "cup", "not drained"))["food"] == "pineapple"
+    # Rinsed and not drained at once: no declared weight covers it.
+    assert codes(recipe(4, a=[ing("Chickpeas", 1, "can", "rinsed, not drained")])) == [
+        "drained_weight"
+    ]
+
+    # "not cooked" is the dry food; "cooked" is the cooked one.
+    dry = counted(ing("White rice", 100, "g", "not cooked"))
+    assert (dry["food"], dry["grams"]) == ("rice_white_dry", 100)
+    assert counted(ing("White rice", 100, "g", "uncooked"))["food"] == "rice_white_dry"
+    assert counted(ing("White rice", 100, "g", "cooked"))["food"] == "rice_white_cooked"
+    assert counted(ing("Lasagna noodles", 100, "g", "not cooked"))["food"] == "lasagna_noodles"
+    assert codes(recipe(4, a=[ing("Penne pasta", 8, "oz", "cooked, not rinsed")])) == [
+        "cooked_or_dry"
+    ]
+
+
 def test_nutrition_drained_can_with_no_declared_drained_weight_emits_nothing():
     for line in [
         ing("Hearts of palm", 28, "oz", "drained, rinsed, and chopped"),
