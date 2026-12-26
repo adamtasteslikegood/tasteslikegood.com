@@ -24,14 +24,16 @@ from extensions import db
 from models.recipe import Recipe
 from models.recipe_nutrition import RecipeNutrition
 from services.nutrition.calculator import compute
+from services.nutrition.choices import restrictions
 from services.nutrition.tables import load_tables
+from services.public_seo import _format_ingredient
 from utils.log_sanitizer import sanitize_log_value
 
 logger = logging.getLogger(__name__)
 
 # Part of the inputs hash, with the tables' own version: bump it when the
 # calculation changes and every stored result is recomputed.
-ENGINE_VERSION = 5
+ENGINE_VERSION = 6
 
 # Tries at writing a result that is for the recipe as it is at that moment.
 _STORE_ATTEMPTS = 3
@@ -54,13 +56,17 @@ _FIELDS = (
 )
 
 
-def _inputs(data: Any) -> dict[str, Any]:
+def _inputs(data: Any, name: Optional[str] = None) -> dict[str, Any]:
     data = data if isinstance(data, dict) else {}
-    return {"servings": data.get("servings"), "ingredients": data.get("ingredients")}
+    inputs = {"servings": data.get("servings"), "ingredients": data.get("ingredients")}
+    limits = restrictions(data) | restrictions({"name": name})
+    if limits:
+        inputs["tags"] = sorted(limits)
+    return inputs
 
 
 def nutrition_inputs(recipe: Recipe) -> dict[str, Any]:
-    return _inputs(recipe.data)
+    return _inputs(recipe.data, recipe.name)
 
 
 def inputs_hash(inputs: dict[str, Any]) -> str:
@@ -116,11 +122,11 @@ def _inputs_now(session: Session, recipe_id: str) -> Optional[dict[str, Any]]:
     follows it are one step. None when the recipe is gone or private.
     """
     found = session.execute(
-        select(Recipe.data)
+        select(Recipe.data, Recipe.name)
         .where(Recipe.id == recipe_id, Recipe.is_public.is_(True))
         .with_for_update()
     ).first()
-    return None if found is None else _inputs(found[0])
+    return None if found is None else _inputs(found[0], found[1])
 
 
 def store_nutrition(recipe: Recipe) -> RecipeNutrition:
@@ -185,17 +191,38 @@ def refresh_published_nutrition(recipe_id: str) -> None:
     try:
         with Session(db.engine) as session:
             data = session.execute(
-                select(Recipe.data).where(Recipe.id == recipe_id, Recipe.is_public.is_(True))
+                select(Recipe.data, Recipe.name).where(
+                    Recipe.id == recipe_id, Recipe.is_public.is_(True)
+                )
             ).first()
         if data is not None:
-            _current(recipe_id, _inputs(data[0]))
+            _current(recipe_id, _inputs(data[0], data[1]))
     except RecipeNoLongerPublic:
         return
     except Exception as error:  # noqa: BLE001 - publication has already succeeded
         logger.warning("Could not refresh published nutrition: %s", sanitize_log_value(error))
 
 
-def _page_view(row: RecipeNutrition) -> dict[str, Any]:
+def _comparison(line: dict[str, Any], ingredient: dict[str, Any]) -> dict[str, Any]:
+    original = _format_ingredient(ingredient)
+    quantity = line.get("grams") or line.get("ml")
+    if not quantity:
+        return {"original": original, "note": line.get("note")}
+    food = load_tables().foods[line["food"]]
+    amount = f"{quantity:.3f}".rstrip("0").rstrip(".")
+    portion = (line.get("portion") or "").removesuffix(" (FoodData Central portion)")
+    return {
+        "original": original,
+        "amount": f"{amount} {'ml' if 'ml' in line else 'g'}",
+        "label": food.label,
+        "product": line.get("product"),
+        "portion": portion,
+        "note": line.get("note"),
+        "fdc_id": line.get("fdc_id"),
+    }
+
+
+def _page_view(row: RecipeNutrition, inputs: dict[str, Any]) -> dict[str, Any]:
     per_serving = row.per_serving or {}
     rows: list[tuple[str, str]] = []
     json_ld: dict[str, str] = {"@type": "NutritionInformation"}
@@ -208,16 +235,30 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
     line_notes: dict[tuple[str, int], str] = {}
     stand_ins: list[str] = []
     brands: list[str] = []
-    for line in (row.detail or {}).get("lines", []):
+    lines = (row.detail or {}).get("lines", [])
+    positions = {(line["group"], line["index"]): line for line in lines}
+    comparisons = {
+        group: [
+            _comparison(positions[(group, i)], ingredient)
+            for i, ingredient in enumerate(ingredients)
+        ]
+        for group, ingredients in inputs["ingredients"].items()
+        if ingredients
+    }
+    choices: dict[str, set[str]] = {}
+    for line in lines:
+        choices.setdefault(line["name"].casefold(), set()).add(line.get("food", ""))
+    for line in lines:
+        group, index = line["group"], line["index"]
         name = line["name"][:1].upper() + line["name"][1:]
         if line.get("note"):
-            line_notes[(line["group"], line["index"])] = line["note"]
+            line_notes[(group, index)] = line["note"]
         counted = line.get("grams") or line.get("ml")
         if line.get("product") and counted:
             text = f"{name}: {line['product']}"
             if text not in brands:
                 brands.append(text)
-        elif line.get("stand_in") and counted:
+        elif line.get("stand_in") and counted and len(choices[name.casefold()]) == 1:
             text = f"{name} is counted as {line['stand_in']}."
             if text not in stand_ins:
                 stand_ins.append(text)
@@ -227,6 +268,8 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
         "servings": row.servings,
         "computed_on": row.computed_at.date().isoformat(),
         "sources": list(row.source or []),
+        "comparisons": comparisons,
+        "partial": len(rows) != len(_FIELDS),
         "line_notes": line_notes,
         "stand_ins": stand_ins,
         "brands": brands,
@@ -245,7 +288,7 @@ def nutrition_for_page(recipe: Recipe) -> Optional[dict[str, Any]]:
             or "kcal" not in (row.per_serving or {})
         ):
             return None
-        return _page_view(row)
+        return _page_view(row, inputs)
     except RecipeNoLongerPublic:
         return None
     except Exception as error:  # noqa: BLE001 - a page must render without nutrition

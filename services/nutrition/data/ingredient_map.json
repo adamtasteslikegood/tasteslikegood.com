@@ -1,5 +1,5 @@
 {
- "about": "Which ingredient names mean which FoodData Central food (KAN-424). 'names' are the food itself; 'stand_in_for' are ingredients counted as this food because no generic record exists for them, and the recipe page says so. 'volume' is the portion that gives the food's weight per cup or spoon: a FoodData Central portion label, or a declared weight with its source; when absent, the food's own '1 cup', '1 tbsp' or '1 tsp' portion is used. 'portions' give the weight of one item for count units. A name that is not here is unmatched and the recipe emits no nutrition. Mapping written by the S19 build thread (Capy TASA-6), 2026-12-06.",
+ "about": "FoodData Central ingredient names and disclosed stand-ins (KAN-424). 'preparation' is the state of the measured food. 'portion_state' qualifies a particular unit only. 'volume' names the source portion or gives a sourced weight, otherwise the record's cup or spoon is used. 'portions' are weights for count units. An unknown food or incompatible preparation withholds nutrition for the whole recipe.",
  "ignored_words": [
   "organic",
   "pure",
@@ -310,9 +310,20 @@
    ]
   },
   "baking_powder": {
-   "fdc_id": 172803,
+   "fdc_id": 172804,
    "names": [
+    "straight phosphate baking powder"
+   ],
+   "label": "double-acting baking powder (straight phosphate)",
+   "stand_in_for": [
     "baking powder"
+   ]
+  },
+  "baking_powder_sulfate": {
+   "fdc_id": 172803,
+   "label": "double-acting baking powder (sodium aluminum sulfate)",
+   "names": [
+    "sodium aluminum sulfate baking powder"
    ]
   },
   "baking_soda": {
@@ -352,6 +363,9 @@
     "olive oil",
     "extra virgin olive oil",
     "olive oil spray"
+   ],
+   "stand_in_for": [
+    "refined coconut oil or olive oil"
    ]
   },
   "vegetable_oil": {
@@ -364,12 +378,7 @@
     "high heat vegetable oil"
    ],
    "stand_in_for": [
-    "neutral oil",
-    "neutral cooking oil",
     "cooking oil",
-    "high heat neutral oil",
-    "neutral frying oil",
-    "high smoke point oil",
     "neutral cooking oil spray"
    ]
   },
@@ -382,7 +391,12 @@
    ],
    "stand_in_for": [
     "canola or vegetable oil for frying",
-    "canola or vegetable oil"
+    "canola or vegetable oil",
+    "neutral oil",
+    "neutral cooking oil",
+    "high heat neutral oil",
+    "neutral frying oil",
+    "high smoke point oil"
    ]
   },
   "sesame_oil": {
@@ -400,9 +414,6 @@
    "names": [
     "coconut oil",
     "refined coconut oil"
-   ],
-   "stand_in_for": [
-    "refined coconut oil or olive oil"
    ]
   },
   "peanut_oil": {
@@ -532,8 +543,8 @@
    ]
   },
   "panko": {
-   "fdc_id": 174928,
-   "label": "plain dry bread crumbs",
+   "fdc_id": 2280188,
+   "label": "plain panko bread crumbs",
    "names": [],
    "stand_in_for": [
     "panko breadcrumbs",
@@ -541,11 +552,7 @@
     "vegan panko breadcrumbs",
     "panko bread crumbs"
    ],
-   "volume": {
-    "unit": "cup",
-    "g": 64,
-    "source": "FoodData Central Branded 2280188 (Jason plain panko bread crumbs) label serving: 1/2 cup = 32 g"
-   }
+   "volume": "0.5 cup"
   },
   "rolled_oats": {
    "fdc_id": 2346396,
@@ -579,7 +586,7 @@
   },
   "brown_sugar": {
    "fdc_id": 168833,
-   "label": "brown sugar",
+   "label": "brown sugar, packed",
    "names": [
     "brown sugar",
     "light brown sugar",
@@ -592,6 +599,15 @@
     "palm sugar"
    ],
    "volume": "1 cup packed"
+  },
+  "brown_sugar_loose": {
+   "fdc_id": 168833,
+   "label": "brown sugar, unpacked",
+   "names": [
+    "unpacked brown sugar",
+    "loose brown sugar"
+   ],
+   "volume": "1 cup unpacked"
   },
   "powdered_sugar": {
    "fdc_id": 169656,
@@ -640,12 +656,8 @@
     "boiling water"
    ],
    "stand_in_for": [
-    "liquid smoke",
-    "liquid hickory smoke",
-    "hickory liquid smoke",
     "water or unsweetened plant milk",
     "sparkling water",
-    "club soda",
     "warm water or club soda"
    ],
    "volume": {
@@ -653,6 +665,23 @@
     "g": 237,
     "source": "FoodData Central portion: 1 serving 8 fl oz = 237 g"
    }
+  },
+  "club_soda": {
+   "fdc_id": 174842,
+   "label": "club soda",
+   "names": [
+    "club soda"
+   ]
+  },
+  "liquid_smoke": {
+   "fdc_id": 2616316,
+   "label": "hickory liquid smoke",
+   "names": [],
+   "stand_in_for": [
+    "liquid smoke",
+    "liquid hickory smoke",
+    "hickory liquid smoke"
+   ]
   },
   "vegetable_broth": {
    "fdc_id": 171583,
@@ -669,37 +698,53 @@
   },
   "soy_sauce": {
    "fdc_id": 174277,
-   "label": "soy sauce",
+   "label": "regular soy sauce (shoyu, contains wheat)",
    "names": [
     "soy sauce"
-   ],
+   ]
+  },
+  "dark_soy_sauce": {
+   "fdc_id": 2441285,
+   "label": "dark soy sauce (contains wheat)",
+   "names": [],
    "stand_in_for": [
-    "soy sauce or tamari",
     "dark soy sauce"
    ]
   },
   "tamari": {
    "fdc_id": 174278,
-   "label": "tamari",
+   "label": "regular tamari (soy)",
    "names": [
     "tamari",
     "gluten free tamari"
-   ],
-   "stand_in_for": [
-    "tamari or soy sauce",
-    "tamari or low sodium soy sauce"
    ]
   },
   "soy_sauce_low_sodium": {
    "fdc_id": 172473,
-   "label": "low-sodium soy sauce",
+   "label": "low-sodium soy sauce (shoyu, contains wheat)",
    "names": [
     "low sodium soy sauce",
     "reduced sodium soy sauce"
    ],
    "stand_in_for": [
-    "low sodium tamari or soy sauce",
-    "low sodium tamari"
+    "tamari or soy sauce",
+    "soy sauce or tamari",
+    "tamari or low sodium soy sauce",
+    "low sodium soy sauce or tamari",
+    "low sodium tamari or soy sauce"
+   ]
+  },
+  "tamari_reduced": {
+   "fdc_id": 2545334,
+   "label": "reduced-sodium tamari",
+   "names": [],
+   "stand_in_for": [
+    "low sodium tamari",
+    "reduced sodium tamari",
+    "gluten free low sodium tamari",
+    "low sodium gluten free tamari",
+    "gluten free reduced sodium tamari",
+    "reduced sodium gluten free tamari"
    ]
   },
   "cider_vinegar": {
@@ -798,7 +843,12 @@
    "label": "Worcestershire sauce",
    "names": [
     "worcestershire sauce"
-   ],
+   ]
+  },
+  "vegan_worcestershire": {
+   "fdc_id": 1875429,
+   "label": "vegan Worcestershire sauce (contains wheat)",
+   "names": [],
    "stand_in_for": [
     "vegan worcestershire sauce"
    ]
@@ -838,18 +888,34 @@
    }
   },
   "vegan_mayo": {
-   "fdc_id": 167736,
-   "label": "egg-free mayonnaise dressing",
-   "names": [],
+   "fdc_id": 167695,
+   "label": "tofu-based mayonnaise",
+   "names": [
+    "tofu mayonnaise",
+    "tofu based vegan mayonnaise",
+    "tofu mayo"
+   ],
    "stand_in_for": [
     "vegan mayonnaise",
     "vegan mayo"
    ]
   },
+  "oil_mayo": {
+   "fdc_id": 167736,
+   "label": "oil-based mayonnaise dressing",
+   "names": [],
+   "stand_in_for": [
+    "oil based vegan mayonnaise",
+    "oil based vegan mayo"
+   ]
+  },
   "sweet_relish": {
    "fdc_id": 168561,
    "names": [
-    "sweet pickle relish",
+    "sweet pickle relish"
+   ],
+   "label": "sweet pickle relish",
+   "stand_in_for": [
     "pickle relish"
    ]
   },
@@ -885,10 +951,10 @@
    "names": [
     "capers"
    ],
-   "stand_in_for": [
-    "caper brine"
-   ],
-   "volume": "1 tbsp, drained"
+   "volume": "1 tbsp, drained",
+   "portion_state": {
+    "volume": "drained"
+   }
   },
   "soy_milk": {
    "fdc_id": 175215,
@@ -914,6 +980,11 @@
    "names": [
     "unsweetened almond milk",
     "almond milk"
+   ],
+   "label": "unsweetened almond milk",
+   "stand_in_for": [
+    "unsweetened oat or almond milk",
+    "unsweetened almond or oat milk"
    ]
   },
   "coconut_milk": {
@@ -935,9 +1006,21 @@
    "volume": "2 tbsp"
   },
   "tofu_firm": {
-   "fdc_id": 172448,
+   "fdc_id": 172475,
    "names": [
+    "calcium sulfate firm tofu"
+   ],
+   "volume": "0.5 cup",
+   "label": "raw firm tofu set with calcium sulfate",
+   "stand_in_for": [
     "firm tofu"
+   ]
+  },
+  "tofu_firm_nigari": {
+   "fdc_id": 172448,
+   "label": "raw firm tofu set with calcium sulfate and nigari",
+   "names": [
+    "calcium sulfate and nigari firm tofu"
    ],
    "volume": "0.5 cup"
   },
@@ -1011,7 +1094,6 @@
   },
   "black_beans_canned": {
    "fdc_id": 175188,
-   "canned": true,
    "drained": {
     "food": "black_beans_drained"
    },
@@ -1021,11 +1103,12 @@
    ],
    "stand_in_for": [
     "black beans"
-   ]
+   ],
+   "preparation": "canned"
   },
   "black_beans_drained": {
    "fdc_id": 2644285,
-   "label": "canned black beans, drained and rinsed",
+   "label": "canned black beans, drained and rinsed (cooked-bean cup weight)",
    "names": [
     "drained black beans",
     "drained canned black beans",
@@ -1035,11 +1118,12 @@
     "unit": "cup",
     "g": 172,
     "source": "FoodData Central SR Legacy 173735 (black beans, cooked, boiled): 1 cup = 172 g"
-   }
+   },
+   "preparation": "drained"
   },
   "lentils_cooked": {
    "fdc_id": 172421,
-   "label": "cooked lentils",
+   "label": "lentils, boiled without salt",
    "names": [
     "cooked lentils",
     "cooked brown lentils",
@@ -1047,11 +1131,11 @@
    ],
    "stand_in_for": [
     "cooked brown or green lentils"
-   ]
+   ],
+   "preparation": "cooked"
   },
   "lentils_dry": {
    "fdc_id": 172420,
-   "dry": true,
    "label": "dry lentils",
    "names": [
     "dry lentils",
@@ -1063,17 +1147,19 @@
    ],
    "stand_in_for": [
     "brown or green lentils"
-   ]
+   ],
+   "preparation": "dry"
   },
   "red_lentils_dry": {
    "fdc_id": 174284,
-   "dry": true,
    "names": [
     "red lentils",
     "dry split red lentils",
     "split red lentils",
     "dry red lentils"
-   ]
+   ],
+   "label": "dry red lentils",
+   "preparation": "dry"
   },
   "flaxseed_ground": {
    "fdc_id": 169414,
@@ -1102,12 +1188,19 @@
    ],
    "stand_in_for": [
     "vegan chocolate chips",
-    "vegan dark chocolate chips",
     "vegan semi sweet chocolate chips",
-    "dairy free chocolate chips",
-    "dark chocolate chips"
+    "dairy free chocolate chips"
    ],
    "volume": "1 cup chips (6 oz package)"
+  },
+  "dark_chocolate_chips": {
+   "fdc_id": 2180075,
+   "label": "70% dark chocolate chips",
+   "names": [],
+   "stand_in_for": [
+    "vegan dark chocolate chips",
+    "dark chocolate chips"
+   ]
   },
   "cocoa": {
    "fdc_id": 169593,
@@ -1346,7 +1439,8 @@
    "portions": {
     "each": "1 avocado, NS as to Florida or California",
     "medium": "1 avocado, NS as to Florida or California"
-   }
+   },
+   "label": "avocado, mixed varieties (edible portion)"
   },
   "potato_russet": {
    "fdc_id": 170027,
@@ -1645,9 +1739,7 @@
    "label": "sweet potato",
    "names": [
     "sweet potatoes",
-    "sweet potato",
-    "yams",
-    "yam"
+    "sweet potato"
    ],
    "stand_in_for": [
     "garnet yam or sweet potato"
@@ -1656,7 +1748,20 @@
    "portions": {
     "each": "1 sweetpotato, 5\" long",
     "medium": "1 sweetpotato, 5\" long"
-   }
+   },
+   "preparation": "raw"
+  },
+  "yam": {
+   "fdc_id": 170071,
+   "label": "yam, raw",
+   "names": [
+    "yam",
+    "yams",
+    "true yam",
+    "true yams"
+   ],
+   "volume": "1 cup, cubes",
+   "preparation": "raw"
   },
   "banana": {
    "fdc_id": 173944,
@@ -1709,8 +1814,7 @@
   },
   "pasta_dry": {
    "fdc_id": 169736,
-   "dry": true,
-   "label": "dry pasta",
+   "label": "dry wheat pasta",
    "names": [
     "ziti pasta",
     "linguine pasta",
@@ -1731,10 +1835,9 @@
    "stand_in_for": [
     "ziti or penne pasta",
     "vegan egg free wide ribbon noodles",
-    "vegan egg style ribbon noodles",
-    "wheat lo mein noodles",
-    "lo mein noodles"
-   ]
+    "vegan egg style ribbon noodles"
+   ],
+   "preparation": "dry"
   },
   "pasta_cooked": {
    "fdc_id": 169737,
@@ -1747,11 +1850,11 @@
    "stand_in_for": [
     "cooked spaghetti or linguine"
    ],
-   "volume": "1 cup spaghetti not packed"
+   "volume": "1 cup spaghetti not packed",
+   "preparation": "cooked"
   },
   "rice_white_dry": {
    "fdc_id": 168877,
-   "dry": true,
    "label": "long-grain white rice, dry",
    "names": [
     "jasmine white rice",
@@ -1759,7 +1862,8 @@
     "white rice",
     "jasmine rice",
     "basmati rice"
-   ]
+   ],
+   "preparation": "dry"
   },
   "rice_white_cooked": {
    "fdc_id": 168878,
@@ -1768,20 +1872,33 @@
     "cooked rice",
     "cooked white rice",
     "cooked jasmine rice"
-   ]
+   ],
+   "preparation": "cooked"
+  },
+  "rice_brown_cooked": {
+   "fdc_id": 169704,
+   "label": "cooked long-grain brown rice",
+   "names": [
+    "cooked brown rice",
+    "cooked long grain brown rice"
+   ],
+   "preparation": "cooked"
   },
   "rice_parboiled_dry": {
    "fdc_id": 169707,
-   "dry": true,
    "names": [
     "parboiled rice"
-   ]
+   ],
+   "label": "long-grain parboiled rice, dry",
+   "preparation": "dry"
   },
   "rice_parboiled_cooked": {
    "fdc_id": 169708,
    "names": [
     "cooked parboiled rice"
-   ]
+   ],
+   "label": "long-grain parboiled rice, cooked",
+   "preparation": "cooked"
   },
   "peanuts_roasted": {
    "fdc_id": 174262,
@@ -1816,11 +1933,12 @@
     "fresh pineapple",
     "pineapple"
    ],
-   "volume": "1 cup, chunks"
+   "volume": "1 cup, chunks",
+   "preparation": "raw"
   },
   "pineapple_canned": {
    "fdc_id": 167767,
-   "label": "canned pineapple, drained",
+   "label": "juice-packed pineapple, drained",
    "names": [
     "canned pineapple chunks",
     "drained pineapple chunks",
@@ -1828,17 +1946,29 @@
     "drained pineapple",
     "canned pineapple chunks in juice"
    ],
-   "volume": "1 cup, chunks"
+   "volume": "1 cup, chunks",
+   "preparation": "drained"
   },
   "dill_pickles": {
    "fdc_id": 168558,
    "names": [
     "dill pickles",
-    "dill pickle slices",
-    "pickles",
-    "dill pickle chips"
+    "pickles"
    ],
    "volume": "1 cup, chopped or diced",
+   "portions": {
+    "slice": "1 slice"
+   },
+   "label": "dill pickles, chopped"
+  },
+  "dill_pickles_sliced": {
+   "fdc_id": 168558,
+   "label": "sliced dill pickles",
+   "names": [
+    "dill pickle slices",
+    "dill pickle chips"
+   ],
+   "volume": "1 cup (about 23 slices)",
    "portions": {
     "slice": "1 slice"
    }
@@ -1851,41 +1981,45 @@
   },
   "chickpeas_dry": {
    "fdc_id": 173756,
-   "dry": true,
    "names": [
     "dried chickpeas",
     "dry chickpeas"
-   ]
+   ],
+   "label": "dry chickpeas",
+   "preparation": "dry"
   },
   "white_beans_canned": {
    "fdc_id": 175204,
-   "canned": true,
    "label": "canned white beans",
    "names": [
     "cannellini beans",
     "canned cannellini beans",
     "canned white beans"
-   ]
+   ],
+   "preparation": "canned"
   },
   "black_beans_cooked": {
    "fdc_id": 173735,
    "names": [
     "cooked black beans"
-   ]
+   ],
+   "preparation": "cooked"
   },
   "pinto_beans_cooked": {
    "fdc_id": 175200,
    "names": [
     "cooked pinto beans"
-   ]
+   ],
+   "preparation": "cooked"
   },
   "great_northern_dry": {
    "fdc_id": 175190,
-   "dry": true,
    "names": [
     "dry great northern beans",
     "dried great northern beans"
-   ]
+   ],
+   "label": "dry Great Northern beans",
+   "preparation": "dry"
   },
   "tomato_sauce": {
    "fdc_id": 170054,
@@ -2024,11 +2158,11 @@
   },
   "hearts_of_palm": {
    "fdc_id": 168569,
-   "canned": true,
    "names": [
     "hearts of palm",
     "canned hearts of palm"
-   ]
+   ],
+   "preparation": "canned"
   },
   "potato": {
    "fdc_id": 170026,
@@ -2177,6 +2311,28 @@
     "slice": "1 slice, large"
    }
   },
+  "white_bread_trimmed": {
+   "fdc_id": 174924,
+   "label": "white bread, crust removed",
+   "names": [
+    "crustless white bread",
+    "crustless white sandwich bread"
+   ],
+   "portions": {
+    "slice": "1 slice crust not eaten"
+   }
+  },
+  "whole_wheat_bread": {
+   "fdc_id": 172688,
+   "label": "whole-wheat bread",
+   "names": [
+    "whole wheat bread",
+    "whole wheat sandwich bread"
+   ],
+   "portions": {
+    "slice": "1 slice"
+   }
+  },
   "rye_bread": {
    "fdc_id": 172684,
    "names": [
@@ -2206,7 +2362,7 @@
   },
   "taco_shells": {
    "fdc_id": 172800,
-   "label": "taco shells",
+   "label": "baked corn taco shells",
    "names": [
     "hard taco shells",
     "taco shells"
@@ -2280,14 +2436,22 @@
   },
   "couscous_dry": {
    "fdc_id": 169699,
-   "dry": true,
    "label": "dry couscous",
    "names": [
     "couscous"
    ],
+   "preparation": "dry"
+  },
+  "pearl_couscous": {
+   "fdc_id": 2570036,
+   "label": "dry pearl couscous",
+   "names": [],
    "stand_in_for": [
-    "israeli couscous"
-   ]
+    "israeli couscous",
+    "pearl couscous"
+   ],
+   "volume": "0.25 cup",
+   "preparation": "dry"
   },
   "wheat_bran": {
    "fdc_id": 169722,
@@ -2316,7 +2480,9 @@
    "names": [
     "sun dried tomatoes packed in oil",
     "oil packed sun dried tomatoes"
-   ]
+   ],
+   "label": "oil-packed sun-dried tomatoes, drained",
+   "preparation": "drained"
   },
   "oat_milk": {
    "fdc_id": 2257046,
@@ -2324,9 +2490,6 @@
    "names": [
     "oat milk",
     "unsweetened oat milk"
-   ],
-   "stand_in_for": [
-    "unsweetened oat or almond milk"
    ],
    "volume": {
     "unit": "cup",
@@ -2449,6 +2612,7 @@
   },
   "green_chili": {
    "fdc_id": 170497,
+   "preparation": "raw",
    "names": [
     "green chili",
     "green chilies",
@@ -2462,9 +2626,11 @@
   "green_chiles_canned": {
    "fdc_id": 168577,
    "label": "canned green chiles",
+   "preparation": "canned",
    "names": [
     "canned green chilies",
     "canned green chiles",
+    "canned green chili pepper",
     "canned green chili"
    ]
   },
@@ -2480,7 +2646,6 @@
   },
   "chickpeas_canned": {
    "fdc_id": 175206,
-   "canned": true,
    "drained": {
     "food": "chickpeas_drained",
     "share": 0.567,
@@ -2494,7 +2659,8 @@
    ],
    "portions": {
     "can": "1 can (total can contents)"
-   }
+   },
+   "preparation": "canned"
   },
   "chickpeas_drained": {
    "fdc_id": 173801,
@@ -2507,7 +2673,8 @@
    "volume": "1 cup drained, rinsed",
    "portions": {
     "can": "1 can drained, rinsed"
-   }
+   },
+   "preparation": "drained"
   },
   "pineapple_juice": {
    "fdc_id": 168187,
@@ -2653,7 +2820,6 @@
   },
   "rice_noodles_dry": {
    "fdc_id": 169742,
-   "dry": true,
    "label": "dry rice noodles",
    "names": [
     "flat rice noodles",
@@ -2661,7 +2827,8 @@
     "rice noodles",
     "dry rice noodles",
     "rice stick noodles"
-   ]
+   ],
+   "preparation": "dry"
   },
   "lime": {
    "fdc_id": 168155,
@@ -2743,19 +2910,15 @@
    }
   },
   "popcorn_kernels": {
-   "fdc_id": 167959,
-   "label": "air-popped popcorn",
+   "fdc_id": 2635234,
+   "label": "unpopped popcorn kernels",
    "names": [],
    "stand_in_for": [
     "popcorn kernels",
     "popping corn",
     "unpopped popcorn kernels"
    ],
-   "volume": {
-    "unit": "cup",
-    "g": 240,
-    "source": "FoodData Central Branded 2381582 (Harris Teeter yellow popping corn kernels) label serving: 2 Tbsp unpopped = 30 g"
-   }
+   "volume": "2 tbsp unpopped"
   },
   "liqueur_53_proof": {
    "fdc_id": 175097,
@@ -2802,15 +2965,16 @@
    ]
   },
   "oyster_sauce": {
-   "fdc_id": 174529,
-   "label": "oyster sauce",
+   "fdc_id": 2028225,
+   "label": "vegetarian mushroom oyster sauce (contains wheat)",
    "names": [],
    "stand_in_for": [
     "vegan oyster sauce",
     "vegetarian oyster sauce",
     "vegetarian stir fry mushroom sauce",
     "vegan mushroom oyster sauce"
-   ]
+   ],
+   "volume": "2 tsp"
   },
   "serrano": {
    "fdc_id": 169395,
@@ -2831,7 +2995,6 @@
   },
   "lasagna_noodles": {
    "fdc_id": 169736,
-   "dry": true,
    "label": "dry pasta",
    "names": [
     "lasagna noodles",
@@ -2844,7 +3007,11 @@
      "g": 18.67,
      "source": "FoodData Central Branded 2070088 (Prince Oven Ready Lasagna) label serving: 3 pieces = 56 g"
     }
-   }
+   },
+   "portion_state": {
+    "count": "oven_ready"
+   },
+   "preparation": "dry"
   },
   "broccoli_frozen": {
    "fdc_id": 169968,
@@ -2901,7 +3068,6 @@
   },
   "split_peas_dry": {
    "fdc_id": 172428,
-   "dry": true,
    "label": "dry split peas",
    "names": [
     "dry yellow split peas",
@@ -2909,7 +3075,8 @@
     "dry split peas",
     "green split peas",
     "dried split peas"
-   ]
+   ],
+   "preparation": "dry"
   },
   "teff_flour": {
    "fdc_id": 169747,
@@ -3000,7 +3167,8 @@
     "mashed sweet potato",
     "cooked mashed sweet potato"
    ],
-   "volume": "1 cup, mashed"
+   "volume": "1 cup, mashed",
+   "preparation": "cooked"
   },
   "flax_egg": {
    "fdc_id": 169414,

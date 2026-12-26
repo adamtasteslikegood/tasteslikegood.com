@@ -663,3 +663,90 @@ def test_stored_row_without_calories_is_not_shown(app):
     db.session.commit()
 
     assert nutrition_for_page(recipe) is None
+
+
+def test_dietary_context_refreshes_the_stored_choice_on_publish_and_on_read(app, client):
+    recipe = add_recipe(ingredients={"sauce": [ing("Soy sauce or tamari", 2, "Tbsp")]})
+    first = store_nutrition(recipe)
+    assert first.detail["lines"][0]["fdc_id"] == "172473"
+    recipe.data = {**recipe.data, "tags": ["quick", "gluten-free"]}
+    db.session.commit()
+    recipe_nutrition.refresh_published_nutrition(recipe.id)
+    stored = RecipeNutrition.query.one()
+    assert stored.detail["lines"][0]["fdc_id"] == "2545334"
+    assert stored.inputs_hash != first.inputs_hash
+    saved = stored.inputs_hash
+    recipe.data = {**recipe.data, "tags": ["GF", "supper"], "description": "Same ingredients."}
+    db.session.commit()
+    assert inputs_hash(nutrition_inputs(recipe)) == saved
+    body = client.get("/r/cheese-sauce").get_data(as_text=True)
+    assert "San-J Reduced Sodium Gluten Free Tamari" in panel(body)
+    assert "contains wheat" not in panel(body)
+    facts = recipe_json_ld(body)["nutrition"]
+    assert facts["sodiumContent"] == "710 mg"
+    assert "sugarContent" not in facts and "fiberContent" not in facts
+    recipe.data = {**recipe.data, "tags": []}
+    db.session.commit()
+    body = client.get("/r/cheese-sauce").get_data(as_text=True)
+    assert "low-sodium soy sauce (shoyu, contains wheat)" in panel(body)
+    assert recipe_json_ld(body)["nutrition"]["sodiumContent"] == "510 mg"
+    recipe.name = "Wheat-free tacos"
+    db.session.commit()
+    assert current_nutrition(recipe).inputs_hash == saved
+    assert RecipeNutrition.query.count() == 1
+
+
+def test_calculation_table_pairs_grouped_original_lines_with_counted_measures(app, client):
+    add_recipe(
+        ingredients={
+            "first": [
+                ing("Vegan mayonnaise", 0.25, "cup"),
+                ing("White rice", 1, "cup", "rinsed"),
+                ing("Black pepper", 1, "pinch"),
+            ],
+            "second <b>group</b>": [
+                ing("Vegan mayonnaise", 1, "Tbsp", "oil based"),
+                ing("Carrots", 10, "g", "fresh <script>alert(1)</script>"),
+                ing("Low-sodium vegetable broth", 1, "cup"),
+            ],
+        },
+    )
+    body = client.get("/r/cheese-sauce").get_data(as_text=True)
+    shown = panel(body)
+    assert "For nutrition only" in shown
+    assert "<details" in shown and "<summary" in shown and "<table" in shown
+    assert '<th scope="col">In the recipe</th>' in shown
+    assert '<th scope="col">Used for nutrition</th>' in shown
+    assert "Amounts for the whole recipe" in shown
+    assert "White rice is counted as long-grain white rice, dry." in shown
+    assert "Vegan mayonnaise is counted as" not in shown
+    assert "<script>alert(1)</script>" not in body and "second <b>group</b>" not in body
+    assert "second &lt;b&gt;group&lt;/b&gt;" in body
+    cells = re.findall(r'<tr>\s*<th scope="row">(.+?)</th>\s*<td>(.+?)</td>\s*</tr>', shown)
+    assert len(cells) == 6
+    assert [original for original, _ in cells] == recipe_json_ld(body)["recipeIngredient"]
+    assert [original for original, _ in cells if "mayonnaise" in original] == [
+        "0.25 cup Vegan mayonnaise",
+        "1 Tbsp Vegan mayonnaise (oil based)",
+    ]
+    assert "tofu-based mayonnaise" in cells[0][1] and "60 g" in cells[0][1]
+    assert "long-grain white rice, dry" in cells[1][1] and "185 g" in cells[1][1]
+    assert "Not counted" in cells[2][1]
+    assert "oil-based mayonnaise dressing" in cells[3][1] and "15 g" in cells[3][1]
+    assert "240 ml" in cells[5][1] and "Pacific Foods" in cells[5][1]
+
+
+def test_conflicting_preparation_removes_stale_disclosure_and_json_ld(app, client):
+    recipe = add_recipe(ingredients={"main": [ing("White rice", 1, "cup", "rinsed")]})
+    store_nutrition(recipe)
+    recipe.data = {
+        **recipe.data,
+        "ingredients": {
+            "main": [ing("White rice", 1, "cup", "dry, not rinsed or partially cooked")]
+        },
+    }
+    db.session.commit()
+    body = client.get("/r/cheese-sauce").get_data(as_text=True)
+    assert panel(body) is None and "nutrition" not in recipe_json_ld(body)
+    assert "dry, not rinsed or partially cooked" in body
+    assert RecipeNutrition.query.one().status == "skipped"
