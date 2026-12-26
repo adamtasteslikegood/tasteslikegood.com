@@ -55,7 +55,18 @@ REDIS_URL = _VALKEY.redis_url
 
 # Default Model Configuration
 DEFAULT_MODEL = os.getenv("GEMINI_DEFAULT_MODEL") or "gemini-3.8-flash"
-IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL") or "gemini-nano-banana-2.1"
+
+
+def _resolve_image_model() -> str:
+    if override := os.getenv("GEMINI_IMAGE_MODEL"):
+        return override
+    # KAN-581 preview. Local Flask runs normally leave FLASK_ENV unset.
+    if os.getenv("FLASK_ENV", "development") in {"development", "dev", "staging"}:
+        return "gemini-nano-banana-3"
+    return "gemini-nano-banana-2.1"
+
+
+IMAGE_MODEL = _resolve_image_model()
 
 
 def _env_switch(name: str, default: bool) -> bool:
