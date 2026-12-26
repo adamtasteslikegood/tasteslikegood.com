@@ -2612,6 +2612,7 @@
   },
   "green_chili": {
    "fdc_id": 170497,
+   "preparation": "raw",
    "names": [
     "green chili",
     "green chilies",
@@ -2625,9 +2626,11 @@
   "green_chiles_canned": {
    "fdc_id": 168577,
    "label": "canned green chiles",
+   "preparation": "canned",
    "names": [
     "canned green chilies",
     "canned green chiles",
+    "canned green chili pepper",
     "canned green chili"
    ]
   },

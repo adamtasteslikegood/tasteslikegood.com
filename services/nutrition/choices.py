@@ -3,6 +3,7 @@
 import re
 from typing import Any, Mapping, Optional
 
+from services.nutrition.preparation import only_cuts
 from services.nutrition.tables import Match, Tables, Unit, normalise_name
 
 _RESTRICTIONS = {
@@ -10,14 +11,23 @@ _RESTRICTIONS = {
     "soy free": re.compile(r"\b(?:soy free|no soy|without soy)\b"),
     "nut free": re.compile(r"\b(?:(?:nut|almond) free|(?:no|without) (?:nuts|almonds?))\b"),
 }
-_WHEAT = {
+_GLUTEN = {
     "soy_sauce",
     "soy_sauce_low_sodium",
     "dark_soy_sauce",
     "vegan_worcestershire",
     "oyster_sauce",
     "panko",
+    "bread_crumbs",
+    "burger_buns",
+    "couscous_dry",
     "pearl_couscous",
+    "rye_bread",
+    "beer",
+    "beer_light",
+    "na_beer",
+    "vegan_deli_slices",
+    "gnocchi",
     "white_bread",
     "white_bread_trimmed",
     "whole_wheat_bread",
@@ -35,6 +45,13 @@ _WHEAT = {
 SAUCES = {"soy_sauce", "soy_sauce_low_sodium", "dark_soy_sauce", "tamari", "tamari_reduced"}
 _SOY = SAUCES | {
     "vegan_mayo",
+    "oil_mayo",
+    "vegan_ricotta",
+    "vegan_cream_cheese",
+    "vegan_marshmallows",
+    "vegan_mini_marshmallows",
+    "vegan_deli_slices",
+    "seitan",
     "soy_milk",
     "tofu_firm",
     "tofu_firm_nigari",
@@ -48,6 +65,7 @@ _SOY = SAUCES | {
     "vegan_butter",
 }
 _LOW = {"low sodium", "reduced sodium", "lower sodium"}
+_TAMARI_OPTION = {"use tamari if gluten free", "use tamari for gluten free"}
 _SAUCE_ROLES = {
     "divided",
     "tbsp",
@@ -139,17 +157,29 @@ _NOTES = {
 
 def restrictions(data: Mapping[str, Any]) -> set[str]:
     """Only dietary flags, not unrelated changes to prose, affect the cache key."""
-    text = " ".join(str(data.get(key) or "") for key in ("tags", "name", "description"))
-    words = normalise_name(text.replace("(", " ").replace(")", " "))
-    return {key for key, pattern in _RESTRICTIONS.items() if pattern.search(words)}
+
+    def words(value: Any) -> str:
+        return normalise_name(str(value or "").replace("(", " ").replace(")", " "))
+
+    labels = f"{words(data.get('tags'))} {words(data.get('name'))}"
+    description = words(data.get("description")) + " "
+    limits = set()
+    for key, pattern in _RESTRICTIONS.items():
+        if pattern.search(labels) or any(
+            not description[: m.start()].endswith(
+                ("not ", "isn't ", "make it ", "make this ", "can be made ", "easily made ")
+            )
+            and not description[m.end() :].startswith((" option is to ", " if ", " by swapping "))
+            for m in pattern.finditer(description)
+        ):
+            limits.add(key)
+    return limits
 
 
 def _sauce(key: str, plain: str, detail: str, gluten_free: bool) -> Optional[str]:
     """Keep the named sauce unless the recipe offers another branch."""
-    if detail == "use tamari if gluten free" and not gluten_free:
-        return key
-    if detail in {"use tamari if gluten free", "use tamari for gluten free"}:
-        return "tamari_reduced"
+    if detail in _TAMARI_OPTION:
+        return "tamari_reduced" if gluten_free and key != "tamari" else key
     if key == "dark_soy_sauce":
         return key if set(detail.split()) <= _SAUCE_ROLES else None
     has_tamari = "tamari" in plain
@@ -181,15 +211,19 @@ def _sauce(key: str, plain: str, detail: str, gluten_free: bool) -> Optional[str
 
 
 def _milk(base: Match, plain: str, detail: str, limits: set[str]) -> Optional[str]:
-    if not all(word.isdigit() or word in _MILK_ROLES for word in detail.split()):
+    words = set(detail.split())
+    if not all(word.isdigit() or word in _MILK_ROLES for word in words):
         return None
     allowed = {base.food.key}
+    noted = {kind + "_milk" for kind in words & {"soy", "almond", "oat"}}
+    excluded = words & {"no", "without", "free"}
     if base.stand_in:
         named = {kind + "_milk" for kind in plain.split() if kind in ("soy", "almond", "oat")}
-        noted = {kind + "_milk" for kind in detail.split() if kind in ("soy", "almond", "oat")}
-        allowed = named or noted or allowed
-        if "only" in detail.split():
-            allowed &= noted
+        allowed = named or (noted if not excluded else set()) or allowed
+    if excluded:
+        allowed -= noted
+    elif words & {"only", "preferred"}:
+        allowed &= noted
     if "soy free" in limits:
         allowed.discard("soy_milk")
     if "nut free" in limits:
@@ -260,23 +294,9 @@ def choose(
             "calcium sulfate",
             "not drained",
             "drained but not pressed",
-        } and not set(detail.split()) <= {
-            "drained",
-            "pressed",
-            "crumbled",
-            "lightly",
-            "roughly",
-            "and",
-            "cut",
-            "into",
-            "cubes",
-            "diced",
-            "sliced",
-            "cubed",
-            "well",
-            "patted",
-            "dry",
-        }:
+        } and not only_cuts(
+            detail, {"drained", "pressed", "crumbled", "lightly", "well", "patted", "dry"}
+        ):
             return None
     elif key == "baking_powder" and detail == "sodium aluminum sulfate":
         selected = "baking_powder_sulfate"
@@ -297,11 +317,12 @@ def choose(
         return None
     if not selected or ("soy free" in limits and selected in _SOY):
         return None
-    conditional = detail in {
-        "use tamari if gluten free",
-        "use gluten free if necessary",
-    } or detail.startswith("can substitute with ")
-    if selected in _WHEAT and (
+    conditional = (
+        detail in _TAMARI_OPTION
+        or detail == "use gluten free if necessary"
+        or detail.startswith("can substitute with ")
+    )
+    if selected in _GLUTEN and (
         "gluten free" in limits or (_RESTRICTIONS["gluten free"].search(detail) and not conditional)
     ):
         return None

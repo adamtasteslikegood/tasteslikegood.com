@@ -188,8 +188,6 @@ def _refine(
             return None, 1, "sodium_variant"
         base = found
         break
-    if detail == "canned" and not base.food.preparation:
-        base = tables.match(f"canned {plain}") or base
     match = choose(tables, base, name, detail, unit, limits)
     if not match:
         return None, 1, "choice_unverified"

@@ -12,6 +12,19 @@ def qualifiers(name: str, notes: str) -> str:
     return normalise_name(" ".join(parts).replace("(", " ").replace(")", " "))
 
 
+_CUT_WORDS = set(
+    "peeled diced sliced chopped cubed cut minced halved quartered into and thinly finely "
+    "roughly coarsely uniform bite sized cubes pieces chunks fries slices strips".split()
+)
+_DIMENSION = re.compile(r"\b\d+(?: \d+)? (?:inch|inches|cm)\b")
+
+
+def only_cuts(detail: str, allowed: set[str]) -> bool:
+    """A cut or size does not change the measured food's preparation state."""
+    words = set(_DIMENSION.sub("", detail).split())
+    return words <= _CUT_WORDS | allowed
+
+
 _DRY = {
     "",
     "dry",
@@ -48,10 +61,7 @@ _DRAINED = {
     "rinsed and drained well",
     "drained and rinsed not cooked further",
     "drained and rinsed not dried",
-    "drained rinsed and chopped",
     "rinsed drained and patted very dry",
-    "drained and coarsely chopped",
-    "drained and roughly chopped",
 }
 _WHOLE = {
     "",
@@ -88,6 +98,32 @@ _COOKED_NOTES = {
 }
 
 
+def _drained(detail: str) -> bool:
+    return detail in _DRAINED or (
+        "drained" in detail.split() and only_cuts(detail, {"drained", "rinsed"})
+    )
+
+
+def _canned(
+    tables: Tables, base: Match, detail: str, unit: Unit
+) -> tuple[Optional[Match], float, Optional[str]]:
+    if detail in _WHOLE or only_cuts(detail, {"canned"}):
+        return base, 1, None
+    contents = detail.removeprefix("1 can ").removeprefix("canned ")
+    if not _drained(contents):
+        return None, 1, "state_negated"
+    food = base.food
+    if not food.drained_food:
+        return None, 1, "drained_weight"
+    share = 1.0
+    if unit.kind == "weight":
+        can_weight = detail.startswith("1 can ") or unit.name.startswith("can (")
+        if food.drained_share is None or not can_weight:
+            return None, 1, "drained_weight"
+        share = food.drained_share
+    return Match(tables.foods[food.drained_food], True), share, None
+
+
 def resolve_preparation(
     tables: Tables, base: Match, plain: str, detail: str, unit: Unit
 ) -> tuple[Optional[Match], float, Optional[str]]:
@@ -121,27 +157,19 @@ def resolve_preparation(
         if detail == "" or detail in _COOKED or detail in _COOKED_NOTES.get(food.key, set()):
             return base, 1, None
     elif state == "canned":
-        if detail in _WHOLE:
-            return base, 1, None
-        contents = detail.removeprefix("1 can ").removeprefix("canned ")
-        if contents in _DRAINED:
-            share = 1.0
-            if unit.kind == "weight":
-                can_weight = detail.startswith("1 can ") or unit.name.startswith("can (")
-                if food.drained_share is None or not can_weight:
-                    return None, 1, "drained_weight"
-                share = food.drained_share
-            if not food.drained_food:
-                return None, 1, "drained_weight"
-            return Match(tables.foods[food.drained_food], True), share, None
+        return _canned(tables, base, detail, unit)
     elif state == "drained" or portion == "drained":
         if portion == "drained" and detail in {"drained but not rinsed", "not chopped"}:
             return base, 1, None
-        if not detail or detail in _DRAINED:
+        if _drained(detail) or only_cuts(detail, set()):
             return base, 1, None
     elif state == "raw":
-        if not detail or detail in {"raw", "fresh", "peeled and cut into fries"}:
+        if only_cuts(detail.removesuffix(" optional for heat"), {"raw", "fresh"}):
             return base, 1, None
+        if "canned" in detail.split() and only_cuts(detail, {"canned"}):
+            canned = tables.match(f"canned {plain}")
+            if canned and canned.food.preparation == "canned":
+                return canned, 1, None
         if food.key == "pineapple" and plain in {"pineapple chunks", "pineapple"}:
             if detail in {"drained", "canned in juice drained", "canned drained"}:
                 return Match(tables.foods["pineapple_canned"], True), 1, None

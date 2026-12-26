@@ -204,6 +204,7 @@ def test_dry_package_and_borrowed_cup_weights_are_identifiable():
         {"tags": ["GF"]},
         {"name": "Wheat-free tofu tacos"},
         {"description": "A gluten-free dinner"},
+        {"description": "A gluten-free option for dinner."},
         {"name": "Tofu tacos (no wheat)"},
     ],
 )
@@ -234,8 +235,119 @@ def test_non_wheat_and_non_nut_choices_respect_the_permitted_branches():
 
 
 @pytest.mark.parametrize(
+    "name,notes,food",
+    [
+        ("Sweet potatoes", "peeled and cubed", "sweet_potato"),
+        ("Sweet potato", "diced", "sweet_potato"),
+        ("Pineapple", "diced", "pineapple"),
+        ("Yam", "peeled and cut into 1-inch chunks", "yam"),
+        ("Firm tofu", "drained and cut into 3/4-inch cubes", "tofu_firm"),
+        ("Sun-dried tomatoes packed in oil", "drained and chopped", "sun_dried_tomatoes_oil"),
+        ("Green chilies", "diced", "green_chili"),
+        ("Green chili", "finely minced, optional for heat", "green_chili"),
+        ("Green chilies", "canned, diced", "green_chiles_canned"),
+        ("Green chilies", "diced, canned", "green_chiles_canned"),
+        ("Canned green chilies", "finely chopped", "green_chiles_canned"),
+    ],
+)
+def test_cut_notes_preserve_the_measured_preparation(name, notes, food):
+    result = calculate(ingredient(name, 100, "g", notes))
+    assert result["status"] == "ok"
+    assert (result["lines"][0]["food"], result["lines"][0]["grams"]) == (food, 100)
+    if food == "green_chiles_canned":
+        assert result["per_serving"]["sodium_mg"] == 397
+
+
+@pytest.mark.parametrize("note", ["Use tamari if gluten-free", "Use tamari for gluten-free"])
+@pytest.mark.parametrize(
+    "name,food",
+    [
+        ("Soy sauce", "soy_sauce"),
+        ("Dark soy sauce", "dark_soy_sauce"),
+        ("Soy sauce or tamari", "soy_sauce_low_sodium"),
+    ],
+)
+def test_tamari_substitution_requires_the_dietary_condition(name, food, note):
+    line = ingredient(name, 1, "tbsp", note)
+    assert calculate(line)["lines"][0]["food"] == food
+    assert calculate(line, tags=["gluten-free"])["lines"][0]["food"] == "tamari_reduced"
+
+
+@pytest.mark.parametrize(
+    "name,notes,food",
+    [
+        ("Plant milk", "no oat", "soy_milk"),
+        ("Plant milk", "without oat", "soy_milk"),
+        ("Unsweetened oat or almond milk", "oat preferred", "oat_milk"),
+        ("Unsweetened oat or almond milk", "no almond", "oat_milk"),
+        ("Unsweetened oat or almond milk", "without oat", "almond_milk"),
+    ],
+)
+def test_milk_exclusions_and_preferences_are_not_extra_options(name, notes, food):
+    assert calculate(ingredient(name, notes=notes))["lines"][0]["food"] == food
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Easily made gluten-free by swapping the pasta.",
+        "Make it gluten-free with rice noodles.",
+        "This is not gluten-free.",
+        "A gluten-free option is to omit the pasta.",
+    ],
+)
+def test_conditional_prose_does_not_override_declared_diet(text):
+    line = ingredient("Soy sauce or tamari", 1, "tbsp")
+    assert calculate(line, description=text)["lines"][0]["food"] == "soy_sauce_low_sodium"
+    assert calculate(line, description=text, tags=["GF"])["lines"][0]["food"] == "tamari_reduced"
+
+
+@pytest.mark.parametrize(
+    "diet,names",
+    [
+        (
+            "gluten-free",
+            [
+                "Plain breadcrumbs",
+                "Burger buns",
+                "Couscous",
+                "Rye bread",
+                "Beer",
+                "Light beer",
+                "Non-alcoholic beer",
+                "Vegan deli slices",
+                "Vegan gnocchi",
+            ],
+        ),
+        (
+            "soy-free",
+            [
+                "Oil-based vegan mayo",
+                "Vegan ricotta",
+                "Vegan cream cheese",
+                "Vegan marshmallows",
+                "Vegan mini marshmallows",
+                "Vegan deli slices",
+                "Seitan",
+            ],
+        ),
+    ],
+)
+def test_declared_restrictions_reject_conflicting_or_unverified_products(diet, names):
+    for name in names:
+        line = ingredient(name, 100, "g")
+        assert calculate(line)["status"] == "ok", name
+        assert calculate(line, tags=[diet])["status"] == "skipped", name
+
+
+@pytest.mark.parametrize(
     "line",
     [
+        ingredient("Sweet potato", 100, "g", "peeled and cooked"),
+        ingredient("Green chilies", 100, "g", "canned or fresh, diced"),
+        ingredient("Canned green chilies", 100, "g", "diced, drained"),
+        ingredient("Firm tofu", 100, "g", "cut into 1-inch cubes and fried"),
+        ingredient("Oat milk", 1, "cup", "without oat"),
         ingredient("White rice", 100, "g", "dry, not rinsed or partially cooked"),
         ingredient("White rice", 100, "g", "dry, not rinsed, drained or cooked in advance"),
         ingredient("White rice", 100, "g", "aint cooked yet"),
