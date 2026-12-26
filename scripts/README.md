@@ -83,6 +83,46 @@ Failed: 0
 
 ---
 
+### 🍽️ Recipe cuisine report (KAN-423)
+
+`recipe_cuisine_report.py` lists the public recipes whose cuisine the metadata
+engine has not decided yet and exits 1 while any remain. `db` mode (default)
+reads the configured database; its docstring carries the equivalent SQL for
+Cloud SQL Studio, since production's database is reachable only from inside
+the VPC. `site <url>` reads a live site's sitemap and recipe pages from
+outside, which also makes the site queue the fill for the undecided recipes.
+
+### 🥗 Recipe nutrition (KAN-424)
+
+`build_nutrition_table.py` rebuilds `services/nutrition/data/fdc_foods.json`
+from the two pinned USDA FoodData Central downloads (SR Legacy 2018-04 and
+Foundation Foods 2026-10), keeping only the foods `ingredient_map.json` names.
+It verifies each zip's SHA-256 before reading it. `--cache <dir>` reuses
+downloaded zips; `--check` rebuilds in memory and exits 1 when the committed
+table differs. Run it after adding a food to the map.
+
+Approved product records are pinned separately in `branded_foods.json`.
+The Pacific Foods low-sodium broth label reports a 240 mL cup, not a gram
+weight, so the calculator uses its volume basis. `supplemental_foods.json`
+pins the CalorieKing aquafaba serving and cites the source URL.
+
+The cooking assumptions count 10% of a frying bath and none of the liquid or
+seasoning set aside for boiling or simmering. The affected ingredient lines
+disclose the assumption on the page.
+
+`RECIPE_NUTRITION_ENABLED` defaults off. Set it to `true` locally and restart
+Flask to enable per-serving nutrition. Publication then stores the result,
+and page reads repair missing or stale results. With the switch off, existing
+rows stay dormant and recipe pages omit nutrition, including in JSON-LD.
+
+`recipe_nutrition_report.py` lists which public recipes could show nutrition
+and every reason the others would be skipped. `db` reads the configured
+database. `db --write` also stores results and refuses to run with nutrition
+off. Read-only reports work either way. `site <url>` reads a live site's
+sitemap and public recipe API and computes with this checkout's tables. `dir <path>`
+does the same over saved `<slug>.json` files. It exits 0 whenever the report
+ran: a skipped recipe is a finding, not a failure.
+
 ## Adding New Scripts
 
 When adding utility scripts to this directory:

@@ -55,7 +55,18 @@ REDIS_URL = _VALKEY.redis_url
 
 # Default Model Configuration
 DEFAULT_MODEL = os.getenv("GEMINI_DEFAULT_MODEL") or "gemini-3.8-flash"
-IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL") or "gemini-nano-banana-3"
+
+
+def _resolve_image_model() -> str:
+    if override := os.getenv("GEMINI_IMAGE_MODEL"):
+        return override
+    # KAN-581 preview. Local Flask runs normally leave FLASK_ENV unset.
+    if os.getenv("FLASK_ENV", "development") in {"development", "dev", "staging"}:
+        return "gemini-nano-banana-3"
+    return "gemini-nano-banana-2.1"
+
+
+IMAGE_MODEL = _resolve_image_model()
 
 
 def _env_switch(name: str, default: bool) -> bool:
@@ -80,6 +91,8 @@ AGENT_TOOLS_GENERATE_IMAGE = _env_switch("AGENT_TOOLS_GENERATE_IMAGE", False)
 # Markdown for agents (KAN-397): a GET for /r/<slug>, /browse or a hub that
 # sends Accept: text/markdown gets the page as Markdown. Off serves HTML only.
 MARKDOWN_FOR_AGENTS = _env_switch("MARKDOWN_FOR_AGENTS", True)
+
+RECIPE_NUTRITION_ENABLED = _env_switch("RECIPE_NUTRITION_ENABLED", False)
 
 # Request body ceiling (KAN-408). Express caps proxied bodies at 1 MB and
 # answers 413 for both declared and chunked bodies; this is Flask's backstop.
