@@ -244,6 +244,8 @@ def test_non_wheat_and_non_nut_choices_respect_the_permitted_branches():
         ("Firm tofu", "drained and cut into 3/4-inch cubes", "tofu_firm"),
         ("Sun-dried tomatoes packed in oil", "drained and chopped", "sun_dried_tomatoes_oil"),
         ("Green chilies", "diced", "green_chili"),
+        ("Green chilies", "seeded and minced", "green_chili"),
+        ("Green chilies", "stemmed, seeded and cut in half", "green_chili"),
         ("Green chili", "finely minced, optional for heat", "green_chili"),
         ("Green chilies", "canned, diced", "green_chiles_canned"),
         ("Green chilies", "diced, canned", "green_chiles_canned"),
@@ -256,6 +258,49 @@ def test_cut_notes_preserve_the_measured_preparation(name, notes, food):
     assert (result["lines"][0]["food"], result["lines"][0]["grams"]) == (food, 100)
     if food == "green_chiles_canned":
         assert result["per_serving"]["sodium_mg"] == 397
+
+
+@pytest.mark.parametrize(
+    "line,food,grams",
+    [
+        (ingredient("Sweet potatoes", 2, "qty", "medium, peeled and cubed"), "sweet_potato", 260),
+        (
+            ingredient("Chickpeas", 1, "can", "drained, rinsed, and patted dry"),
+            "chickpeas_drained",
+            254,
+        ),
+        (
+            ingredient("Chickpeas", 1, "can", "15 oz, drained and rinsed"),
+            "chickpeas_drained",
+            241.113,
+        ),
+        (
+            ingredient("Chickpeas", 1, "can", "14.5 oz, drained"),
+            "chickpeas_drained",
+            round(14.5 * 28.349523125 * 0.567, 3),
+        ),
+        (ingredient("Chickpeas", 2, "cans (400 g)", "drained"), "chickpeas_drained", 453.6),
+        (ingredient("Black beans", notes="cooked"), "black_beans_cooked", 172),
+        (ingredient("Dill pickles", notes="thinly sliced"), "dill_pickles_sliced", 155),
+        (ingredient("Dill pickles", notes="finely diced"), "dill_pickles", 143),
+        (ingredient("Vegan butter", 1, "tbsp", "cold, cubed"), "vegan_butter", 14),
+        (ingredient("Soy milk", notes="chilled"), "soy_milk", 243),
+        (ingredient("Almond milk", notes="lukewarm"), "almond_milk", 262),
+        (ingredient("Olive oil spray", 1, "can", "4 oz, for baking"), "olive_oil", 2.25),
+        (ingredient("Olive oil spray", 1, "can (4 oz)", "for baking"), "olive_oil", 2.25),
+    ],
+)
+def test_preparation_preserves_the_verified_portion(line, food, grams):
+    result = calculate(line)
+    assert result["status"] == "ok"
+    assert (result["lines"][0]["food"], result["lines"][0]["grams"]) == (food, grams)
+
+
+@pytest.mark.parametrize("unit", ["can (4 oz)", "cans (4 oz)", "tin (4 oz)"])
+def test_can_weight_selects_the_canned_food_without_a_note(unit):
+    result = calculate(ingredient("Green chilies", 1, unit))
+    assert result["lines"][0]["food"] == "green_chiles_canned"
+    assert result["per_serving"]["sodium_mg"] == round(4 * 28.349523125 * 3.97, 4)
 
 
 @pytest.mark.parametrize("note", ["Use tamari if gluten-free", "Use tamari for gluten-free"])
@@ -294,6 +339,9 @@ def test_milk_exclusions_and_preferences_are_not_extra_options(name, notes, food
         "Make it gluten-free with rice noodles.",
         "This is not gluten-free.",
         "A gluten-free option is to omit the pasta.",
+        "Can easily be made gluten-free.",
+        "Can be adapted to be gluten-free.",
+        "For a gluten-free version, use rice noodles.",
     ],
 )
 def test_conditional_prose_does_not_override_declared_diet(text):
@@ -317,6 +365,8 @@ def test_conditional_prose_does_not_override_declared_diet(text):
                 "Non-alcoholic beer",
                 "Vegan deli slices",
                 "Vegan gnocchi",
+                "Vegan sausage",
+                "Vegan hot dogs",
             ],
         ),
         (
@@ -329,6 +379,11 @@ def test_conditional_prose_does_not_override_declared_diet(text):
                 "Vegan mini marshmallows",
                 "Vegan deli slices",
                 "Seitan",
+                "Vegan sausage",
+                "Vegan hot dogs",
+                "Vegan sour cream",
+                "Vegetable shortening",
+                "Semisweet chocolate chips",
             ],
         ),
     ],
@@ -344,6 +399,7 @@ def test_declared_restrictions_reject_conflicting_or_unverified_products(diet, n
     "line",
     [
         ingredient("Sweet potato", 100, "g", "peeled and cooked"),
+        ingredient("Sweet potato", 100, "g", "half"),
         ingredient("Green chilies", 100, "g", "canned or fresh, diced"),
         ingredient("Canned green chilies", 100, "g", "diced, drained"),
         ingredient("Firm tofu", 100, "g", "cut into 1-inch cubes and fried"),
@@ -374,6 +430,17 @@ def test_declared_restrictions_reject_conflicting_or_unverified_products(diet, n
         ingredient("Caper brine", 1, "tsp"),
         ingredient("Capers", 1, "tbsp", "not drained, include brine"),
         ingredient("Canned pineapple chunks", notes="in heavy syrup"),
+        ingredient("Canned pineapple chunks", 1, "can (20 oz)"),
+        ingredient("Pineapple", 1, "can (20 oz)"),
+        ingredient("Pineapple chunks", 1, "can (20 oz)", "drained"),
+        ingredient("Capers", 1, "can (4 oz)"),
+        ingredient("Green chilies", 1, "can (4 oz)", "fresh"),
+        ingredient("Green chilies", 1, "can (0 oz)"),
+        ingredient("Sun-dried tomatoes packed in oil", 1, "can (12 oz)", "drained"),
+        ingredient("Black beans", 1, "can (15 oz)", "cooked"),
+        ingredient("Chickpeas", 1, "can", "15 oz, not drained and rinsed"),
+        ingredient("Chickpeas", 1, "can", "drained and rinsed or dry"),
+        ingredient("Dill pickles", notes="thinly sliced or diced"),
         ingredient("Lasagna noodles", 12, "qty", "oven-ready or pre-boiled according to package"),
         ingredient("Wheat lo mein noodles", 8, "oz", "or any Asian wheat/rice noodles of choice"),
         ingredient("Full-fat coconut cream", notes="chilled solid part only"),

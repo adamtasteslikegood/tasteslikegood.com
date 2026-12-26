@@ -13,15 +13,16 @@ def qualifiers(name: str, notes: str) -> str:
 
 
 _CUT_WORDS = set(
-    "peeled diced sliced chopped cubed cut minced halved quartered into and thinly finely "
-    "roughly coarsely uniform bite sized cubes pieces chunks fries slices strips".split()
+    "peeled seeded stemmed diced sliced chopped cubed cut minced grated shredded halved "
+    "quartered into and thinly finely roughly coarsely uniform bite sized small "
+    "medium large size cubes pieces chunks fries slices strips dice".split()
 )
 _DIMENSION = re.compile(r"\b\d+(?: \d+)? (?:inch|inches|cm)\b")
 
 
 def only_cuts(detail: str, allowed: set[str]) -> bool:
     """A cut or size does not change the measured food's preparation state."""
-    words = set(_DIMENSION.sub("", detail).split())
+    words = set(_DIMENSION.sub("", detail.replace("cut in half", "halved")).split())
     return words <= _CUT_WORDS | allowed
 
 
@@ -100,7 +101,8 @@ _COOKED_NOTES = {
 
 def _drained(detail: str) -> bool:
     return detail in _DRAINED or (
-        "drained" in detail.split() and only_cuts(detail, {"drained", "rinsed"})
+        "drained" in detail.split()
+        and only_cuts(detail.removesuffix(" patted dry"), {"drained", "rinsed"})
     )
 
 
@@ -117,11 +119,28 @@ def _canned(
         return None, 1, "drained_weight"
     share = 1.0
     if unit.kind == "weight":
-        can_weight = detail.startswith("1 can ") or unit.name.startswith("can (")
+        can_weight = detail.startswith("1 can ") or unit.is_can
         if food.drained_share is None or not can_weight:
             return None, 1, "drained_weight"
         share = food.drained_share
     return Match(tables.foods[food.drained_food], True), share, None
+
+
+def _raw(
+    tables: Tables, base: Match, plain: str, detail: str, unit: Unit
+) -> tuple[Optional[Match], float, Optional[str]]:
+    if unit.is_can or "canned" in detail.split():
+        canned = tables.match(f"canned {plain}")
+        if canned and canned.food.canned:
+            return _canned(tables, canned, detail, unit)
+    if unit.is_can:
+        return None, 1, "portion_unverified"
+    if only_cuts(detail.removesuffix(" optional for heat"), {"raw", "fresh"}):
+        return base, 1, None
+    if base.food.key == "pineapple" and plain in {"pineapple chunks", "pineapple"}:
+        if detail in {"drained", "canned in juice drained", "canned drained"}:
+            return Match(tables.foods["pineapple_canned"], True), 1, None
+    return None, 1, "state_negated"
 
 
 def resolve_preparation(
@@ -131,6 +150,10 @@ def resolve_preparation(
     food = base.food
     state = food.preparation
     portion = food.portion_state.get(unit.kind)
+    if unit.is_can and (
+        state in {"drained", "dry", "cooked"} or "drained" in food.portion_state.values()
+    ):
+        return None, 1, "portion_unverified"
     if portion == "oven_ready" and "oven ready" not in plain and detail != "oven ready":
         return None, 1, "portion_unverified"
     if state == "dry":
@@ -157,6 +180,10 @@ def resolve_preparation(
         if detail == "" or detail in _COOKED or detail in _COOKED_NOTES.get(food.key, set()):
             return base, 1, None
     elif state == "canned":
+        if base.stand_in and not unit.is_can and detail in _COOKED:
+            cooked = tables.match(f"cooked {plain}")
+            if cooked and cooked.food.preparation == "cooked":
+                return cooked, 1, None
         return _canned(tables, base, detail, unit)
     elif state == "drained" or portion == "drained":
         if portion == "drained" and detail in {"drained but not rinsed", "not chopped"}:
@@ -164,15 +191,7 @@ def resolve_preparation(
         if _drained(detail) or only_cuts(detail, set()):
             return base, 1, None
     elif state == "raw":
-        if only_cuts(detail.removesuffix(" optional for heat"), {"raw", "fresh"}):
-            return base, 1, None
-        if "canned" in detail.split() and only_cuts(detail, {"canned"}):
-            canned = tables.match(f"canned {plain}")
-            if canned and canned.food.preparation == "canned":
-                return canned, 1, None
-        if food.key == "pineapple" and plain in {"pineapple chunks", "pineapple"}:
-            if detail in {"drained", "canned in juice drained", "canned drained"}:
-                return Match(tables.foods["pineapple_canned"], True), 1, None
+        return _raw(tables, base, plain, detail, unit)
     else:
         return base, 1, None
     return None, 1, "state_negated"

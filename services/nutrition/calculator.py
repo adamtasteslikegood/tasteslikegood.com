@@ -209,6 +209,16 @@ def _count_unit(tables: Tables, food: Food, unit: Unit, name: str, notes: str) -
     return unit
 
 
+def _measured_unit(tables: Tables, raw_unit: Any, notes: str) -> tuple[Optional[Unit], str]:
+    """A can may state its net weight in the unit or at the start of the notes."""
+    unit = tables.unit(raw_unit if raw_unit is not None else "")
+    if unit and unit.name == "can" and notes:
+        size, _, rest = notes.partition(",")
+        if weighed := tables.unit(f"can ({size.strip()})"):
+            return weighed, rest.strip()
+    return unit, notes
+
+
 def _portion_basis(food: Food, unit: Unit) -> Optional[str]:
     if unit.kind == "count":
         return food.portions_from.get(unit.name)
@@ -237,14 +247,14 @@ def _line(
     if amount is None:
         return None, _skip("amount_unparseable", name, repr(ingredient.get("amount")))
     raw_unit = ingredient.get("units", "")
-    unit = tables.unit(raw_unit if raw_unit is not None else "")
+    unit, notes = _measured_unit(tables, raw_unit, notes)
     if unit is None:
         return None, _skip("unit_unknown", name, str(raw_unit))
     match, share, problem = _refine(tables, name, notes, base, unit, limits)
     if match is None:
         return None, _skip(problem or "ingredient_unmatched", name)
     food = match.food
-    if unit.kind == "count":
+    if unit.kind == "count" or unit.is_can:
         unit = _count_unit(tables, food, unit, name, notes)
     id_key = "source_id" if food.data_type == "supplemental" else "fdc_id"
     line: dict[str, Any] = {"name": name, "food": food.key, id_key: food.fdc_id}

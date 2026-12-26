@@ -17,6 +17,7 @@ recipe emits no nutrition.
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -77,6 +78,10 @@ class Unit:
     kind: str  # "weight", "volume", "count" or "vague"
     name: str
     factor: float = 0.0  # grams for a weight, millilitres for a volume
+
+    @property
+    def is_can(self) -> bool:
+        return self.name.partition(" ")[0] in {"can", "cans", "tin", "tins"}
 
 
 @dataclass(frozen=True)
@@ -148,7 +153,9 @@ class Tables:
             stated = _STATED_WEIGHT.match(cleaned)
             weight = self.units.get(stated.group(2)) if stated else None
             if stated and weight is not None and weight.kind == "weight":
-                return Unit("weight", cleaned, float(stated.group(1)) * weight.factor)
+                factor = float(stated.group(1)) * weight.factor
+                if math.isfinite(factor) and factor > 0:
+                    return Unit("weight", cleaned, factor)
         return unit
 
     def normalise(self, name: Any) -> str:

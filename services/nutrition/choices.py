@@ -27,6 +27,8 @@ _GLUTEN = {
     "beer_light",
     "na_beer",
     "vegan_deli_slices",
+    "meatless_sausage",
+    "meatless_frankfurter",
     "gnocchi",
     "white_bread",
     "white_bread_trimmed",
@@ -51,6 +53,11 @@ _SOY = SAUCES | {
     "vegan_marshmallows",
     "vegan_mini_marshmallows",
     "vegan_deli_slices",
+    "meatless_sausage",
+    "meatless_frankfurter",
+    "sour_cream_imitation",
+    "shortening",
+    "chocolate_chips",
     "seitan",
     "soy_milk",
     "tofu_firm",
@@ -90,7 +97,7 @@ _MILK_ROLES = set(
     "almond oat soy milk plain unsweetened non dairy e g or and any such as like only preferred "
     "works well yields a creamier texture at room temperature warm about f for the batter gravy "
     "used vegan buttermilk dredge potatoes divided cup cups breading waffle "
-    "nut free without no of choice".split()
+    "nut free without no of choice cold chilled hot lukewarm warmed".split()
 )
 _BREAD = {"white_bread", "sourdough_bread", "whole_wheat_bread"}
 _BREAD_OPTIONS = set(
@@ -130,7 +137,6 @@ _NOTES = {
         "can substitute with plain unsweetened vegan yogurt",
     },
     "brown_sugar": {"packed", "lightly packed", "firmly packed"},
-    "dill_pickles": {"chopped", "diced", "finely chopped"},
     "sweet_relish": {"sweet", "sweet pickle relish"},
     "dark_chocolate_chips": {"melted", "70% cacao", "optional", "optional for extra richness"},
     "taco_shells": {"use as preferred for tacos or burritos", "warmed", "baked", "corn"},
@@ -155,6 +161,16 @@ _NOTES = {
 }
 
 
+def _affirmative(description: str, match: re.Match[str]) -> bool:
+    before = description[: match.start()]
+    after = description[match.end() :]
+    if before.endswith(("for a ", "for an ")) and after.startswith((" version ", " variation ")):
+        return False
+    return not before.endswith(
+        ("not ", "isn't ", "make it ", "make this ", "be made ", "easily made ", "adapted to be ")
+    ) and not after.startswith((" option is to ", " if ", " by swapping "))
+
+
 def restrictions(data: Mapping[str, Any]) -> set[str]:
     """Only dietary flags, not unrelated changes to prose, affect the cache key."""
 
@@ -166,11 +182,7 @@ def restrictions(data: Mapping[str, Any]) -> set[str]:
     limits = set()
     for key, pattern in _RESTRICTIONS.items():
         if pattern.search(labels) or any(
-            not description[: m.start()].endswith(
-                ("not ", "isn't ", "make it ", "make this ", "can be made ", "easily made ")
-            )
-            and not description[m.end() :].startswith((" option is to ", " if ", " by swapping "))
-            for m in pattern.finditer(description)
+            _affirmative(description, m) for m in pattern.finditer(description)
         ):
             limits.add(key)
     return limits
@@ -247,6 +259,15 @@ def _bread(base: Match, detail: str) -> Optional[str]:
     return key
 
 
+def _pickles(name: str, detail: str, unit: Unit) -> Optional[str]:
+    words = set(detail.split())
+    if words - {"thinly", "finely", "roughly", "coarsely", "sliced", "chopped", "diced"}:
+        return None
+    if "sliced" in words or unit.name == "slice" or "sliced" in normalise_name(name).split():
+        return None if words & {"chopped", "diced"} else "dill_pickles_sliced"
+    return "dill_pickles"
+
+
 def _oil(key: str, plain: str, detail: str) -> Optional[str]:
     words = set(detail.split())
     if plain == "soybean oil":
@@ -302,11 +323,8 @@ def choose(
         selected = "baking_powder_sulfate"
     elif key == "brown_sugar" and detail in {"unpacked", "loose", "not packed"}:
         selected = None if "packed" in plain.split() else "brown_sugar_loose"
-    elif key == "dill_pickles" and (
-        detail == "sliced"
-        or (not detail and (unit.name == "slice" or "sliced" in normalise_name(name).split()))
-    ):
-        selected = "dill_pickles_sliced"
+    elif key == "dill_pickles":
+        selected = _pickles(name, detail, unit)
     elif key in _BREAD:
         selected = _bread(base, detail)
     elif key in {"vegetable_oil", "canola_oil"} and detail:
@@ -314,7 +332,8 @@ def choose(
     elif key == "capers" and "brine" in detail.split():
         return None
     elif detail and key in _NOTES and detail not in _NOTES[key]:
-        return None
+        if key != "vegan_butter" or not only_cuts(detail, {"cold", "chilled", "softened"}):
+            return None
     if not selected or ("soy free" in limits and selected in _SOY):
         return None
     conditional = (
