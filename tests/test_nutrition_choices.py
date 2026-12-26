@@ -8,15 +8,14 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from services.nutrition.calculator import compute  # noqa: E402
-from services.nutrition.tables import DATA_DIR, load_tables  # noqa: E402
-
 
 def ingredient(name, amount=1, units="cup", notes=""):
     return {"name": name, "amount": amount, "units": units, "notes": notes}
 
 
 def calculate(*lines, servings=1, **attrs):
+    from services.nutrition.calculator import compute
+
     return compute({"servings": servings, "ingredients": {"main": list(lines)}, **attrs})
 
 
@@ -35,6 +34,8 @@ def calculate(*lines, servings=1, **attrs):
     ],
 )
 def test_new_labels_match_the_product_serving(food, gtin, record, amount, units, expected):
+    from services.nutrition.tables import DATA_DIR, load_tables
+
     source = json.loads((DATA_DIR / "branded_foods.json").read_text())["foods"][record]
     assert source["gtin"] == gtin
     tables = load_tables()
