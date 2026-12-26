@@ -44,6 +44,8 @@ NUTRIENTS = (
     "sodium_mg",
 )
 FOOD_GROUPS = frozenset({"salt", "oil", "herb_or_spice"})
+PREPARATIONS = frozenset({"dry", "cooked", "raw", "canned", "drained"})
+PORTION_STATES = {"volume": "drained", "count": "oven_ready"}
 
 _PARENTHESES = re.compile(r"\([^)]*\)")
 _NOT_WORD = re.compile(r"[^a-z0-9&'%]+")
@@ -93,16 +95,18 @@ class Food:
     portions: Mapping[str, float]
     portions_from: Mapping[str, str]
     product: Optional[str] = None
-    # A dry staple (lentils, rice, pasta): a line that says "cooked" is not this food.
-    dry: bool = False
-    # Canned in liquid that is poured away: a drained line is not the listed weight.
-    canned: bool = False
+    preparation: Optional[str] = None
+    portion_state: Mapping[str, str] = field(default_factory=dict)
     # The drained food's key, and the share of a listed can weight that is eaten
     # (None when no source states it: a drained line by weight then has no answer).
     drained_food: Optional[str] = None
     drained_share: Optional[float] = None
     per_100ml: Optional[Mapping[str, float]] = None
     cup_ml: Optional[float] = None
+
+    @property
+    def canned(self) -> bool:
+        return self.preparation == "canned"
 
 
 @dataclass(frozen=True)
@@ -264,6 +268,13 @@ def _food(
     group = spec.get("group")
     if group is not None and group not in FOOD_GROUPS:
         raise TableError(f"{key}: unknown group {group!r}")
+    state = spec.get("preparation")
+    portion_state = spec.get("portion_state", {})
+    if state is not None and state not in PREPARATIONS:
+        raise TableError(f"{key}: unknown preparation {state!r}")
+    for kind, basis in portion_state.items():
+        if kind not in PORTION_STATES or basis != PORTION_STATES[kind]:
+            raise TableError(f"{key}: unknown portion preparation {kind!r}: {basis!r}")
     per_ml = record.get("per_100ml")
     per_g = record.get("per_100g", {})
     nutrients = per_ml if per_ml is not None else per_g
@@ -305,8 +316,8 @@ def _food(
         portions=portions,
         portions_from=portions_from,
         product=record.get("product"),
-        dry=bool(spec.get("dry")),
-        canned=bool(spec.get("canned")),
+        preparation=state,
+        portion_state=portion_state,
         drained_food=(spec.get("drained") or {}).get("food"),
         drained_share=(spec.get("drained") or {}).get("share"),
         per_100ml=per_ml,
@@ -348,7 +359,12 @@ def load_tables() -> Tables:
         if food.drained_food is None:
             continue
         share = food.drained_share
-        if food.drained_food not in foods or (share is not None and not 0 < share <= 1):
+        if (
+            not food.canned
+            or food.drained_food not in foods
+            or foods[food.drained_food].preparation != "drained"
+            or (share is not None and not 0 < share <= 1)
+        ):
             raise TableError(f"{food.key}: drained form {food.drained_food!r} is not declared")
     not_food = frozenset(normalise_name(n, ignored) for n in ingredient_map.get("not_food", []))
     if not_food & names.keys():

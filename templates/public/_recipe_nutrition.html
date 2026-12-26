@@ -5,6 +5,7 @@
     <div class="public-recipe-panel">
     <header class="public-recipe-panel-header">
         <h2 id="nutrition-heading">Nutrition per serving</h2>
+        <span>Based on {{ nutrition.servings }} {{ "serving" if nutrition.servings == 1 else "servings" }}</span>
     </header>
     <div class="public-recipe-panel-body">
         <ul class="public-nutrition-facts">
@@ -12,28 +13,68 @@
             <li><span>{{ label }}</span> <strong>{{ amount }}</strong></li>
             {% endfor %}
         </ul>
-        <p class="public-nutrition-source">
-            Computed on {{ nutrition.computed_on }} from the ingredients as listed, divided by
-            {{ nutrition.servings }} {{ "serving" if nutrition.servings == 1 else "servings" }}.
-            Source: {{ nutrition.sources | join("; ") }}. These are calculated figures, not a
-            laboratory analysis.
-        </p>
-        {% if nutrition.stand_ins or nutrition.brands or nutrition.line_notes %}
-        <ul class="public-nutrition-notes">
-            {% for text in nutrition.stand_ins %}
-            <li>{{ text }}</li>
-            {% endfor %}
-            {% if nutrition.line_notes %}
-            <li>* A starred ingredient says how its amount was handled in the nutrition figures.</li>
+        <div class="public-nutrition-assumptions">
+            <h3>For nutrition only</h3>
+            <p>These estimates use one version of the recipe. The ingredients and method above are unchanged.</p>
+            {% if nutrition.stand_ins or nutrition.line_notes %}
+            <ul class="public-nutrition-notes">
+                {% for text in nutrition.stand_ins %}
+                <li>{{ text }}</li>
+                {% endfor %}
+                {% if nutrition.line_notes %}
+                <li>* A starred ingredient says how its amount was handled in the nutrition figures.</li>
+                {% endif %}
+            </ul>
             {% endif %}
+            {% if nutrition.partial %}
+            <p>Only nutrients with a value for every counted ingredient are shown.</p>
+            {% endif %}
+            {% if nutrition.brands %}<p>{{ nutrition.brand_note }}</p>{% endif %}
+        </div>
+        <details class="public-nutrition-comparison">
+            <summary>Compare ingredients and amounts</summary>
+            <table>
+                <caption>Amounts for the whole recipe, before dividing into servings</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">In the recipe</th>
+                        <th scope="col">Used for nutrition</th>
+                    </tr>
+                </thead>
+                {% for group, lines in nutrition.comparisons.items() %}
+                <tbody>
+                    {% if group %}
+                    <tr><th scope="rowgroup" colspan="2">{{ group }}</th></tr>
+                    {% endif %}
+                    {% for line in lines %}
+                    <tr>
+                        <th scope="row">{{ line.original }}</th>
+                        <td>
+                            {% if line.amount %}
+                            <strong>{{ line.amount }}</strong> {{ line.label }}
+                            {% if line.product %}<small>{{ line.product }}</small>{% endif %}
+                            {% if line.portion %}<small>{{ line.portion }}</small>{% endif %}
+                            {% if line.fdc_id %}<small>USDA #{{ line.fdc_id }}</small>{% endif %}
+                            {% else %}
+                            <strong>Not counted</strong>
+                            {% endif %}
+                            {% if line.note %}<small>* {{ line.note }}</small>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% endfor %}
+            </table>
+            <p class="public-nutrition-source">
+                Computed on {{ nutrition.computed_on }} from the ingredients as listed, divided by
+                {{ nutrition.servings }} {{ "serving" if nutrition.servings == 1 else "servings" }}.
+                Source: {{ nutrition.sources | join("; ") }}. These are calculated figures, not a
+                laboratory analysis.
+            </p>
             {% if nutrition.brands %}
-            <li>
-                Figures from a product label: {{ nutrition.brands | join("; ") }}.
-                {{ nutrition.brand_note }}
-            </li>
+            <p class="public-nutrition-source">Figures from a product label: {{ nutrition.brands | join("; ") }}.</p>
             {% endif %}
-        </ul>
-        {% endif %}
+        </details>
     </div>
     </div>
 </section>

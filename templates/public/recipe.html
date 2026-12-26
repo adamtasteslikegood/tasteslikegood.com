@@ -148,6 +148,9 @@
         <section class="public-recipe-panel public-recipe-ingredients">
             <header class="public-recipe-panel-header">
                 <h2>Ingredients</h2>
+                {% if nutrition %}
+                <a class="public-calculation-link" href="#nutrition">See what the nutrition estimate counts</a>
+                {% endif %}
             </header>
             <div class="public-recipe-panel-body">
                 {% for group_name, group in ingredient_groups %}

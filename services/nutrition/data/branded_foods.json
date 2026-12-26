@@ -1,5 +1,5 @@
 {
- "about": "FoodData Central Branded records pinned by hand (KAN-424): label data from the manufacturer, committed here instead of the 3 GB Branded download. Values are per 100 g as FoodData Central publishes them (each record read from fdc.nal.usda.gov on 2026-12-06). Each brand was picked by Adam on KAN-424. A brand is named only as the source of the nutrition figures; it is not endorsed or required.",
+ "about": "FoodData Central Branded records pinned for nutrition calculations (KAN-424). Adam's original selections are unchanged. Additional calculation-only labels are from the 2026-10-29 Branded CSV, SHA-256 17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7. Amounts are per 100 g or per 100 ml as published, not per serving. No brand is endorsed or required.",
  "licence": "CC0 1.0 Universal",
  "foods": {
   "2486564": {
@@ -334,6 +334,226 @@
     "fiber_g": 0.4,
     "sugars_g": 0.42,
     "sodium_mg": 50
+   },
+   "portions": [],
+   "cup_ml": 240
+  },
+  "2280188": {
+   "description": "PLAIN PANKO BREAD CRUMBS, PLAIN PANKO",
+   "data_type": "branded",
+   "brand": "Jason",
+   "brand_owner": "Jason Dairy Products Co Inc",
+   "product": "Jason Plain Panko Bread Crumbs",
+   "gtin": "041198004012",
+   "published": "2022-05-23",
+   "label_serving": "1/2 Cup (32 g)",
+   "per_100g": {
+    "kcal": 344.0,
+    "protein_g": 9.38,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 75.0,
+    "fiber_g": 3.1,
+    "sugars_g": 3.12,
+    "sodium_mg": 156.0
+   },
+   "portions": [
+    {
+     "label": "0.5 cup",
+     "g": 32.0
+    }
+   ]
+  },
+  "2545334": {
+   "description": "TAMARI REDUCED SODIUM GLUTEN FREE SOY SAUCE, TAMARI",
+   "data_type": "branded",
+   "brand": "San-J",
+   "brand_owner": "San-J International, Inc.",
+   "product": "San-J Reduced Sodium Gluten Free Tamari",
+   "gtin": "075810023358",
+   "published": "2023-05-25",
+   "label_serving": "1 Tbsp (17 g)",
+   "per_100g": {
+    "kcal": 88.0,
+    "protein_g": 11.76,
+    "fat_g": 0.0,
+    "carbohydrate_g": 5.88,
+    "sodium_mg": 4176.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 17.0
+    }
+   ]
+  },
+  "2570036": {
+   "description": "PEARL COUSCOUS TOASTED ISRAELI-STYLE PASTA",
+   "data_type": "branded",
+   "brand": "RiceSelect",
+   "brand_owner": "Riviana Foods Inc.",
+   "product": "RiceSelect Pearl Couscous (toasted Israeli-style pasta)",
+   "gtin": "0074401704232",
+   "published": "2023-06-29",
+   "label_serving": "1/4 cup (56g) (56 g)",
+   "per_100g": {
+    "kcal": 357.0,
+    "protein_g": 12.5,
+    "fat_g": 0.89,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 73.21,
+    "fiber_g": 7.1,
+    "sugars_g": 1.79,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "0.25 cup",
+     "g": 56.0
+    }
+   ]
+  },
+  "2180075": {
+   "description": "DARK 70% CACAO CHOCOLATE CHIPS, DARK",
+   "data_type": "branded",
+   "brand": "Heinen's",
+   "brand_owner": "Rafael Padilla & Cia S. En C.",
+   "product": "Heinen's Dark 70% Cacao Chocolate Chips",
+   "gtin": "020601418318",
+   "published": "2021-10-28",
+   "label_serving": "1 Tbsp (14 g)",
+   "per_100g": {
+    "kcal": 571.0,
+    "protein_g": 7.14,
+    "fat_g": 35.71,
+    "saturated_fat_g": 25.0,
+    "carbohydrate_g": 50.0,
+    "fiber_g": 0.0,
+    "sugars_g": 28.57,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "1 tbsp",
+     "g": 14.0
+    }
+   ]
+  },
+  "2616316": {
+   "description": "NATURAL HICKORY ORIGINAL RECIPE LIQUID SMOKE",
+   "data_type": "branded",
+   "brand": "Colgin",
+   "brand_owner": "Richard E Colgin Co Inc",
+   "product": "Colgin Natural Hickory Original Recipe Liquid Smoke",
+   "gtin": "0071053000019",
+   "published": "2023-08-31",
+   "label_serving": "1 tsp. (4.5g) (4.5 g)",
+   "per_100g": {
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 0.0,
+    "fiber_g": 0.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 222.0
+   },
+   "portions": [
+    {
+     "label": "1 tsp",
+     "g": 4.5
+    }
+   ]
+  },
+  "2635234": {
+   "description": "POPCORN KERNELS, RAINBOW MIX, PINK BLOSSOM, AUTUMN BLAZE, CRIMSON RED, PREMIUM BLUE, TENDER WHITE",
+   "data_type": "branded",
+   "brand": "Wondershop",
+   "brand_owner": "Target Stores",
+   "product": "Wondershop Rainbow Mix Popcorn Kernels",
+   "gtin": "085239055168",
+   "published": "2023-09-14",
+   "label_serving": "2 Tbsp unpopped (30 g)",
+   "per_100g": {
+    "kcal": 367.0,
+    "protein_g": 10.0,
+    "fat_g": 5.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 73.33,
+    "fiber_g": 20.0,
+    "sugars_g": 0.0,
+    "sodium_mg": 0.0
+   },
+   "portions": [
+    {
+     "label": "2 tbsp unpopped",
+     "g": 30.0
+    }
+   ]
+  },
+  "2028225": {
+   "description": "WAN JA SHAN, VEGETARIAN MUSHROOM OYSTER SAUCE",
+   "data_type": "branded",
+   "brand": "Wan Ja Shan",
+   "brand_owner": "Mandarin Soy Sauce Inc",
+   "product": "Wan Ja Shan Vegetarian Mushroom Oyster Sauce",
+   "gtin": "074261040105",
+   "published": "2021-10-28",
+   "label_serving": "2 tsp (10 g)",
+   "per_100g": {
+    "kcal": 136.0,
+    "protein_g": 5.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 29.0,
+    "fiber_g": 0.0,
+    "sugars_g": 23.0,
+    "sodium_mg": 3300.0
+   },
+   "portions": [
+    {
+     "label": "2 tsp",
+     "g": 10.0
+    }
+   ]
+  },
+  "1875429": {
+   "description": "ORGANIC VEGAN WORCESTERSHIRE SAUCE BIOLOGIQUE",
+   "data_type": "branded",
+   "brand": "The Wizard's",
+   "brand_owner": "Ce De Candy, Inc.",
+   "product": "The Wizard's Organic Vegan Worcestershire Sauce",
+   "gtin": "011206004082",
+   "published": "2021-07-29",
+   "label_serving": "1 tsp (5 ml)",
+   "per_100ml": {
+    "kcal": 100.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "carbohydrate_g": 20.0,
+    "fiber_g": 0.0,
+    "sugars_g": 20.0,
+    "sodium_mg": 2600.0
+   },
+   "portions": [],
+   "cup_ml": 240
+  },
+  "2441285": {
+   "description": "SUSHI CHEF BAYCLIFF COMPANY, JAPANESE STYLE DARK SOY SAUCE",
+   "data_type": "branded",
+   "brand": "Sushi Chef",
+   "brand_owner": "Baycliff Company, Inc.",
+   "product": "Sushi Chef Japanese Style Dark Soy Sauce",
+   "gtin": "047834000097",
+   "published": "2022-12-22",
+   "label_serving": "1 Tbsp (15 ml)",
+   "per_100ml": {
+    "kcal": 67.0,
+    "protein_g": 13.33,
+    "fat_g": 0.0,
+    "carbohydrate_g": 6.67,
+    "sodium_mg": 6600.0
    },
    "portions": [],
    "cup_ml": 240
