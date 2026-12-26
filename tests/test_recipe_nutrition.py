@@ -45,6 +45,7 @@ def app(monkeypatch):
     monkeypatch.delenv("FRONTEND_URL", raising=False)
     app = create_app(
         TESTING=True,
+        RECIPE_NUTRITION_ENABLED=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///:memory:",
         WTF_CSRF_ENABLED=False,
     )
@@ -235,6 +236,7 @@ def file_app(monkeypatch, tmp_path):
     monkeypatch.delenv("FRONTEND_URL", raising=False)
     app = create_app(
         TESTING=True,
+        RECIPE_NUTRITION_ENABLED=True,
         SQLALCHEMY_DATABASE_URI=f"sqlite:///{tmp_path / 'nutrition.db'}",
         WTF_CSRF_ENABLED=False,
     )

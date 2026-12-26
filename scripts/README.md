@@ -110,12 +110,16 @@ The cooking assumptions count 10% of a frying bath and none of the liquid or
 seasoning set aside for boiling or simmering. The affected ingredient lines
 disclose the assumption on the page.
 
-`recipe_nutrition_report.py` lists which public recipes get per-serving
-nutrition and, for each one that does not, every reason. `db` reads the
-configured database (`db --write` also stores each result, which is the
-production fill; pages store their own result on first read, so the fill only
-saves that first read). `site <url>` reads a live site's sitemap and public
-recipe API from outside and computes with this checkout's tables. `dir <path>`
+`RECIPE_NUTRITION_ENABLED` defaults off. Set it to `true` locally and restart
+Flask to enable per-serving nutrition. Publication then stores the result,
+and page reads repair missing or stale results. With the switch off, existing
+rows stay dormant and recipe pages omit nutrition, including in JSON-LD.
+
+`recipe_nutrition_report.py` lists which public recipes could show nutrition
+and every reason the others would be skipped. `db` reads the configured
+database. `db --write` also stores results and refuses to run with nutrition
+off. Read-only reports work either way. `site <url>` reads a live site's
+sitemap and public recipe API and computes with this checkout's tables. `dir <path>`
 does the same over saved `<slug>.json` files. It exits 0 whenever the report
 ran: a skipped recipe is a finding, not a failure.
 

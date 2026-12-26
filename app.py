@@ -150,9 +150,10 @@ def create_app(**config_overrides):
 
     # Apply caller-supplied overrides (e.g. test fixtures binding to
     # sqlite:///:memory:) before extensions latch on to the URI.
-    from config import MARKDOWN_FOR_AGENTS
+    from config import MARKDOWN_FOR_AGENTS, RECIPE_NUTRITION_ENABLED
 
     app.config["MARKDOWN_FOR_AGENTS"] = MARKDOWN_FOR_AGENTS
+    app.config["RECIPE_NUTRITION_ENABLED"] = RECIPE_NUTRITION_ENABLED
 
     from config import MAX_CONTENT_LENGTH
 

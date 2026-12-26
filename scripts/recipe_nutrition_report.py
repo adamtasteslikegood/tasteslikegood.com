@@ -1,20 +1,19 @@
-"""Which published recipes get nutrition, and why each of the others is skipped (KAN-424).
+"""Which published recipes could get nutrition, and why others are skipped (KAN-424).
 
 A recipe emits per-serving nutrition only when every ingredient resolves
 against the tables in services/nutrition/data. This report runs the same
 calculation over a set of recipes and lists, for each one that is skipped,
 every reason: the charter's "each skipped recipe is reported with its reason".
 
-``db`` reads this environment's database, every public recipe. With
-``--write`` it also stores each result, which is the production fill (pages
-store their own result on first read, so the fill only saves that first read)::
+``db`` reads every public recipe in this environment's database. ``--write``
+also stores each result and requires RECIPE_NUTRITION_ENABLED=true::
 
     uv run python scripts/recipe_nutrition_report.py db
     uv run python scripts/recipe_nutrition_report.py db --write
 
 ``site`` reads a live site from outside, through its sitemap and the public
 recipe API, and computes with this checkout's tables: what the site would show
-once this checkout is deployed::
+with nutrition enabled::
 
     uv run python scripts/recipe_nutrition_report.py site https://www.tasteslikegood.org
 
@@ -136,10 +135,17 @@ def recipes_from_dir(path: Path) -> list[tuple[str, Any]]:
 def recipes_from_db(write: bool, app: Any = None) -> list[tuple[str, Any]]:
     from app import create_app
     from models.recipe import Recipe
-    from services.recipe_nutrition import RecipeNoLongerPublic, nutrition_inputs, store_nutrition
+    from services.recipe_nutrition import (
+        RecipeNoLongerPublic,
+        nutrition_enabled,
+        nutrition_inputs,
+        store_nutrition,
+    )
 
     app = app or create_app()
     with app.app_context():
+        if write and not nutrition_enabled():
+            raise SystemExit("db --write requires RECIPE_NUTRITION_ENABLED=true")
         pairs: list[tuple[str, Any]] = []
         for recipe in Recipe.query.filter_by(is_public=True).order_by(Recipe.slug).all():
             if write:

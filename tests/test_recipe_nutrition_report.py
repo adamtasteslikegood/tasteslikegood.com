@@ -142,6 +142,7 @@ def test_report_site_mode_reads_the_sitemap_and_the_public_recipe_api(monkeypatc
 def app():
     app = create_app(
         TESTING=True,
+        RECIPE_NUTRITION_ENABLED=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///:memory:",
         WTF_CSRF_ENABLED=False,
     )
@@ -155,6 +156,20 @@ def app():
 def _add(slug, data, public=True):
     db.session.add(Recipe(id=str(uuid.uuid4()), name=slug, slug=slug, is_public=public, data=data))
     db.session.commit()
+
+
+def test_disabled_nutrition_refuses_writes_even_before_the_first_recipe(app):
+    app.config["RECIPE_NUTRITION_ENABLED"] = False
+    with pytest.raises(SystemExit, match="RECIPE_NUTRITION_ENABLED"):
+        report.recipes_from_db(True, app)
+
+    _add("flatbread", RECIPES["flatbread"])
+    with pytest.raises(SystemExit, match="RECIPE_NUTRITION_ENABLED"):
+        report.recipes_from_db(True, app)
+    assert RecipeNutrition.query.count() == 0
+    assert "- Would show nutrition: 1 (100%)" in report.build_report(
+        report.recipes_from_db(False, app), "db"
+    )
 
 
 def test_report_db_mode_reads_public_recipes_and_stores_only_with_write(app):
