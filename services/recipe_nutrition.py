@@ -1,8 +1,8 @@
 """Stored per-serving nutrition for published recipes (KAN-424).
 
 ``services.nutrition.calculator`` does the arithmetic; this module keeps the
-result. Publication attempts to compute and store it, and a recipe page
-repairs missing or stale results. So every figure a page shows has a
+result. When enabled, publication attempts to compute and store it, and
+a recipe page repairs missing or stale results. Every figure a page shows has a
 stored source and date, and a recipe that cannot be computed has a stored
 reason for the skipped-recipe report.
 
@@ -16,6 +16,7 @@ import math
 from datetime import datetime
 from typing import Any, Optional
 
+from flask import current_app, has_app_context
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -103,6 +104,10 @@ class RecipeNoLongerPublic(RuntimeError):
     pass
 
 
+def nutrition_enabled() -> bool:
+    return has_app_context() and current_app.config.get("RECIPE_NUTRITION_ENABLED") is True
+
+
 def _stored(session: Session, recipe_id: str) -> Optional[RecipeNutrition]:
     return session.scalars(select(RecipeNutrition).filter_by(recipe_id=recipe_id)).first()
 
@@ -123,13 +128,15 @@ def _inputs_now(session: Session, recipe_id: str) -> Optional[dict[str, Any]]:
     return None if found is None else _inputs(found[0])
 
 
-def store_nutrition(recipe: Recipe) -> RecipeNutrition:
-    """Compute a recipe's nutrition and write it over any earlier result.
+def store_nutrition(recipe: Recipe) -> Optional[RecipeNutrition]:
+    """Compute and store a recipe's nutrition, or return None when disabled.
 
     Only a result for the recipe as it is now is written: when the recipe
     changed while its figures were being worked out, they are worked out again
     from the new inputs, so a slow request never writes over a newer result.
     """
+    if not nutrition_enabled():
+        return None
     return _store(recipe.id, nutrition_inputs(recipe))
 
 
@@ -168,8 +175,10 @@ def _store(recipe_id: str, inputs: dict[str, Any]) -> RecipeNutrition:
     raise RuntimeError("could not store nutrition")
 
 
-def current_nutrition(recipe: Recipe) -> RecipeNutrition:
-    """The stored result for the recipe as it is now, computing it when missing or stale."""
+def current_nutrition(recipe: Recipe) -> Optional[RecipeNutrition]:
+    """Return None when disabled; otherwise repair a missing or stale result."""
+    if not nutrition_enabled():
+        return None
     return _current(recipe.id, nutrition_inputs(recipe))
 
 
@@ -182,6 +191,8 @@ def _current(recipe_id: str, inputs: dict[str, Any]) -> RecipeNutrition:
 
 
 def refresh_published_nutrition(recipe_id: str) -> None:
+    if not nutrition_enabled():
+        return
     try:
         with Session(db.engine) as session:
             data = session.execute(
@@ -236,6 +247,8 @@ def _page_view(row: RecipeNutrition) -> dict[str, Any]:
 
 def nutrition_for_page(recipe: Recipe) -> Optional[dict[str, Any]]:
     """What the recipe page shows and its JSON-LD carries, or None. Never raises."""
+    if not nutrition_enabled():
+        return None
     try:
         inputs = nutrition_inputs(recipe)
         row = _current(recipe.id, inputs)
