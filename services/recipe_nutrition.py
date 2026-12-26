@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 # Part of the inputs hash, with the tables' own version: bump it when the
 # calculation changes and every stored result is recomputed.
-ENGINE_VERSION = 5
+ENGINE_VERSION = 6
 
 # Tries at writing a result that is for the recipe as it is at that moment.
 _STORE_ATTEMPTS = 3
