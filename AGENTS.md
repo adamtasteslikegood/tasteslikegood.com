@@ -35,10 +35,13 @@ git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.cl
 
 # From either a new or existing gstack checkout, choose one host option:
 cd ~/.claude/skills/gstack
-./setup --host agy     # Antigravity CLI (agy)
-# Or: ./setup --host auto    # every detected agent on the machine
+./setup --host agy --pack full     # Antigravity CLI (agy)
+# Or: ./setup --host auto --pack full  # every detected agent on the machine
 ./setup --status
 ```
+
+On a new install, bare setup links only the core skills. The commands above
+use `--pack full` to include the opt-in skills.
 
 ## Skill loading by harness
 
@@ -57,22 +60,36 @@ cd ~/.claude/skills/gstack
   - `AskUserQuestion` → `ask_question`
 
   Tool names follow the [official supported-tools list](https://antigravity.google/docs/hooks#supported-tools).
+
 - **Gemini CLI (`gemini`):** Reads `GEMINI.md` and loads skills from
   `~/.gemini/skills/` and `.agents/skills/`. In GitHub Actions
   (`run-gemini-cli`), `GEMINI_CLI_TRUST_WORKSPACE: 'true'` is required.
 - **OpenCode:** Loads skills from `.opencode/skills/` and
   `~/.config/opencode/skills/` via the `skill` tool.
+- **Capy (cloud threads):** load the `gstack` skill listed in this project's
+  Drive. Project Setup installs the checkout at `~/.local/share/gstack`; do
+  not clone a second copy. Use the Drive skill's bootstrapper from the repo
+  directory for the install check or worker-local refresh, and source the
+  printed `GSTACK_LAUNCH_FILE` in each shell that runs gstack commands. For
+  Capy-specific workflow instructions and model routing, use the checkout's
+  `capy/skill/gstack/SKILL.md` after the check: the Drive bridge may describe
+  an older release. In current gstack, Capy uses `ship/SKILL.md` for
+  `/gstack-ship` and `autoplan/DRIVER.md` for `/autoplan`. The Codex profile
+  lives under `${CODEX_HOME:-$HOME/.codex}/skills/` (`gstack-ship` keeps one
+  prefix); it is not the same thing as the thread's model or a Codex CLI
+  installation. Use the project's `tasa-pr-review` skill for independent
+  PR review and follow repository and crew rules for merging.
 
 ## Skill routing
 
 When the user's request matches an available skill, load it as your FIRST
 action (`skill` tool in OpenCode, `view_file` on the matching `SKILL.md` in
-Antigravity, or `read_file` in Gemini CLI):
+Antigravity, or `read_file` in Gemini CLI). In Capy, read the matched skill
+directly; for gstack use the Drive bridge above:
 
 - Product ideas, "is this worth building", brainstorming → `office-hours` (`/gstack-office-hours`)
-- Bugs, errors, "why is this broken", 500 errors → `investigate` (`/gstack-investigate`)
-- Ship, deploy, push, create PR → `ship` (`/gstack-ship`)
-- QA, test the site, find bugs → `qa` (`/gstack-qa`)
+- Prepare, push, or open a PR → `/gstack-ship`; deployments follow the release runbook
+- QA or testing a running app → test the requested surface like a user and report observed behavior before fixing anything
 - Code review, check my diff → `review` (`/gstack-review`)
 - Update docs after shipping → `document-release` (`/gstack-document-release`)
 - Weekly retro → `retro` (`/gstack-retro`)
