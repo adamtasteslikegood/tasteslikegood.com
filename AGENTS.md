@@ -40,9 +40,8 @@ cd ~/.claude/skills/gstack
 ./setup --status
 ```
 
-A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
-`--pack full` to link the rest, which the routing below needs for
-`document-release` and `retro`.
+On a new install, bare setup links only the core skills. The commands above
+use `--pack full` to include the opt-in skills.
 
 ## Skill loading by harness
 
@@ -72,7 +71,7 @@ A bare `./setup` links only gstack's Core-10 skills since v1.106.4.0. Add
   not clone a second copy. Use the Drive skill's bootstrapper from the repo
   directory for the install check or worker-local refresh, and source the
   printed `GSTACK_LAUNCH_FILE` in each shell that runs gstack commands. For
-  workflow paths and model routing, use the installed checkout's
+  Capy-specific workflow instructions and model routing, use the checkout's
   `capy/skill/gstack/SKILL.md` after the check: the Drive bridge may describe
   an older release. In current gstack, Capy uses `ship/SKILL.md` for
   `/gstack-ship` and `autoplan/DRIVER.md` for `/autoplan`. The Codex profile
@@ -90,7 +89,7 @@ directly; for gstack use the Drive bridge above:
 
 - Product ideas, "is this worth building", brainstorming → `office-hours` (`/gstack-office-hours`)
 - Prepare, push, or open a PR → `/gstack-ship`; deployments follow the release runbook
-- QA, test the site, find bugs → `qa` (`/gstack-qa`)
+- QA or testing a running app → test the requested surface like a user and report observed behavior before fixing anything
 - Code review, check my diff → `review` (`/gstack-review`)
 - Update docs after shipping → `document-release` (`/gstack-document-release`)
 - Weekly retro → `retro` (`/gstack-retro`)
