@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
+from md4a._negotiation import accepts_markdown
 from md4a.wsgi import MarkdownForAgentsWSGIMiddleware
 
 StartResponse = Callable[..., Any]
@@ -69,6 +70,10 @@ class PublicPagesMarkdown:
     def __call__(self, environ: dict[str, Any], start_response: StartResponse) -> Iterable[bytes]:
         if not _is_public_page(environ.get("PATH_INFO", "")):
             return self.app(environ, start_response)
+
+        environ["tlg.markdown"] = environ.get("REQUEST_METHOD") == "GET" and accepts_markdown(
+            environ.get("HTTP_ACCEPT", "")
+        )
 
         # The same URL now has two representations, so a cache must key on
         # Accept for the HTML one too, not only for the Markdown one.

@@ -13,6 +13,8 @@ import uuid
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
+from markdown_it import MarkdownIt
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -221,3 +223,70 @@ def test_public_page_paths(path, expected):
 )
 def test_vary_accept_is_added_once(headers, expected):
     assert _with_vary_accept(headers) == expected
+
+
+@pytest.fixture
+def card_catalog(app, monkeypatch):
+    monkeypatch.setattr("blueprints.public_bp.BROWSE_PAGE_SIZE", 2)
+    for n in range(1, 10):
+        name = "Rice & Beans [One]" if n == 1 else f"Rice & Beans {n}"
+        data = {"name": name, "description": "Serve warm.", "prepTime": 5, "tags": ["dinner"]}
+        if n % 2 == 0:
+            data["ai_image_data"] = "aW1hZ2U="
+        db.session.add(
+            Recipe(
+                id=str(uuid.UUID(int=n)),
+                name=name,
+                slug=f"beans-{n}",
+                is_public=n != 9,
+                data=data,
+            )
+        )
+    db.session.commit()
+
+
+def _render_markdown(response):
+    assert response.status_code == 200
+    assert response.mimetype == "text/markdown"
+    return BeautifulSoup(
+        MarkdownIt("commonmark").render(response.get_data(as_text=True)), "html.parser"
+    )
+
+
+@pytest.mark.parametrize(
+    "path, count",
+    [("/browse", 2), ("/browse?page=4", 2), ("/browse/tag/dinner", 8), ("/r/beans-1", 6)],
+)
+def test_markdown_card_titles_match_html_destinations(client, card_catalog, path, count):
+    html = BeautifulSoup(client.get(path, headers={"Accept": "text/html"}).data, "html.parser")
+    markdown = _render_markdown(client.get(path, headers=MARKDOWN))
+    cards = html.select(".public-browse-item > a")
+    assert len(cards) == count
+    expected = [(a.select_one("h2, h3").get_text(), a["href"]) for a in cards]
+    links = markdown.select('h2 > a[href^="/r/"], h3 > a[href^="/r/"]')
+    assert [(a.get_text(), a["href"]) for a in links] == expected
+    assert "beans-9" not in str(markdown)
+    if path.startswith("/browse"):
+        assert "Serve warm." in markdown.get_text()
+        assert not markdown.select('a[href^="/api/"]')
+        assert [img["src"] for img in markdown.select("img")] == [
+            img["src"] for img in html.select(".public-browse-item img")
+        ]
+        assert [a["href"] for a in markdown.select('a[href^="/browse"]')] == [
+            a["href"]
+            for a in html.select("main .public-page-compact a, main .public-browse-pagination a")
+        ]
+    for title, href in expected:
+        destination = _render_markdown(client.get(href, headers=MARKDOWN))
+        assert destination.h1.get_text() == title
+    assert client.get("/r/beans-9", headers=MARKDOWN).status_code == 404
+
+
+def test_card_links_follow_markdown_negotiation(client, card_catalog):
+    plain = client.get("/browse")
+    for accept in ("*/*", "text/html, text/markdown;q=0"):
+        response = client.get("/browse", headers={"Accept": accept})
+        assert response.mimetype == "text/html"
+        assert response.data == plain.data
+    mixed = client.get("/browse", headers={"Accept": "text/html, text/markdown;q=0.7"})
+    assert len(_render_markdown(mixed).select('h2 > a[href^="/r/"]')) == 2
