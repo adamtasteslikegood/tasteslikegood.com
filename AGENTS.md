@@ -36,7 +36,7 @@ git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.cl
 # From either a new or existing gstack checkout, choose one host option:
 cd ~/.claude/skills/gstack
 ./setup --host agy --pack full     # Antigravity CLI (agy)
-# Or: ./setup --host auto    # every detected agent on the machine
+# Or: ./setup --host auto --pack full  # every detected agent on the machine
 ./setup --status
 ```
 
