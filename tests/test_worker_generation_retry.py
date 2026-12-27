@@ -316,6 +316,8 @@ def test_image_worker_persists_generated_image(app, client):
 
     class FakeModels:
         def generate_content(self, **kwargs):
+            assert kwargs["model"] == "gemini-nano-banana-3"
+
             class InlineData:
                 data = b"generated-image"
 
@@ -338,6 +340,7 @@ def test_image_worker_persists_generated_image(app, client):
 
     with (
         patch("blueprints.worker_api_bp.get_genai_client", return_value=FakeClient()),
+        patch("blueprints.worker_api_bp.IMAGE_MODEL", "gemini-nano-banana-3"),
         patch("blueprints.worker_api_bp.GCS_BUCKET_NAME", None),
         patch("blueprints.worker_api_bp.invalidate_recipe"),
         patch("blueprints.worker_api_bp.invalidate_recipe_image"),
@@ -356,7 +359,9 @@ def test_image_worker_persists_generated_image(app, client):
         recipe = db.session.get(Recipe, recipe_id)
         assert recipe.data["ai_image_data"] == base64.b64encode(b"generated-image").decode("ascii")
         assert recipe.data["ai_image_url"] == f"/api/recipes/{recipe_id}/image"
-        assert recipe.data["ai_metadata"]["image_generation"]["success"] is True
+        generation = recipe.data["ai_metadata"]["image_generation"]
+        assert generation["success"] is True
+        assert generation["model"] == "gemini-nano-banana-3"
         assert recipe.data["ai_metadata"]["image_request"]["status"] == "complete"
 
 

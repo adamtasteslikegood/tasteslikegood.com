@@ -1,0 +1,213 @@
+{
+  "about": "Declared unit table for the nutrition calculation (KAN-424). A unit that is not here is unknown and the recipe emits no nutrition. Weight units convert to grams directly. Volume units convert to millilitres (US customary measures, the ones FoodData Central portions use) and then to grams through the food's own density. Count units resolve only through a portion weight declared for the food. Vague units resolve only through vague_amounts.json.",
+  "weight": {
+    "g": {
+      "grams": 1,
+      "aliases": [
+        "g",
+        "gram",
+        "grams"
+      ]
+    },
+    "kg": {
+      "grams": 1000,
+      "aliases": [
+        "kg",
+        "kilogram",
+        "kilograms"
+      ]
+    },
+    "oz": {
+      "grams": 28.349523125,
+      "aliases": [
+        "oz",
+        "ounce",
+        "ounces"
+      ]
+    },
+    "lb": {
+      "grams": 453.59237,
+      "aliases": [
+        "lb",
+        "lbs",
+        "pound",
+        "pounds"
+      ]
+    }
+  },
+  "volume": {
+    "tsp": {
+      "ml": 4.92892159375,
+      "aliases": [
+        "tsp",
+        "teaspoon",
+        "teaspoons"
+      ]
+    },
+    "tbsp": {
+      "ml": 14.78676478125,
+      "aliases": [
+        "tbsp",
+        "tablespoon",
+        "tablespoons"
+      ]
+    },
+    "fl oz": {
+      "ml": 29.5735295625,
+      "aliases": [
+        "fl oz",
+        "fluid ounce",
+        "fluid ounces"
+      ]
+    },
+    "cup": {
+      "ml": 236.5882365,
+      "aliases": [
+        "cup",
+        "cups"
+      ]
+    },
+    "pint": {
+      "ml": 473.176473,
+      "aliases": [
+        "pint",
+        "pints"
+      ]
+    },
+    "quart": {
+      "ml": 946.352946,
+      "aliases": [
+        "quart",
+        "quarts"
+      ]
+    },
+    "ml": {
+      "ml": 1,
+      "aliases": [
+        "ml",
+        "milliliter",
+        "milliliters",
+        "millilitre",
+        "millilitres"
+      ]
+    },
+    "l": {
+      "ml": 1000,
+      "aliases": [
+        "l",
+        "liter",
+        "liters",
+        "litre",
+        "litres"
+      ]
+    }
+  },
+  "count": {
+    "each": [
+      "",
+      "each",
+      "qty",
+      "unit",
+      "units",
+      "whole",
+      "piece",
+      "pieces"
+    ],
+    "small": [
+      "small"
+    ],
+    "medium": [
+      "medium"
+    ],
+    "large": [
+      "large"
+    ],
+    "clove": [
+      "clove",
+      "cloves"
+    ],
+    "slice": [
+      "slice",
+      "slices"
+    ],
+    "stalk": [
+      "stalk",
+      "stalks",
+      "rib",
+      "ribs"
+    ],
+    "leaf": [
+      "leaf",
+      "leaves"
+    ],
+    "head": [
+      "head",
+      "heads"
+    ],
+    "large head": [
+      "large head"
+    ],
+    "sprig": [
+      "sprig",
+      "sprigs"
+    ],
+    "bunch": [
+      "bunch",
+      "bunches"
+    ],
+    "sheet": [
+      "sheet",
+      "sheets"
+    ],
+    "block": [
+      "block",
+      "blocks"
+    ],
+    "can": [
+      "can",
+      "cans"
+    ],
+    "bun": [
+      "bun",
+      "buns"
+    ],
+    "strip": [
+      "strip",
+      "strips"
+    ],
+    "link": [
+      "link",
+      "links"
+    ],
+    "square": [
+      "square",
+      "squares"
+    ],
+    "loaf": [
+      "loaf",
+      "loaves"
+    ],
+    "package": [
+      "package",
+      "packages"
+    ]
+  },
+  "vague": {
+    "pinch": [
+      "pinch",
+      "pinches"
+    ],
+    "dash": [
+      "dash",
+      "dashes"
+    ],
+    "to taste": [
+      "to taste",
+      "as needed"
+    ],
+    "spray": [
+      "spray",
+      "sprays"
+    ]
+  }
+}

@@ -135,7 +135,7 @@ def api_callback():
     # goes into it.
     if request.args.get("error") is not None:
         returned_state = request.args.get("state") or ""
-        if not state or not hmac.compare_digest(str(state), returned_state):
+        if not state or not hmac.compare_digest(str(state).encode(), returned_state.encode()):
             return jsonify({"error": "State mismatch"}), 400
         session.pop("state", None)
         session.pop("code_verifier", None)

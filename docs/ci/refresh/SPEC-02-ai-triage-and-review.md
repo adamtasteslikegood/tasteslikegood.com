@@ -1,11 +1,24 @@
 # SPEC-02 — AI Triage & Review Workflows Refresh
 
 **Repository:** `adamtasteslikegood/tasteslikegood.com`
-**Status:** Proposal
+**Status:** July 2026 rollout record; see current status below
 **Date:** 2026-07-14
 **Depends on:** [SPEC-01](SPEC-01-ci-quality-gates.md) (core gates come first)
 
 ---
+
+## Current status — ADA-30 (2026-12-09)
+
+**Claude Review (independent model)**, **🔎 Gemini Review**, and
+**📋 Gemini Scheduled Issue Triage** were manually disabled; ADA-30 removes their
+workflow definitions. Labeling a PR or requesting a manual run is no longer a
+supported review path. The six-hour triage batch and its failure alert are also
+retired. **🏷️ Gemini Issue Triage** (`gemini-triage.yml`, on issue open or
+manual dispatch) and **▶️ Gemini Invoke** (`gemini-invoke.yml`) are unchanged.
+Ordinary required checks are unchanged. See the [current diagram](diagram-ai-workflows.md).
+
+The remaining sections describe the historical July proposal, rollout, and
+acceptance criteria, not instructions to run the retired workflows.
 
 ## 1. History — what died and why
 

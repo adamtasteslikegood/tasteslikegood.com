@@ -27,7 +27,7 @@ import os
 from datetime import datetime, timedelta
 from typing import Any
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, Response, jsonify, request, session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
 
@@ -55,8 +55,21 @@ feedback_bp = Blueprint("feedback", __name__, url_prefix="/api/feedback")
 
 ACCOUNT_AGE_BEFORE_PUBLIC = timedelta(hours=24)
 AGGREGATE_RATING_MIN_COOKS = 3
-PUBLIC_NOTES_CAP = 50
+PUBLIC_COOK_ROWS_CAP = 50
+PUBLIC_COMMENT_NOTICES = {
+    NOTE_HELD: "This comment is still under review.",
+    NOTE_REJECTED: "A moderator removed this comment.",
+    NOTE_HIDDEN: "A moderator removed this comment.",
+}
 MODERATION_LIST_CAP = 200
+MODERATION_LOOKUP_PAGE_SIZE = 50
+
+
+@feedback_bp.after_request
+def prevent_feedback_read_caching(response: Response) -> Response:
+    if request.method in ("GET", "HEAD"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 # --------------------------------------------------------------------------
@@ -118,14 +131,14 @@ def _active_entry(recipe_id: str, user_id: int) -> RecipeFeedback | None:
     return entry
 
 
-def _has_saved_copy(target: Recipe, user: User) -> bool:
+def _has_saved_copy(target: Recipe, user: User, *, lock: bool = False) -> bool:
     """A row the account owns whose ``source_recipe_id`` is the target. No slug fallback (A4)."""
-    return (
-        db.session.query(Recipe.id)
-        .filter(Recipe.user_id == user.id, Recipe.source_recipe_id == target.id)
-        .first()
-        is not None
+    copies = db.session.query(Recipe.id).filter(
+        Recipe.user_id == user.id, Recipe.source_recipe_id == target.id
     )
+    if lock:
+        copies = copies.with_for_update(read=True, key_share=True)
+    return copies.first() is not None
 
 
 def _is_author(target: Recipe, user: User) -> bool:
@@ -223,7 +236,7 @@ def post_feedback(target_id: str):
     target = db.session.get(Recipe, target_id)
     if target is None:
         return _error("Recipe not found.", 404, "not_found")
-    if not (_is_author(target, user) or _has_saved_copy(target, user)):
+    if not (_is_author(target, user) or _has_saved_copy(target, user, lock=True)):
         return _error("Save this recipe to your cookbook to leave feedback.", 403, "not_eligible")
     if not target.is_public:
         return _error(
@@ -245,10 +258,13 @@ def post_feedback(target_id: str):
     carried_hide = bool(previous and previous.entry_hidden)  # O1: a hide survives delete + repost
     if note is None:
         note_status = None
-    elif user.feedback_trusted:
-        note_status = NOTE_PUBLISHED
     else:
-        note_status = NOTE_HELD
+        cook = db.session.get(
+            User, user.id, populate_existing=True, with_for_update={"key_share": True}
+        )
+        if cook is None:
+            return _error("Sign in to leave feedback.", 401, "sign_in_required")
+        note_status = NOTE_PUBLISHED if cook.feedback_trusted else NOTE_HELD
     entry = RecipeFeedback(
         recipe_id=target.id,
         user_id=user.id,
@@ -393,6 +409,54 @@ def moderation_lists():
     )
 
 
+@feedback_bp.route("/moderation/lookup", methods=["GET"])
+def moderation_lookup():
+    _, refused = _require_moderator()
+    if refused:
+        return refused
+    slug = request.args.get("slug", "").strip()
+    if not slug or len(slug) > 255 or "\x00" in slug:
+        return _error("Enter a recipe slug.", 400, "invalid_slug")
+
+    before = request.args.get("before")
+    query = (
+        RecipeFeedback.query.join(Recipe)
+        .options(joinedload(RecipeFeedback.user), joinedload(RecipeFeedback.recipe))
+        .filter(
+            Recipe.slug == slug,
+            RecipeFeedback.deleted_at.is_(None),
+            RecipeFeedback.entry_hidden.is_(False),
+            db.or_(
+                RecipeFeedback.note_status.in_((NOTE_APPROVED, NOTE_REJECTED)),
+                RecipeFeedback.note_status.is_(None),
+            ),
+        )
+    )
+    if before is not None:
+        if len(before) > 10 or not before.isascii() or not before.isdecimal():
+            return _error("Invalid lookup cursor.", 400, "invalid_cursor")
+        cursor = int(before)
+        if not 0 < cursor <= 2_147_483_647:
+            return _error("Invalid lookup cursor.", 400, "invalid_cursor")
+        query = query.filter(RecipeFeedback.id < cursor)
+
+    page = query.order_by(RecipeFeedback.id.desc()).limit(MODERATION_LOOKUP_PAGE_SIZE + 1).all()
+    entries = page[:MODERATION_LOOKUP_PAGE_SIZE]
+    now = datetime.utcnow()
+    rows = []
+    for entry in entries:
+        row = _moderation_row(entry, now)
+        if entry.note_status == NOTE_REJECTED:
+            row["note"] = None
+        rows.append(row)
+    return jsonify(
+        {
+            "entries": rows,
+            "next_before": entries[-1].id if len(page) > MODERATION_LOOKUP_PAGE_SIZE else None,
+        }
+    )
+
+
 _ACTIONS = ("approve", "reject", "hide-note", "hide-entry", "show-again")
 
 
@@ -418,7 +482,18 @@ def moderate(entry_id: int, action: str):
         return _error("The cook deleted this feedback.", 409, "entry_deleted")
 
     now = datetime.utcnow()
-    cook: User = entry.user  # type: ignore[assignment]
+    # The entry lock does not cover the cook's trust flag. This session can already
+    # hold the cook's row from before it waited for that lock (a moderator acting on
+    # their own entry is loaded by _require_moderator), and a write of the value that
+    # stale copy already has emits no UPDATE. Lock the cook after the entry, always
+    # in that order, and read the row again.
+    cook = (
+        db.session.query(User)
+        .filter(User.id == entry.user_id)
+        .populate_existing()
+        .with_for_update(key_share=True)
+        .one()
+    )
     if action == "approve":
         if entry.entry_hidden:
             return _error(
@@ -492,9 +567,9 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
     """What the public page shows, or None when a query fails (render no block).
 
     One visibility predicate, built once with one ``now``, feeds the count, the
-    average, the notes and ``aggregateRating``, so they cannot disagree at the
-    24-hour mark (E4). The count and average are one SQL aggregate, and only
-    the newest notes are loaded, so a popular recipe costs no more per view.
+    average, the cook rows and ``aggregateRating``, so they cannot disagree at the
+    24-hour mark (E4). Count, average and the newest cook rows are read from
+    the same statement.
     """
     now = now or datetime.utcnow()
     visible = (
@@ -506,12 +581,6 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
     author_id = recipe.user_id
     cook_only = (RecipeFeedback.user_id != author_id,) if author_id is not None else ()
     try:
-        count, mean = (
-            db.session.query(db.func.count(RecipeFeedback.id), db.func.avg(RecipeFeedback.stars))
-            .join(User, User.id == RecipeFeedback.user_id)
-            .filter(*visible, *cook_only)
-            .one()
-        )
         author: RecipeFeedback | None = None
         if author_id is not None:
             author = (
@@ -519,18 +588,17 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
                 .filter(*visible, RecipeFeedback.user_id == author_id)
                 .first()
             )
-        note_rows = (
-            db.session.query(RecipeFeedback, User)
-            .join(User, User.id == RecipeFeedback.user_id)
-            .filter(
-                *visible,
-                *cook_only,
-                RecipeFeedback.note.isnot(None),
-                RecipeFeedback.note != "",
-                RecipeFeedback.note_status.in_(PUBLIC_NOTE_STATUSES),
+        cook_rows = (
+            db.session.query(
+                RecipeFeedback,
+                User,
+                db.func.count().over(),
+                db.func.avg(RecipeFeedback.stars).over(),
             )
+            .join(User, User.id == RecipeFeedback.user_id)
+            .filter(*visible, *cook_only)
             .order_by(RecipeFeedback.created_at.desc(), RecipeFeedback.id.desc())
-            .limit(PUBLIC_NOTES_CAP + 1)
+            .limit(PUBLIC_COOK_ROWS_CAP)
             .all()
         )
     except Exception:  # noqa: BLE001 — the recipe page must not go down with this
@@ -538,18 +606,10 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
         db.session.rollback()
         return None
 
-    count = int(count or 0)
+    count, mean = (int(cook_rows[0][2]), cook_rows[0][3]) if cook_rows else (0, None)
     average = (
         round(float(mean), 1) if count >= AGGREGATE_RATING_MIN_COOKS and mean is not None else None
     )
-    public_notes = [
-        {
-            "text": entry.note,
-            "name": first_name(user),
-            "month": entry.created_at.strftime("%B %Y"),
-        }
-        for entry, user in note_rows
-    ]
     return {
         "count": count,
         "average": average,
@@ -565,8 +625,21 @@ def public_feedback_summary(recipe: Recipe, now: datetime | None = None) -> dict
             if author is not None
             else None
         ),
-        "notes": public_notes[:PUBLIC_NOTES_CAP],
-        "notes_truncated": len(public_notes) > PUBLIC_NOTES_CAP,
+        "cook_rows": [
+            {
+                "stars": entry.stars,
+                "text": (
+                    entry.note if entry.note and entry.note_status in PUBLIC_NOTE_STATUSES else None
+                ),
+                "notice": (
+                    PUBLIC_COMMENT_NOTICES.get(entry.note_status) if entry.note_status else None
+                ),
+                "name": first_name(user),
+                "month": entry.created_at.strftime("%B %Y"),
+            }
+            for entry, user, _, _ in cook_rows
+        ],
+        "cook_rows_truncated": count > PUBLIC_COOK_ROWS_CAP,
     }
 
 

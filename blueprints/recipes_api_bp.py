@@ -11,10 +11,10 @@ Provides database-backed recipe CRUD operations:
 
 import logging
 
-from flask import Blueprint, jsonify, session
+from flask import Blueprint, jsonify, request, session
 
 from extensions import db
-from models import RetiredSlug
+from models import RetiredSlug, User
 from repositories import db_recipe_repository
 from utils.cache_utils import (
     MAX_JSON_CACHE_BYTES,
@@ -325,8 +325,30 @@ def delete_recipe(user_id, guest_session_id, recipe_id):
 
     Only allows deletion if recipe belongs to current user (or is anonymous for guests).
     """
+    delete_feedback = request.args.get("delete_feedback")
+    feedback_id = request.args.get("expected_feedback_id")
+    if delete_feedback not in (None, "false", "true") or (
+        delete_feedback != "true" and feedback_id is not None
+    ):
+        return jsonify({"error": "Invalid feedback deletion choice."}), 400
+
     try:
-        success = db_recipe_repository.delete_recipe(recipe_id, user_id, guest_session_id)
+        if delete_feedback == "true":
+            if not isinstance(user_id, int) or db.session.get(User, user_id) is None:
+                return jsonify({"error": "Sign in to delete your feedback."}), 401
+            if (
+                not feedback_id
+                or not feedback_id.isascii()
+                or not feedback_id.isdigit()
+                or len(feedback_id) > 10
+                or not 0 < int(feedback_id) <= 2_147_483_647
+            ):
+                return jsonify({"error": "Choose the feedback entry to delete."}), 400
+            success = db_recipe_repository.delete_recipe(
+                recipe_id, user_id, expected_feedback_id=int(feedback_id)
+            )
+        else:
+            success = db_recipe_repository.delete_recipe(recipe_id, user_id, guest_session_id)
 
         if not success:
             return jsonify({"error": "Recipe not found or delete failed"}), 404
@@ -341,6 +363,15 @@ def delete_recipe(user_id, guest_session_id, recipe_id):
         return jsonify({"error": db_recipe_repository.CANONICAL_RECIPE_LOCKED_ERROR}), 400
     except db_recipe_repository.PublishedRecipeDeleteError:
         return jsonify({"error": db_recipe_repository.PUBLISHED_RECIPE_DELETE_ERROR}), 409
+    except db_recipe_repository.FeedbackCopyRequiredError:
+        return jsonify({"error": "Only a cook's saved copy can be deleted with its feedback."}), 400
+    except db_recipe_repository.FeedbackChangedError:
+        return (
+            jsonify(
+                {"error": "Your feedback changed. Check it again.", "code": "feedback_changed"}
+            ),
+            409,
+        )
     except Exception as e:
         logger.error(
             "Error deleting recipe %s: %s",

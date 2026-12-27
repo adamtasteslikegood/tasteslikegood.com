@@ -8,6 +8,13 @@ All branches off `dev`, PRs into `dev` (see repo `CLAUDE.md` branching rules).
 Baseline measured 2026-07-14 on `dev`: black ❌ 15 files · flake8 ❌ 38 · mypy ❌ crash
 · pytest ❌ 4/164 · `ci.yml` triggers never match `dev`.
 
+**Status update (ADA-30, 2026-12-09):** The checkboxes below record the July
+rollout, not the current inventory. The later independent Claude review and the
+Gemini PR review and scheduled triage workflows were disabled and their
+definitions are removed by ADA-30. The standalone Gemini Issue Triage and Gemini
+Invoke workflows remain; required checks are unchanged. Do not repeat the
+historical verification steps for retired workflows.
+
 ## Phase 1 — Re-arm CI (informational)
 
 - [x] `ci.yml`: change `on.push.branches` / `on.pull_request.branches` to `[main, dev]`

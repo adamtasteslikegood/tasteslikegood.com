@@ -156,6 +156,8 @@
                     <ul>
                         {% for ing in group %}
                         {% set amount = ing.get('amount') %}
+                        {# KAN-424: a vague amount that was counted shows what it counted as. #}
+                        {% set counted = nutrition.line_notes.get((group_name, loop.index0)) if nutrition else none %}
                         <li class="public-ingredient-row">
                             <span class="public-ingredient-amount">
                                 {% if amount is iterable and amount is not string %}
@@ -170,7 +172,7 @@
                                 {{ ing.get('units', '') }}
                             </span>
                             <span class="public-ingredient-text"
-                                >{{ ing.name }}{% if ing.notes %} <em>({{ ing.notes }})</em>{% endif %}</span
+                                >{{ ing.name }}{% if ing.notes %} <em>({{ ing.notes }})</em>{% endif %}{% if counted %} <small class="public-ingredient-counted">* {{ counted }}</small>{% endif %}</span
                             >
                         </li>
                         {% endfor %}
@@ -211,6 +213,8 @@
     </section>
     {% endif %}
 
+    {% if nutrition %}{% include "public/_recipe_nutrition.html" %}{% endif %}
+
     {# KAN-356: feedback from people who cooked it (design R9, R10, R12, R14).
        No entries: the link line only, no heading, no count, no empty box.
        Note text is escaped by Jinja and marked data-md="plain" so the Markdown
@@ -240,17 +244,22 @@
                     {% set feedback_author_name = author_display_name(recipe.user) %}{% if feedback_author_name %}<p class="public-feedback-byline">{{ feedback_author_name }}</p>{% endif %}
                 </div>
                 {% endif %}
-                {% if feedback.notes %}
-                <ul class="public-feedback-notes">
-                    {% for note in feedback.notes %}
+                {% if feedback.cook_rows %}
+                <ul class="public-feedback-rows">
+                    {% for row in feedback.cook_rows %}
                     <li>
-                        <blockquote class="public-feedback-note"><p data-md="plain">{{ note.text }}</p></blockquote>
-                        <p class="public-feedback-byline">{{ note.name }} · {{ note.month }}</p>
+                        <p class="public-feedback-stars"><span aria-hidden="true">{% for _ in range(row.stars) %}★{% endfor %}{% for _ in range(5 - row.stars) %}☆{% endfor %}</span><span class="public-visually-hidden">{{ row.stars }} out of 5 stars</span></p>
+                        {% if row.text %}
+                        <blockquote class="public-feedback-note"><p data-md="plain">{{ row.text }}</p></blockquote>
+                        {% elif row.notice %}
+                        <p class="public-feedback-byline">{{ row.notice }}</p>
+                        {% endif %}
+                        <p class="public-feedback-byline">{{ row.name }} · {{ row.month }}</p>
                     </li>
                     {% endfor %}
                 </ul>
-                {% if feedback.notes_truncated %}
-                <p class="public-feedback-byline">Showing the 50 newest notes.</p>
+                {% if feedback.cook_rows_truncated %}
+                <p class="public-feedback-byline">Showing the 50 newest cook ratings.</p>
                 {% endif %}
                 {% endif %}
             </div>
