@@ -8,6 +8,7 @@ Covers:
 - other paths are not touched, and the switch turns it all off
 """
 
+import json
 import sys
 import uuid
 from pathlib import Path
@@ -290,3 +291,79 @@ def test_card_links_follow_markdown_negotiation(client, card_catalog):
         assert response.data == plain.data
     mixed = client.get("/browse", headers={"Accept": "text/html, text/markdown;q=0.7"})
     assert len(_render_markdown(mixed).select('h2 > a[href^="/r/"]')) == 2
+
+
+def _frontmatter(response):
+    text = response.get_data(as_text=True)
+    assert text.startswith("---\n")
+    head, body = text[4:].split("\n---\n\n", 1)
+    assert body.strip()
+    fields = dict(line.split(": ", 1) for line in head.splitlines())
+    return {key: json.loads(value) for key, value in fields.items()}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/browse",
+        "/browse?page=4",
+        "/browse?sort=name",
+        "/browse/tag/dinner",
+        "/r/beans-1",
+        "/r/beans-2",
+    ],
+)
+def test_markdown_frontmatter_matches_the_public_page(client, card_catalog, path):
+    html = client.get(path, headers={"Accept": "text/html"})
+    markdown = client.get(path, headers=MARKDOWN)
+    for response in (html, markdown):
+        assert response.status_code == 200
+        assert _vary(response).count("accept") == 1
+        assert response.content_length == len(response.data)
+    assert html.mimetype == "text/html"
+    assert html.data.startswith(b"<!doctype html>")
+    assert markdown.mimetype == "text/markdown"
+    page = BeautifulSoup(html.get_data(as_text=True), "html.parser")
+    expected = {
+        "url": page.select_one('link[rel="canonical"]')["href"],
+        "title": page.select_one('meta[property="og:title"]')["content"],
+        "description": page.select_one('meta[name="description"]')["content"],
+    }
+    if image := page.select_one('meta[property="og:image"]'):
+        expected["image"] = image["content"]
+    assert _frontmatter(markdown) == expected
+
+
+def test_recipe_metadata_stays_text_for_readers_without_yaml_support(app, client):
+    name = "[Rice](https://example.invalid/link) ![Beans](https://example.invalid/image)"
+    _add_recipe(app, name=name, slug="rice-beans")
+    response = client.get("/r/rice-beans", headers=MARKDOWN)
+    rendered = _render_markdown(response)
+    assert not rendered.select(
+        '[href^="https://example.invalid"], [src^="https://example.invalid"]'
+    )
+    assert rendered.h1.get_text() == name
+    assert name in _frontmatter(response)["title"]
+    assert response.content_length == len(response.data)
+
+
+@pytest.mark.parametrize("media", ["text/html", "text/markdown"])
+def test_public_page_preserves_policy_and_vary_on_every_request(app, client, media):
+    @app.after_request
+    def set_policy(response):
+        response.headers["Content-Signal"] = "search=yes, ai-input=no, ai-train=no"
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Cache-Tag"] = "browse"
+        response.vary.add("Cookie")
+        return response
+
+    for _ in range(2):
+        response = client.get("/browse", headers={"Accept": media})
+        assert response.mimetype == media
+        assert response.headers.getlist("Content-Signal") == [
+            "search=yes, ai-input=no, ai-train=no"
+        ]
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.headers["Cache-Tag"] == "browse"
+        assert "cookie" in _vary(response)
+        assert _vary(response).count("accept") == 1

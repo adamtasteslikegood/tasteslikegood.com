@@ -2,8 +2,8 @@
 
 A GET for a public page that sends ``Accept: text/markdown`` gets the page as
 Markdown. Everything else gets the HTML it always did. The negotiation and the
-conversion are md4a's WSGI middleware; this module only decides which paths it
-sees and makes every response on those paths say that it varies by ``Accept``.
+conversion are md4a's WSGI middleware. Public pages use inline recipe links
+for conversion, and quoted metadata stays text even in Markdown-only readers.
 """
 
 from __future__ import annotations
@@ -12,9 +12,22 @@ from typing import Any, Callable, Iterable
 
 from md4a._negotiation import accepts_markdown
 from md4a.wsgi import MarkdownForAgentsWSGIMiddleware
+from werkzeug.wrappers import Response as WSGIResponse
 
 StartResponse = Callable[..., Any]
 WSGIApp = Callable[[dict[str, Any], StartResponse], Iterable[bytes]]
+_FRONTMATTER_ESCAPES = str.maketrans({c: f"\\u{ord(c):04x}" for c in "[]<>`"})
+
+
+def _protect_frontmatter(response: WSGIResponse) -> None:
+    """Use YAML string escapes for Markdown syntax in md4a's double-quoted metadata."""
+    if response.mimetype != "text/markdown":
+        return
+    head, boundary, body = response.get_data(as_text=True).partition("\n---\n")
+    if boundary and head.startswith("---\n"):
+        escaped = head.translate(_FRONTMATTER_ESCAPES)
+        if escaped != head:
+            response.set_data(escaped + boundary + body)
 
 
 def _is_public_page(path: str) -> bool:
@@ -65,6 +78,7 @@ class PublicPagesMarkdown:
             # can never become a live link, image or heading for an agent.
             escape_misc=True,
             literal_selectors=('[data-md="plain"]',),
+            frontmatter="extended",
         )
 
     def __call__(self, environ: dict[str, Any], start_response: StartResponse) -> Iterable[bytes]:
@@ -82,4 +96,9 @@ class PublicPagesMarkdown:
                 return start_response(status, _with_vary_accept(headers), exc_info)
             return start_response(status, _with_vary_accept(headers))
 
-        return self.markdown(environ, start_varying)
+        if not environ["tlg.markdown"]:
+            return self.markdown(environ, start_varying)
+
+        response = WSGIResponse.from_app(self.markdown, environ)
+        _protect_frontmatter(response)
+        return response(environ, start_varying)

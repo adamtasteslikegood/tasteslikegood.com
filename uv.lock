@@ -1034,16 +1034,16 @@ wheels = [
 
 [[package]]
 name = "md4a-fastapi"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "fastapi" },
     { name = "markdownify" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1a/aa/ec11782e7d7f17039533e6fdf0683dfcd8bba0a75a79cea52db27fb2c1cd/md4a_fastapi-0.2.0.tar.gz", hash = "sha256:935bf46cf5631f7acbcfa93757c173de0b3e636c7e752bc514e5e8c5babfd778", size = 49933, upload-time = "2026-10-18T18:09:08.031Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fa/ea/fc261e35fb4a80521dc620eeb3efac27b4e0ebd5111aadef1806a450f218/md4a_fastapi-0.3.0.tar.gz", hash = "sha256:472702f7054ab27666c7726e359c21673e531ebc20f66ec649485fb38623a516", size = 54950, upload-time = "2026-12-26T06:57:45.782Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cf/e6/8fddcb0be4904486dded52957b3e5ee806d0c2f660e9bcc8dcb8c6a86686/md4a_fastapi-0.2.0-py3-none-any.whl", hash = "sha256:47bc47342df4ad78ddfde9d87a378e445aa334e3dae18f1e216df41e2c657b28", size = 30923, upload-time = "2026-10-18T18:09:06.054Z" },
+    { url = "https://files.pythonhosted.org/packages/81/b5/c41859071ce83c9a8fef7ee89d29de7a9e4b2ee15782414edb4f3875b676/md4a_fastapi-0.3.0-py3-none-any.whl", hash = "sha256:8c829ec6b2b78412bcf800d5ad81f57a42b9b32a18efb84ce07ec8654244215d", size = 32719, upload-time = "2026-12-26T06:57:43.683Z" },
 ]
 
 [[package]]
@@ -1738,7 +1738,7 @@ requires-dist = [
     { name = "jinja2", specifier = "==3.1.6" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "markdown-it-py", marker = "extra == 'dev'", specifier = ">=3,<5" },
-    { name = "md4a-fastapi", specifier = ">=0.2.0,<0.3" },
+    { name = "md4a-fastapi", specifier = ">=0.3.0,<0.4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=2.3.0" },
     { name = "pandas", specifier = ">=3.0.5" },
     { name = "pillow", specifier = "==13.0.0" },
