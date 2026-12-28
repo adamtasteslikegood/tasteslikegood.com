@@ -138,6 +138,7 @@ def test_expired_session_restore_is_writable_after_adoption(app):
     old_owner = fence(owner)
     guest = app.test_client()
     assert write(guest, fence(guest), restore=True, is_public=True).status_code == 201
+    assert write(guest, fence(guest), personalNotes="restored").status_code == 201
     old_guest = fence(guest)
     with guest.session_transaction() as session:
         guest_id = session["session_id"]
@@ -148,6 +149,7 @@ def test_expired_session_restore_is_writable_after_adoption(app):
     adopted = fence(owner)
     assert not adopted["deleted"]
     assert adopted["recipe"]["is_public"] is False
+    assert adopted["recipe"]["data"]["personalNotes"] == "restored"
     assert write(owner, adopted, personalNotes="after adoption").status_code == 201
     assert fence(owner)["recipe"]["data"]["personalNotes"] == "after adoption"
     assert write(owner, fence(owner), delete=True).status_code == 200
@@ -156,6 +158,67 @@ def test_expired_session_restore_is_writable_after_adoption(app):
     assert write(owner, deleted).status_code == 412
     assert write(owner, fence(owner), restore=True, is_public=True).status_code == 201
     assert fence(owner)["recipe"]["is_public"] is False
+
+
+def test_expired_session_ordinary_save_cannot_recreate_a_deleted_id(app):
+    owner = client(app)
+    assert write(owner, fence(owner)).status_code == 201
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    guest = client(app, None, "expired")
+    ticket = fence(guest)
+    assert not ticket["deleted"] and ticket["recipe"] is None
+    assert write(guest, ticket).status_code == 409
+    assert client(app, None, "legacy").post("/api/recipes", json=BODY).status_code == 409
+    merge_guest(app, "expired")
+    deleted = fence(owner)
+    assert deleted["deleted"] and deleted["recipe"] is None
+    assert write(owner, deleted).status_code == 412
+    assert write(owner, fence(owner), restore=True).status_code == 201
+
+
+@pytest.mark.parametrize("guarded", [False, True])
+def test_legacy_guest_adoption_respects_account_fence(app, guarded):
+    owner = client(app)
+    if guarded:
+        fence(owner)
+    guest = client(app, None, "legacy")
+    assert guest.post("/api/recipes", json=BODY).status_code == 201
+    merge_guest(app, "legacy")
+    assert owner.post("/api/recipes", json=BODY).status_code == (428 if guarded else 201)
+    assert fence(owner)["recipe"]
+
+
+def test_guest_save_waits_for_account_deletion(app, monkeypatch):
+    owner = client(app)
+    assert write(owner, fence(owner)).status_code == 201
+    old = fence(owner)
+    guest = client(app, None, "expired")
+    stale = fence(guest)
+    entered, release, attempting = Event(), Event(), Event()
+    remove = recipes.delete_recipe
+
+    def pause_delete(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return remove(*args, **kwargs)
+
+    def delayed_edit():
+        attempting.set()
+        return write(guest, stale)
+
+    monkeypatch.setattr(recipes, "delete_recipe", pause_delete)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        deleting = pool.submit(write, owner, old, delete=True)
+        try:
+            assert entered.wait(5)
+            editing = pool.submit(delayed_edit)
+            assert attempting.wait(5)
+        finally:
+            release.set()
+        assert deleting.result().status_code == 200
+        assert editing.result().status_code == 409
+    merge_guest(app, "expired")
+    assert fence(owner)["deleted"]
 
 
 def test_adoption_invalidates_both_scopes_before_a_new_fence(app):
@@ -230,7 +293,10 @@ def test_deduplicated_guest_copy_does_not_clear_tombstone(app):
             ]
         )
         db.session.commit()
+    guest = client(app, None, "other")
+    old = fence(guest)
     merge_guest(app, "other")
+    assert write(guest, old).status_code == 412
     deleted = fence(owner)
     assert deleted["deleted"] and deleted["recipe"] is None
     assert write(owner, deleted).status_code == 412

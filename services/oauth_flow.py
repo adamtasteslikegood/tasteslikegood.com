@@ -133,6 +133,7 @@ def _merge_guest_session_into_user(user: Any, guest_session_id: str, max_retries
                 )
                 if existing_id is not None and not recipe.is_public:
                     remapped[recipe.id] = existing_id
+                    transfer.retire_source()
                     db.session.delete(recipe)
                     continue
 
