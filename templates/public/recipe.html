@@ -296,7 +296,7 @@
             {% for item in related_recipes %}
             {% set related = item.recipe %}
             <li class="public-browse-item">
-                <a href="{{ url_for('public.show_public_recipe', slug=related.slug) }}">
+                {% call(title) recipe_card(related) %}
                     {% if item.image %}
                     <div class="public-browse-card-image">
                         <img
@@ -311,9 +311,9 @@
                     </div>
                     {% endif %}
                     <div class="public-browse-card-copy">
-                        <h3>{{ related.name }}</h3>
+                        <h3>{{ title }}</h3>
                     </div>
-                </a>
+                {% endcall %}
             </li>
             {% endfor %}
         </ul>

@@ -1,0 +1,9 @@
+{% macro recipe_card(recipe) -%}
+    {%- set href = url_for('public.show_public_recipe', slug=recipe.slug) -%}
+    {%- if request.environ.get('tlg.markdown') -%}
+        {%- set title %}<a href="{{ href }}">{{ recipe.name }}</a>{% endset -%}
+        {{ caller(title) }}
+    {%- else -%}
+        <a href="{{ href }}">{{ caller(recipe.name) }}</a>
+    {%- endif -%}
+{%- endmacro %}

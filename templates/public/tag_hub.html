@@ -51,7 +51,7 @@
         {% set data = recipe.data or {} %}
         {% set card_image = card_images.get(recipe.id) %}
         <li class="public-browse-item">
-            <a href="{{ url_for('public.show_public_recipe', slug=recipe.slug) }}">
+            {% call(title) recipe_card(recipe) %}
                 {% if card_image %}
                 <div class="public-browse-card-image">
                     <img
@@ -69,12 +69,12 @@
                 </div>
                 {% endif %}
                 <div class="public-browse-card-copy">
-                    <h2>{{ recipe.name }}</h2>
+                    <h2>{{ title }}</h2>
                     {% if data.description %}
                     <p>{{ data.description }}</p>
                     {% endif %}
                 </div>
-            </a>
+            {% endcall %}
         </li>
         {% endfor %}
     </ul>

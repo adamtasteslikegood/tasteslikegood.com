@@ -82,11 +82,12 @@ dependencies = [
     "pandas>=3.0.5",
     "ddtrace>=4.13.0",
     "gunicorn>=26.0.0",
-    "md4a-fastapi>=0.2.0,<0.3",
+    "md4a-fastapi>=0.3.0,<0.4",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "markdown-it-py>=3,<5",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
     "black>=26.5.1",
@@ -163,6 +164,7 @@ constraint-dependencies = [
 
 [dependency-groups]
 dev = [
+    "markdown-it-py>=3,<5",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
     "black>=26.5.1",

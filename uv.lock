@@ -969,6 +969,18 @@ wheels = [
 ]
 
 [[package]]
+name = "markdown-it-py"
+version = "4.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mdurl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/42/7307c420a8571c10f5a10ecc9f5cccbb433093f4ba69e03f32efb09e05e6/markdown_it_py-4.4.0.tar.gz", hash = "sha256:fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503", size = 266697, upload-time = "2026-12-16T14:30:19.294Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl", hash = "sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad", size = 100181, upload-time = "2026-12-16T14:30:17.97Z" },
+]
+
+[[package]]
 name = "markdownify"
 version = "1.2.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1022,16 +1034,25 @@ wheels = [
 
 [[package]]
 name = "md4a-fastapi"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "fastapi" },
     { name = "markdownify" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1a/aa/ec11782e7d7f17039533e6fdf0683dfcd8bba0a75a79cea52db27fb2c1cd/md4a_fastapi-0.2.0.tar.gz", hash = "sha256:935bf46cf5631f7acbcfa93757c173de0b3e636c7e752bc514e5e8c5babfd778", size = 49933, upload-time = "2026-10-18T18:09:08.031Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fa/ea/fc261e35fb4a80521dc620eeb3efac27b4e0ebd5111aadef1806a450f218/md4a_fastapi-0.3.0.tar.gz", hash = "sha256:472702f7054ab27666c7726e359c21673e531ebc20f66ec649485fb38623a516", size = 54950, upload-time = "2026-12-26T06:57:45.782Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cf/e6/8fddcb0be4904486dded52957b3e5ee806d0c2f660e9bcc8dcb8c6a86686/md4a_fastapi-0.2.0-py3-none-any.whl", hash = "sha256:47bc47342df4ad78ddfde9d87a378e445aa334e3dae18f1e216df41e2c657b28", size = 30923, upload-time = "2026-10-18T18:09:06.054Z" },
+    { url = "https://files.pythonhosted.org/packages/81/b5/c41859071ce83c9a8fef7ee89d29de7a9e4b2ee15782414edb4f3875b676/md4a_fastapi-0.3.0-py3-none-any.whl", hash = "sha256:8c829ec6b2b78412bcf800d5ad81f57a42b9b32a18efb84ce07ec8654244215d", size = 32719, upload-time = "2026-12-26T06:57:43.683Z" },
+]
+
+[[package]]
+name = "mdurl"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba", size = 8729, upload-time = "2022-08-14T12:40:10.846Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
 ]
 
 [[package]]
@@ -1677,6 +1698,7 @@ dependencies = [
 dev = [
     { name = "black" },
     { name = "flake8" },
+    { name = "markdown-it-py" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1691,6 +1713,7 @@ postgres = [
 dev = [
     { name = "black" },
     { name = "flake8" },
+    { name = "markdown-it-py" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1730,7 +1753,8 @@ requires-dist = [
     { name = "itsdangerous", specifier = "==2.2.0" },
     { name = "jinja2", specifier = "==3.1.6" },
     { name = "jsonschema", specifier = "==4.26.0" },
-    { name = "md4a-fastapi", specifier = ">=0.2.0,<0.3" },
+    { name = "markdown-it-py", marker = "extra == 'dev'", specifier = ">=3,<5" },
+    { name = "md4a-fastapi", specifier = ">=0.3.0,<0.4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=2.3.0" },
     { name = "pandas", specifier = ">=3.0.5" },
     { name = "pillow", specifier = "==13.0.0" },
@@ -1763,6 +1787,7 @@ provides-extras = ["dev", "postgres"]
 dev = [
     { name = "black", specifier = ">=26.5.1" },
     { name = "flake8", specifier = ">=6.0.0" },
+    { name = "markdown-it-py", specifier = ">=3,<5" },
     { name = "mypy", specifier = ">=2.3.0" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
