@@ -97,6 +97,7 @@ def _merge_guest_session_into_user(user: Any, guest_session_id: str, max_retries
     """
     from extensions import db
     from models import Cookbook, Recipe
+    from repositories.recipe_write_revision import lock_guest_transfer
 
     identity_keys_fn = _bp_attr("_recipe_identity_keys", _recipe_identity_keys)
     remap_ids_fn = _bp_attr("_remap_recipe_ids", _remap_recipe_ids)
@@ -111,18 +112,28 @@ def _merge_guest_session_into_user(user: Any, guest_session_id: str, max_retries
                 for key in identity_keys_fn(owned):
                     owned_by_key.setdefault(key, owned.id)
 
-            guest_recipes = Recipe.query.filter_by(
-                user_id=None, guest_session_id=guest_session_id
-            ).all()
+            guest_ids = (
+                db.session.query(Recipe.id)
+                .filter_by(user_id=None, guest_session_id=guest_session_id)
+                .order_by(Recipe.id)
+                .all()
+            )
 
             remapped: dict[str, str] = {}
-            for recipe in guest_recipes:
+            merged_recipe_ids = []
+            for (recipe_id,) in guest_ids:
+                transfer = lock_guest_transfer(recipe_id, user.id, guest_session_id)
+                if transfer is None:
+                    continue
+                recipe = transfer.recipe
+                merged_recipe_ids.append(recipe_id)
                 existing_id = next(
                     (owned_by_key[key] for key in identity_keys_fn(recipe) if key in owned_by_key),
                     None,
                 )
                 if existing_id is not None and not recipe.is_public:
                     remapped[recipe.id] = existing_id
+                    transfer.retire_source()
                     db.session.delete(recipe)
                     continue
 
@@ -147,8 +158,7 @@ def _merge_guest_session_into_user(user: Any, guest_session_id: str, max_retries
                         remapped[recipe.id] = owned_by_key[recipe.slug]
                         continue
 
-                recipe.user_id = user.id
-                recipe.guest_session_id = None
+                transfer.adopt()
                 # KAN-221: carry author/saver columns through login-merge.
                 if recipe.source_slug is not None or recipe.source_recipe_id is not None:
                     recipe.user_id_saved_to = user.id
@@ -186,7 +196,6 @@ def _merge_guest_session_into_user(user: Any, guest_session_id: str, max_retries
                     taken.add(cb.name)
 
             # KAN-151: capture ids BEFORE the commit.
-            merged_recipe_ids = [r.id for r in guest_recipes]
             merged_cookbook_ids = [cb.id for cb in guest_cookbooks]
 
             db.session.commit()
