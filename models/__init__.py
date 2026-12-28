@@ -5,6 +5,7 @@ from .retired_slug import RetiredSlug
 from .recipe_metadata import RecipeMetadata
 from .recipe_feedback import RecipeFeedback
 from .recipe_nutrition import RecipeNutrition
+from .recipe_write_revision import RecipeWriteRevision
 
 __all__ = [
     "User",
@@ -14,4 +15,5 @@ __all__ = [
     "RecipeMetadata",
     "RecipeFeedback",
     "RecipeNutrition",
+    "RecipeWriteRevision",
 ]
