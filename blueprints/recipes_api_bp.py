@@ -16,6 +16,7 @@ from flask import Blueprint, jsonify, request, session
 from extensions import db
 from models import RetiredSlug, User
 from repositories import db_recipe_repository
+from repositories.recipe_write_revision import WriteConflict, claim_write, prepare_write
 from utils.cache_utils import (
     MAX_JSON_CACHE_BYTES,
     TTL_MEDIUM,
@@ -138,9 +139,53 @@ def list_recipes(user_id, guest_session_id):
         return jsonify({"error": "Failed to fetch recipes"}), 500
 
 
+@recipes_api_bp.after_request
+def discard_refused_write(response):
+    if request.method in {"POST", "PUT", "DELETE"} and response.status_code >= 400:
+        db.session.rollback()
+    return response
+
+
+@recipes_api_bp.route("/<recipe_id>/write-fence", methods=["POST"])
+@require_auth_or_guest
+def recipe_write_fence(user_id, guest_session_id, recipe_id):
+    _, bad_body = json_object_body()
+    if bad_body:
+        return bad_body
+    try:
+        response = jsonify(prepare_write(recipe_id, user_id, guest_session_id))
+        response.cache_control.no_store = True
+        return response
+    except WriteConflict as error:
+        return jsonify({"error": "Invalid recipe identifier."}), error.status
+
+
+def _claim(recipe_id, user_id, guest_session_id, guarded):
+    restore = request.headers.get("X-Recipe-Restore")
+    if restore is not None and (restore != "1" or request.method != "POST"):
+        raise WriteConflict(400)
+    claim_write(
+        recipe_id,
+        user_id,
+        guest_session_id,
+        guarded=guarded,
+        revision=request.headers.get("X-Recipe-Revision"),
+        delete=request.method == "DELETE",
+        restore=restore is not None,
+    )
+
+
+def _write_conflict(error):
+    return (
+        jsonify({"error": "Refresh this recipe before writing.", "code": "RECIPE_REVISION"}),
+        error.status,
+    )
+
+
+@recipes_api_bp.route("/<recipe_id>/write", methods=["POST"])
 @recipes_api_bp.route("", methods=["POST"])
 @require_auth_or_guest
-def create_recipe(user_id, guest_session_id):
+def create_recipe(user_id, guest_session_id, recipe_id=None):
     """
     Create a new recipe.
 
@@ -166,6 +211,10 @@ def create_recipe(user_id, guest_session_id):
         if "name" not in recipe_data:
             return jsonify({"error": "Recipe name is required"}), 400
 
+        if recipe_id is not None and recipe_data.get("id") != recipe_id:
+            return jsonify({"error": "Recipe identifier mismatch."}), 400
+        if "id" in recipe_data:
+            _claim(recipe_data["id"], user_id, guest_session_id, recipe_id is not None)
         recipe = db_recipe_repository.create_recipe(recipe_data, user_id, guest_session_id)
 
         if not recipe:
@@ -177,6 +226,8 @@ def create_recipe(user_id, guest_session_id):
 
         return jsonify(recipe.to_dict()), 201
 
+    except WriteConflict as error:
+        return _write_conflict(error)
     except db_recipe_repository.RecipeOwnershipError as e:
         # KAN-155: 409, not 500. The row exists and is owned by someone else —
         # a deliberate refusal, not an internal failure. Answering 500 here is
@@ -276,6 +327,7 @@ def update_recipe(user_id, guest_session_id, recipe_id):
         if not recipe_data:
             return jsonify({"error": "No recipe data provided"}), 400
 
+        _claim(recipe_id, user_id, guest_session_id, False)
         recipe = db_recipe_repository.update_recipe(
             recipe_id, recipe_data, user_id, guest_session_id
         )
@@ -289,6 +341,8 @@ def update_recipe(user_id, guest_session_id, recipe_id):
 
         return jsonify(recipe.to_dict()), 200
 
+    except WriteConflict as error:
+        return _write_conflict(error)
     except db_recipe_repository.RecipeDuplicateError as e:
         # KAN-213: same R1 refusal as create_recipe — an update that trips the
         # (owner, source_slug) partial unique index must reach the client as a
@@ -317,9 +371,10 @@ def update_recipe(user_id, guest_session_id, recipe_id):
         return jsonify({"error": "Failed to update recipe"}), 500
 
 
+@recipes_api_bp.route("/<recipe_id>/write", methods=["DELETE"], defaults={"guarded": True})
 @recipes_api_bp.route("/<recipe_id>", methods=["DELETE"])
 @require_auth_or_guest
-def delete_recipe(user_id, guest_session_id, recipe_id):
+def delete_recipe(user_id, guest_session_id, recipe_id, guarded=False):
     """
     Delete a recipe.
 
@@ -333,6 +388,7 @@ def delete_recipe(user_id, guest_session_id, recipe_id):
         return jsonify({"error": "Invalid feedback deletion choice."}), 400
 
     try:
+        _claim(recipe_id, user_id, guest_session_id, guarded)
         if delete_feedback == "true":
             if not isinstance(user_id, int) or db.session.get(User, user_id) is None:
                 return jsonify({"error": "Sign in to delete your feedback."}), 401
@@ -359,6 +415,8 @@ def delete_recipe(user_id, guest_session_id, recipe_id):
 
         return jsonify({"message": "Recipe deleted successfully"}), 200
 
+    except WriteConflict as error:
+        return _write_conflict(error)
     except db_recipe_repository.CanonicalRecipeError:
         return jsonify({"error": db_recipe_repository.CANONICAL_RECIPE_LOCKED_ERROR}), 400
     except db_recipe_repository.PublishedRecipeDeleteError:

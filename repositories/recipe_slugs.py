@@ -437,11 +437,12 @@ def _commit_publish_retrying(
 
     The uniqueness probe in _resolve_public_slug is check-then-write: two
     concurrent publications can both observe a slug as free, and the loser's
-    commit then violates the unique index. Rather than letting that expected
-    IntegrityError surface as a failed create/update, roll back, exclude the
+    flush then violates the unique index. Rather than letting that expected
+    IntegrityError surface as a failed create/update, roll back the savepoint, exclude the
     losing slug, and re-stage with the next suffix. ``stage(data)`` applies
     ``data`` to the ORM (building or mutating the row) and returns the row —
     it is re-invoked on every attempt because rollback discards staged state.
+    Keep the outer transaction's recipe and write-revision locks across retries.
 
     Resolution always starts from the caller's original payload, not the
     previous attempt's result: resolving from a once-suffixed slug would
@@ -473,11 +474,16 @@ def _commit_publish_retrying(
             )
         else:
             clear_fn(recipe_data, recipe_id)
-        recipe = stage(recipe_data)
         try:
-            db.session.commit()
+            if recipe_data["is_public"]:
+                with db.session.begin_nested():
+                    recipe = stage(recipe_data)
+            else:
+                recipe = stage(recipe_data)
+                db.session.commit()
         except IntegrityError:
-            db.session.rollback()
+            if not recipe_data["is_public"]:
+                db.session.rollback()
             attempts += 1
             attempted_slug = recipe_data.get("slug")
             lost_slug_race = (
@@ -513,6 +519,7 @@ def _commit_publish_retrying(
             )
         else:
             if recipe_data["is_public"]:
+                db.session.commit()
                 refresh_published_nutrition(recipe_id)
             queue_fn(recipe)
             return recipe
