@@ -135,7 +135,11 @@ def create_app(**config_overrides):
         app.config["SESSION_COOKIE_HTTPONLY"] = True
 
     # Configure Database
-    from config import SQLALCHEMY_DATABASE_URI, SQLALCHEMY_TRACK_MODIFICATIONS
+    from config import (
+        SQLALCHEMY_DATABASE_URI,
+        SQLALCHEMY_TRACK_MODIFICATIONS,
+        normalize_database_uri,
+    )
 
     app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = SQLALCHEMY_TRACK_MODIFICATIONS
@@ -163,6 +167,9 @@ def create_app(**config_overrides):
 
     if config_overrides:
         app.config.update(config_overrides)
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_uri(
+            app.config["SQLALCHEMY_DATABASE_URI"]
+        )
 
     if app.config["MARKDOWN_FOR_AGENTS"] is True:
         from utils.markdown_for_agents import (

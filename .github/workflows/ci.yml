@@ -84,7 +84,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          uv sync --locked --dev
+          uv sync --locked --dev --extra postgres
 
       - name: Run tests with coverage
         env:
@@ -92,7 +92,7 @@ jobs:
           GOOGLE_CLIENT_ID: test-client-id
           GOOGLE_CLIENT_SECRET: test-client-secret
         run: |
-          uv run pytest --cov=. --cov-report=xml --cov-report=term
+          uv run --extra postgres pytest --cov=. --cov-report=xml --cov-report=term
 
       - name: Upload coverage reports
         if: always()
@@ -117,14 +117,19 @@ jobs:
       - name: Build Docker image
         run: docker build -t backend-ci -f Dockerfile .
 
-      # KAN-324: tests run on SQLite, so nothing else imports the Postgres DBAPI
-      # the image ships. create_engine() imports it eagerly (no connection is
-      # made), so a dependency bump that changes the postgresql:// driver fails
-      # here instead of in the release's migrate job.
+      # KAN-324: load the same engine as Flask-Migrate, without connecting.
       - name: Smoke - Postgres DBAPI loads in the image
         run: |
-          docker run --rm --entrypoint python backend-ci -c \
-            "import sqlalchemy as sa; e = sa.create_engine('postgresql://smoke:smoke@127.0.0.1:1/smoke'); print(sa.__version__, e.dialect.driver)"
+          docker run --rm -i --network none --entrypoint python \
+            -e DATABASE_URL=postgresql://127.0.0.1:1/smoke backend-ci - <<'PY'
+          import sqlalchemy as sa
+          from app import app
+
+          with app.app_context():
+              engine = app.extensions["migrate"].db.engine
+              print(sa.__version__, engine.dialect.driver)
+              assert engine.dialect.driver == "psycopg"
+          PY
 
   security:
     name: Security Scan (pip-audit)
