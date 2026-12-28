@@ -53,7 +53,7 @@ def app(tmp_path):
     port = os.environ.get("RECIPE_TEST_POSTGRES_PORT")
     uri = f"sqlite:///{tmp_path}/recipes.db"
     if port:
-        engine = sa.create_engine(f"postgresql://postgres@127.0.0.1:{int(port)}/kan334")
+        engine = sa.create_engine(f"postgresql+psycopg://postgres@127.0.0.1:{int(port)}/kan334")
         schema = f"test_{uuid4().hex}"
         with engine.begin() as connection:
             connection.execute(sa.schema.CreateSchema(schema))
