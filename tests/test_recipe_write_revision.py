@@ -18,6 +18,7 @@ from extensions import db
 from models import Recipe, RecipeFeedback, RecipeWriteRevision, User
 from repositories import db_recipe_repository as recipes
 from repositories import recipe_write_revision as revisions
+from services.oauth_flow import _merge_guest_session_into_user
 
 PATH = "/api/recipes/r1"
 BODY = {"id": "r1", "name": "Cornbread"}
@@ -123,6 +124,116 @@ def test_create_delete_and_restore_consume_only_current_revision(app):
     assert not present["deleted"] and not present["recipe"]["is_public"]
     assert write(c, present, restore=True).status_code == 412
     assert write(c, first, delete=True).status_code == 412
+
+
+def merge_guest(app, guest, user=1):
+    with app.app_context():
+        _merge_guest_session_into_user(db.session.get(User, user), guest)
+
+
+def test_expired_session_restore_is_writable_after_adoption(app):
+    owner = client(app)
+    assert write(owner, fence(owner)).status_code == 201
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    old_owner = fence(owner)
+    guest = app.test_client()
+    assert write(guest, fence(guest), restore=True, is_public=True).status_code == 201
+    old_guest = fence(guest)
+    with guest.session_transaction() as session:
+        guest_id = session["session_id"]
+
+    merge_guest(app, guest_id)
+    assert write(owner, old_owner, restore=True).status_code == 412
+    assert write(guest, old_guest, delete=True).status_code == 412
+    adopted = fence(owner)
+    assert not adopted["deleted"]
+    assert adopted["recipe"]["is_public"] is False
+    assert write(owner, adopted, personalNotes="after adoption").status_code == 201
+    assert fence(owner)["recipe"]["data"]["personalNotes"] == "after adoption"
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    deleted = fence(owner)
+    assert deleted["deleted"] and deleted["recipe"] is None
+    assert write(owner, deleted).status_code == 412
+    assert write(owner, fence(owner), restore=True, is_public=True).status_code == 201
+    assert fence(owner)["recipe"]["is_public"] is False
+
+
+def test_adoption_invalidates_both_scopes_before_a_new_fence(app):
+    owner = client(app)
+    guest = client(app, None, "adopting")
+    assert write(guest, fence(guest), personalNotes="guest").status_code == 201
+    old_owner, old_guest = fence(owner), fence(guest)
+    merge_guest(app, "adopting")
+    for c, ticket in [(owner, old_owner), (guest, old_guest)]:
+        assert write(c, ticket, personalNotes="late").status_code == 412
+        assert write(c, ticket, delete=True).status_code == 412
+    assert fence(owner)["recipe"]["data"]["personalNotes"] == "guest"
+    assert fence(guest)["recipe"] is None
+
+
+def test_other_session_or_account_cannot_clear_owner_tombstone(app):
+    owner = client(app)
+    assert write(owner, fence(owner)).status_code == 201
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    merge_guest(app, "empty")
+    assert write(owner, fence(owner)).status_code == 412
+    guest = client(app, None, "other")
+    assert write(guest, fence(guest), restore=True).status_code == 201
+    merge_guest(app, "wrong")
+    merge_guest(app, "other", user=2)
+    assert fence(client(app, 2))["recipe"]
+    deleted = fence(owner)
+    assert deleted["deleted"] and deleted["recipe"] is None
+    assert write(owner, deleted).status_code == 412
+
+
+def test_rolled_back_adoption_keeps_both_scopes_and_their_revisions(app):
+    owner = client(app)
+    guest = client(app, None, "guest-restored")
+    assert write(owner, fence(owner)).status_code == 201
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    assert write(guest, fence(guest), restore=True).status_code == 201
+    old_owner, old_guest = fence(owner), fence(guest)
+    with app.app_context():
+        transfer = revisions.lock_guest_transfer("r1", 1, "guest-restored")
+        assert transfer is not None
+        transfer.adopt()
+        db.session.flush()
+        db.session.rollback()
+        state = db.session.get(RecipeWriteRevision, ("u:1", "r1"))
+        assert state.deleted and state.revision == old_owner["revision"]
+        assert db.session.get(Recipe, "r1").guest_session_id == "guest-restored"
+    assert write(guest, old_guest, personalNotes="still guest").status_code == 201
+    assert write(owner, old_owner).status_code == 412
+
+
+def test_stale_transfer_candidate_no_longer_owned_by_guest_is_ignored(app):
+    guest = client(app, None, "moved")
+    assert write(guest, fence(guest)).status_code == 201
+    merge_guest(app, "moved", user=2)
+    with app.app_context():
+        assert revisions.lock_guest_transfer("r1", 1, "moved") is None
+        assert db.session.get(Recipe, "r1").user_id == 2
+
+
+def test_deduplicated_guest_copy_does_not_clear_tombstone(app):
+    owner = client(app)
+    assert write(owner, fence(owner)).status_code == 201
+    assert write(owner, fence(owner), delete=True).status_code == 200
+    with app.app_context():
+        db.session.add_all(
+            [
+                Recipe(id="original", name="Bread", user_id=1, source_slug="same", data={}),
+                Recipe(
+                    id="r1", name="Bread", guest_session_id="other", source_slug="same", data={}
+                ),
+            ]
+        )
+        db.session.commit()
+    merge_guest(app, "other")
+    deleted = fence(owner)
+    assert deleted["deleted"] and deleted["recipe"] is None
+    assert write(owner, deleted).status_code == 412
 
 
 @pytest.mark.parametrize("user,guest", [(1, "a"), (None, "a")])
