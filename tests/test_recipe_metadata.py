@@ -15,6 +15,8 @@ from blueprints import worker_api_bp as worker_module  # noqa: E402
 from extensions import cache, db  # noqa: E402
 from models.recipe import Recipe  # noqa: E402
 from models.recipe_metadata import RecipeMetadata  # noqa: E402
+from models.user import User  # noqa: E402
+from repositories import db_recipe_repository  # noqa: E402
 from services import recipe_metadata as engine  # noqa: E402
 
 LONG_SENTENCE = (
@@ -749,6 +751,104 @@ def test_a_failed_metadata_check_never_fails_the_save(app, monkeypatch):
     monkeypatch.setattr(engine, "_versions", down)
 
     engine.queue_if_missing(recipe)
+
+
+@pytest.fixture
+def publishable_recipe(app, mark_generated, no_metadata_queue, request):
+    user = User(email="cuisine-publisher@example.test", name="Cuisine Publisher")
+    db.session.add(user)
+    db.session.commit()
+    owner = user.id
+    recipe = db_recipe_repository.create_recipe(
+        {
+            "name": "Vegan Cornbread",
+            "description": LONG_SENTENCE,
+            "tags": getattr(request, "param", ["southern"]),
+        },
+        user_id=owner,
+    )
+    assert recipe is not None and not recipe.is_public
+    assert no_metadata_queue == []
+    mark_generated(recipe.id)
+    return recipe.id, owner
+
+
+def test_republishing_with_undecided_cuisine_queues_a_build_without_a_page_read(
+    client, publishable_recipe, no_model, no_metadata_queue
+):
+    recipe_id, owner = publishable_recipe
+    published = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+    assert published is not None and published.is_public
+    inputs = engine.metadata_inputs(published)
+    old_metadata = RecipeMetadata(
+        recipe_id=recipe_id,
+        version=1,
+        seo_title="Vegan Cornbread Recipe",
+        meta_description=LONG_SENTENCE,
+        source="model",
+        inputs_hash=engine.inputs_hash(inputs),
+        inputs=inputs,
+    )
+    db.session.add(old_metadata)
+    db.session.commit()
+    unpublished = db_recipe_repository.update_recipe(recipe_id, {"is_public": False}, user_id=owner)
+    assert unpublished is not None and not unpublished.is_public
+    no_metadata_queue.clear()
+    cache.clear()
+
+    republished = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+
+    assert republished is not None and republished.is_public
+    assert no_metadata_queue == [("recipe-metadata", {"recipe_id": recipe_id})]
+    assert _push(client, recipe_id).status_code == 200
+    assert old_metadata.cuisine == "Southern"
+    assert _versions(republished) == [old_metadata]
+
+
+def test_first_publication_stores_tag_cuisine_even_if_title_generation_fails(
+    client, publishable_recipe, no_metadata_queue, monkeypatch
+):
+    recipe_id, owner = publishable_recipe
+    published = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+    assert published is not None and published.is_public
+    assert _versions(published) == []
+    assert no_metadata_queue == [("recipe-metadata", {"recipe_id": recipe_id})]
+    _model_answers(monkeypatch, RuntimeError("title provider unavailable"))
+
+    assert _push(client, recipe_id).status_code == 500
+
+    [rule] = _versions(published)
+    assert rule.source == "rule"
+    assert rule.cuisine == "Southern"
+
+
+@pytest.mark.parametrize("publishable_recipe", [["vegan"]], indirect=True)
+def test_cuisine_answer_is_discarded_if_recipe_is_unpublished_during_generation(
+    client, publishable_recipe, monkeypatch
+):
+    recipe_id, owner = publishable_recipe
+    published = db_recipe_repository.update_recipe(recipe_id, {"is_public": True}, user_id=owner)
+    assert published is not None and published.is_public
+    prompts = []
+    monkeypatch.setattr(engine, "get_genai_client", lambda _credentials: object())
+
+    def generate(_client, _model, prompt):
+        prompts.append(prompt)
+        if not prompt.startswith("Name the cuisine"):
+            return GOOD_ANSWER
+        unpublished = db_recipe_repository.update_recipe(
+            recipe_id, {"is_public": False}, user_id=owner
+        )
+        assert unpublished is not None and not unpublished.is_public
+        return "Southern"
+
+    monkeypatch.setattr(engine, "attempt_generation", generate)
+
+    assert _push(client, recipe_id).status_code == 200
+    assert _asked_cuisine(prompts) == [False, True]
+    assert not published.is_public
+    versions = _versions(published)
+    assert versions and all(row.cuisine is None for row in versions)
 
 
 BAD_ANSWER = json.dumps({"title": "Cornbread", "description": "Too short."})
