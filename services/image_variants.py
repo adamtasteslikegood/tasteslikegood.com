@@ -8,6 +8,9 @@ was the whole mobile LCP budget several times over (Lighthouse 7.8–7.9 s on
 
 Variants are produced on demand by the image route and cached; nothing is
 written back to storage, so there is no migration and no backfill.
+
+The 16x9, 4x3 and 1x1 crops for the Recipe JSON-LD ``image`` (KAN-435) are
+made the same way, so a recipe has all three from the moment it is public.
 """
 
 import io
@@ -28,6 +31,15 @@ WEBP_QUALITY = 80
 PIN_SIZE: tuple[int, int] = (1000, 1500)
 PIN_JPEG_QUALITY = 85
 PIN_BACKGROUND_BLUR = 40
+
+# The aspect ratios Google asks for in ``Recipe.image`` (KAN-435), in the order
+# the JSON-LD lists them. A crop is as large as the photo allows up to
+# ``CROP_MAX_WIDTH``, and a small legacy photo is upscaled to ``CROP_MIN_WIDTH``,
+# which keeps every crop above Google's 50,000-pixel floor (400x225 is 90,000).
+CROP_ASPECTS: dict[str, tuple[int, int]] = {"16x9": (16, 9), "4x3": (4, 3), "1x1": (1, 1)}
+CROP_MIN_WIDTH = 400
+CROP_MAX_WIDTH = 1200
+CROP_JPEG_QUALITY = 85
 
 # Generated recipe images are currently 1408x768. Keep a generous ceiling for
 # legacy sources, but reject oversized headers before Pillow decodes pixel data.
@@ -54,6 +66,28 @@ def parse_pin_flag(raw: str | None) -> bool:
     if raw == "1":
         return True
     raise ValueError(f"unsupported pin value: {raw!r}")
+
+
+def parse_crop(raw: str | None) -> str | None:
+    """A supported crop aspect or None when absent; raise ValueError otherwise."""
+    if raw is None:
+        return None
+    if raw not in CROP_ASPECTS:
+        raise ValueError(f"unsupported crop: {raw!r}")
+    return raw
+
+
+def crop_size(source_width: int, source_height: int, aspect: str) -> tuple[int, int]:
+    """Pixel size of the ``aspect`` crop of a ``source_width`` x ``source_height`` photo.
+
+    The largest whole-number box of that exact ratio that fits the photo, held
+    between ``CROP_MIN_WIDTH`` and ``CROP_MAX_WIDTH``: 1408x768 gives 1200x675,
+    1024x768 and 768x768.
+    """
+    across, down = CROP_ASPECTS[aspect]
+    units = min(source_width // across, source_height // down)
+    units = max(CROP_MIN_WIDTH // across, min(CROP_MAX_WIDTH // across, units))
+    return across * units, down * units
 
 
 def _open_source(image_bytes: bytes) -> Image.Image:
@@ -148,4 +182,27 @@ def make_pin_variant(image_bytes: bytes) -> bytes | None:
         return out.getvalue()
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
         logger.warning("Could not build pin image variant: %s", exc)
+        return None
+
+
+def make_crop_variant(image_bytes: bytes, aspect: str) -> bytes | None:
+    """A JPEG of the photo cropped to ``aspect`` about its centre (KAN-435).
+
+    JPEG because every reader of ``Recipe.image`` takes it; a transparent source
+    is laid on white. Returns ``None`` when the bytes cannot be decoded, like
+    ``make_webp_variant``.
+    """
+    try:
+        image = _open_source(image_bytes)
+        size = crop_size(image.width, image.height, aspect)
+        if image.mode == "RGBA":
+            flat = Image.new("RGB", image.size, "white")
+            flat.paste(image, (0, 0), image)
+            image = flat
+        cropped = ImageOps.fit(image, size, Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        cropped.save(out, format="JPEG", quality=CROP_JPEG_QUALITY, optimize=True, progressive=True)
+        return out.getvalue()
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        logger.warning("Could not build %s image crop: %s", aspect, exc)
         return None

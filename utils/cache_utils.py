@@ -241,6 +241,11 @@ def recipe_image_variant_key(recipe_id, width, version):
     return f"vgc:img:{recipe_id}:w{width}:{version}"
 
 
+def recipe_image_crop_key(recipe_id, aspect, version):
+    """A 16x9, 4x3 or 1x1 JPEG crop (KAN-435), versioned like the sized variants."""
+    return f"vgc:img:{recipe_id}:crop{aspect}:{version}"
+
+
 def recipe_image_pin_key(recipe_id, version):
     """The 2:3 Pinterest pin JPEG (KAN-284), versioned like the sized variants.
 
