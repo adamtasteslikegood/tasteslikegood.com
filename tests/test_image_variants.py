@@ -630,7 +630,7 @@ def _assert_image_crops(client, page, recipe_id):
         with Image.open(io.BytesIO(response.data)) as image:
             assert image.format == "JPEG"
             assert image.width * down == image.height * across
-            assert image.width * image.height >= 50_000
+            assert image.width * image.height >= 90_000
     return urls
 
 
