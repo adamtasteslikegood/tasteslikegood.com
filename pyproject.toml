@@ -27,12 +27,11 @@ dependencies = [
     "jinja2==3.1.6",
     "blinker==1.9.0",
     "itsdangerous==2.2.0",
-    # Database (Phase 3) - psycopg2 is optional, only needed for PostgreSQL
+    # Database (Phase 3) - psycopg is optional, only needed for PostgreSQL
     "flask-sqlalchemy==3.1.1",
     "flask-migrate==4.1.0",
     "flask-caching==2.5.1",
-    # <2.1 (KAN-324): SQLAlchemy 2.1 maps postgresql:// to psycopg (v3); the image
-    # ships psycopg2-binary (postgres extra), so 2.1.1 broke the migrate job.
+    # Keep 2.1 separate from the psycopg 3 cutover and staging soak (KAN-324, KAN-425).
     "sqlalchemy>=2.0.51,<2.1", # Use stable 2.0.x with Python 3.13 support
     # Google AI & Authentication
     "google-genai==2.34.0",
@@ -99,7 +98,7 @@ dev = [
 ]
 postgres = [
     # PostgreSQL support (for production deployments)
-    "psycopg2-binary>=2.9.12",
+    "psycopg[binary]>=3.2,<4",
 ]
 
 [project.urls]

@@ -56,7 +56,7 @@ Your database is now ready! The SQLite file `tasteslikegood.db` will be created 
 
 For production deployment or if you want a more robust database:
 
-### 1. Install PostgreSQL and psycopg2
+### 1. Install PostgreSQL and psycopg 3
 
 **First, install the optional PostgreSQL support:**
 
@@ -67,10 +67,9 @@ cd Backend
 uv sync --extra postgres
 ```
 
-Or manually install psycopg2:
-```bash
-uv add psycopg2-binary
-```
+Use `uv run --extra postgres` for Flask and migration commands. Flask selects
+`postgresql+psycopg://` for `postgres://`, `postgresql://` and legacy
+`postgresql+psycopg2://` URLs, including Cloud SQL socket URLs.
 
 **Ubuntu/Debian:**
 ```bash

@@ -13,6 +13,7 @@ import json
 from dotenv import load_dotenv
 from typing import Dict, Any, Optional
 from jsonschema import Draft7Validator
+from sqlalchemy.engine import URL
 import logging
 
 from utils.valkey_config import resolve_valkey_config
@@ -103,12 +104,22 @@ MAX_CONTENT_LENGTH = 2 * 1024 * 1024
 # Cache settings
 _RECIPES_CACHE_TTL = int(os.getenv("RECIPES_CACHE_TTL", "60"))
 
-# Database Configuration
-# Fallback to a local SQLite database if no connection string is provided
-SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///tasteslikegood.db")
-# Fix Heroku/GCP URL format if needed (postgres:// to postgresql://)
-if SQLALCHEMY_DATABASE_URI.startswith("postgres://"):
-    SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace("postgres://", "postgresql://", 1)
+
+def normalize_database_uri(uri: str | URL | None) -> str | URL | None:
+    legacy = ("postgres", "postgresql", "postgresql+psycopg2")
+    if uri is None:
+        return None
+    if isinstance(uri, URL):
+        return uri.set(drivername="postgresql+psycopg") if uri.drivername in legacy else uri
+    scheme, separator, rest = uri.partition("://")
+    if separator and scheme in legacy:
+        return f"postgresql+psycopg://{rest}"
+    return uri
+
+
+SQLALCHEMY_DATABASE_URI = normalize_database_uri(
+    os.getenv("DATABASE_URL", "sqlite:///tasteslikegood.db")
+)
 
 SQLALCHEMY_TRACK_MODIFICATIONS = False
 
