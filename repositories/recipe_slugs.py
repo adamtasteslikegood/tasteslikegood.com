@@ -19,6 +19,7 @@ from extensions import db
 from models import Recipe, RetiredSlug
 from models.retired_slug import lock_slug
 from services.recipe_metadata import queue_if_missing
+from services.recipe_nutrition import refresh_published_nutrition
 from utils.log_sanitizer import sanitize_log_value
 from utils.slug_utils import normalize_slug
 
@@ -475,9 +476,6 @@ def _commit_publish_retrying(
         recipe = stage(recipe_data)
         try:
             db.session.commit()
-            # KAN-388: a public recipe with no current search metadata gets a build.
-            queue_fn(recipe)
-            return recipe
         except IntegrityError:
             db.session.rollback()
             attempts += 1
@@ -513,6 +511,11 @@ def _commit_publish_retrying(
                 sanitize_log_value(attempted_slug),
                 sanitize_log_value(recipe_id),
             )
+        else:
+            if recipe_data["is_public"]:
+                refresh_published_nutrition(recipe_id)
+            queue_fn(recipe)
+            return recipe
 
 
 def _gate_is_public(

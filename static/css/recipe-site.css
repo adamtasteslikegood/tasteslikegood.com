@@ -673,6 +673,59 @@ img {
   color: var(--color-accent-body);
 }
 
+/* KAN-424: per-serving nutrition. The plain panel; figures in a wrapping row
+   of label-over-value cells, the source and stand-in notes in small print. */
+.public-recipe-nutrition .public-recipe-panel-body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+
+.public-nutrition-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-4);
+}
+
+.public-nutrition-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.public-nutrition-facts span {
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.public-nutrition-facts strong {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.public-nutrition-source,
+.public-nutrition-notes,
+.public-ingredient-counted {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.public-nutrition-source {
+  margin: var(--space-4) 0 0;
+}
+
+.public-nutrition-notes {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+}
+
+.public-ingredient-counted {
+  display: block;
+}
+
 /* KAN-356: cooks' feedback (design R9, R12, R14). The plain panel, not the
    yellow "Chef's notes" treatment; notes are a list split by the border rule.
    The section spans the content column like every other section on the page
