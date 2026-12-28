@@ -8,12 +8,21 @@ sees and makes every response on those paths say that it varies by ``Accept``.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable, Iterable
 
+from bs4 import BeautifulSoup
+from flask import Response, request
+from md4a._negotiation import accepts_markdown, declared_charset
 from md4a.wsgi import MarkdownForAgentsWSGIMiddleware
 
 StartResponse = Callable[..., Any]
 WSGIApp = Callable[[dict[str, Any], StartResponse], Iterable[bytes]]
+
+# md4a's own limit; it hands a larger page back unconverted.
+MAX_HTML_BYTES = 5_000_000
+
+_ALT_SPECIALS = re.compile(r"([\\\[\]`*_<>&!|])")
 
 
 def _is_public_page(path: str) -> bool:
@@ -34,6 +43,56 @@ def _with_vary_accept(headers: list[tuple[str, str]]) -> list[tuple[str, str]]:
     return [*headers, ("Vary", "Accept")]
 
 
+def escape_attributes(html: str) -> str:
+    """The page, with ``alt`` and ``title`` values made safe to convert.
+
+    md4a's ``escape_misc`` escapes page text but copies these attributes into
+    the Markdown as they are, and the templates put user-written recipe names
+    in them. Each value goes on one line, with the characters that could end
+    the image or link around it escaped.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup.select("[alt]"):
+        tag["alt"] = _ALT_SPECIALS.sub(r"\\\1", " ".join(str(tag["alt"]).split()))
+    for tag in soup.select("[title]"):
+        tag["title"] = " ".join(str(tag["title"]).split()).replace("\\", "\\\\")
+    return str(soup)
+
+
+def escape_attributes_for_markdown(response: Response) -> Response:
+    """``after_request``: run ``escape_attributes`` on a page md4a will convert.
+
+    Only a successful, fully rendered HTML response to a Markdown request for
+    a public page is touched; a browser's HTML, redirects, errors and streamed
+    or oversized bodies go out exactly as rendered.
+    """
+    if (
+        request.method != "GET"
+        or not _is_public_page(request.path)
+        or not accepts_markdown(", ".join(request.headers.getlist("Accept")))
+        or not 200 <= response.status_code < 300
+        or response.status_code == 206
+        or response.mimetype != "text/html"
+        or response.is_streamed
+        or response.headers.get("Content-Encoding", "identity").lower() != "identity"
+        or response.headers.get("Content-Range")
+    ):
+        return response
+    body = response.get_data()
+    if len(body) > MAX_HTML_BYTES:
+        return response
+    charset = declared_charset(response.headers.get("Content-Type", ""))
+    try:
+        html = body.decode(charset)
+    except (LookupError, UnicodeError):
+        # md4a cannot decode it either, so it passes the page on unconverted.
+        return response
+    # Always the escaped page from here: should escaping push it past md4a's
+    # limit, md4a sends this HTML on unconverted rather than the original.
+    response.set_data(escape_attributes(html).encode(charset, "xmlcharrefreplace"))
+    return response
+
+
 class PublicPagesMarkdown:
     """Offer the public pages as Markdown; pass every other request straight on.
 
@@ -47,6 +106,7 @@ class PublicPagesMarkdown:
         self.markdown = MarkdownForAgentsWSGIMiddleware(
             app,
             cache_responses=False,
+            max_html_bytes=MAX_HTML_BYTES,
             # Convert the page content, not the site header and footer around
             # it. Inside it, drop what only a browser needs: the breadcrumb and
             # the browse page's label (the eyebrow), the sort and tag form, and
