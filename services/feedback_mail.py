@@ -19,8 +19,8 @@ Settings:
   that holds the delegation. Defaults to the runtime's own account.
 - Recipients are the moderators, ``FEEDBACK_MODERATOR_EMAILS``.
 
-Every function here returns a bool and never raises: a failed send must never
-fail the entry write (eng review, failure modes).
+Sending is best effort: configuration, message preparation and transport
+failures must never fail the entry write (eng review, failure modes).
 """
 
 from __future__ import annotations
@@ -74,24 +74,31 @@ def _gmail_service(sender: str) -> Any:  # pragma: no cover - needs Google crede
 
 
 def _send(kind: str, subject: str, body: str) -> bool:
-    if not email_enabled():
-        logger.info("feedback_moderation_email_skipped kind=%s reason=disabled", kind)
-        return False
-    sender = os.environ.get("FEEDBACK_MODERATION_EMAIL_FROM", "").strip()
-    recipients = _recipients()
-    if not sender or not recipients:
-        logger.warning("feedback_moderation_email_skipped kind=%s reason=not_configured", kind)
-        return False
-    message = EmailMessage()
-    message["To"] = ", ".join(recipients)
-    message["From"] = sender
-    message["Subject"] = subject
-    message.set_content(body)
-    raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
+    stage = "prepare"
     try:
+        if not email_enabled():
+            logger.info("feedback_moderation_email_skipped kind=%s reason=disabled", kind)
+            return False
+        sender = os.environ.get("FEEDBACK_MODERATION_EMAIL_FROM", "").strip()
+        recipients = _recipients()
+        if not sender or not recipients:
+            logger.warning("feedback_moderation_email_skipped kind=%s reason=not_configured", kind)
+            return False
+        message = EmailMessage()
+        message["To"] = ", ".join(recipients)
+        message["From"] = sender
+        message["Subject"] = subject
+        message.set_content(body)
+        raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
+        stage = "send"
         _gmail_service(sender).users().messages().send(userId="me", body={"raw": raw}).execute()
-    except Exception:  # noqa: BLE001 — logged, never fatal
-        logger.exception("feedback_moderation_email_failed kind=%s", kind)
+    except Exception as exc:  # noqa: BLE001 — logged, never fatal
+        logger.error(
+            "feedback_moderation_email_failed kind=%s stage=%s error_type=%s",
+            kind,
+            stage,
+            type(exc).__name__,
+        )
         return False
     logger.info("feedback_moderation_email_sent kind=%s", kind)
     return True
