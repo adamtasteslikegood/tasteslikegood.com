@@ -18,6 +18,7 @@ returns every reason so the skipped-recipe report can list them.
 
 import math
 import re
+import unicodedata
 from fractions import Fraction
 from typing import Any, Mapping, Optional
 
@@ -60,6 +61,126 @@ _NEGATED_STATE = re.compile(
     r"(?:\b(?:not|never)|n['’]t)\s+(?:\w+\s+){0,2}?(?:pre-?)?(drained|rinsed|cooked)\b"
 )
 _CANNED = re.compile(r"\bcanned\b")
+
+# The wider reading of a ruled-out state (KAN-424). It only ever withholds: a line
+# the reading above counts is checked once more, and when its words rule out
+# draining, rinsing or cooking while the food counted is the drained, rinsed or
+# cooked one, nothing is emitted. It never chooses a food or a weight.
+_REACH = 5  # a negation governs a state word at most four plain words later
+_CLAUSE_END = re.compile(r"([^\w\s'/&-]|\s-+\s|--+)")
+_WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+_STATE_WORD = re.compile(
+    r"(?P<un>un|non)?(?:pre)?(?:(?P<drained>drain(?:ed|ing|s)?)|(?P<rinsed>rins(?:e|ed|es|ing))"
+    r"|(?P<cooked>cooked))"
+)
+_APOSTROPHES = "\u2018\u2019\u201b\u02bc\u02b9\u2032\u0060\u00b4"
+_HYPHENS = "\u2010\u2011\u2012\u2013\u2212\ufe63"
+_INVISIBLE = "\u00ad\u200b\u200c\u200d\u2060\ufeff"
+_EMPHASIS = '*_~"\u201c\u201d'
+_SAME_WORDS = str.maketrans(
+    {**dict.fromkeys(_APOSTROPHES, "'"), **dict.fromkeys(_HYPHENS, "-")}
+    | dict.fromkeys(_INVISIBLE + _EMPHASIS, "")
+)
+_NEGATIONS = frozenset(
+    "not never neither nor cannot cant dont doesnt didnt isnt arent wasnt werent hasnt havent "
+    "hadnt wont wouldnt shouldnt couldnt mustnt neednt".split()
+)
+# These rule a state out ("skip rinsing"), and after a negation make it positive
+# again ("don't skip rinsing"), as "don't forget to drain" and "not only drained" are.
+_AVOIDANCES = frozenset("without avoid avoiding skip skipping omit omitting".split())
+_POSITIVE_AFTER_NEGATION = frozenset("forget forgetting fail neglect only just".split())
+_LIST_WORDS = frozenset({"or", "and", "nor", "pre"})
+
+
+def _same_words(text: str) -> str:
+    """Lower case, with typographic apostrophes and hyphens as the plain ones."""
+    text = unicodedata.normalize("NFKD", text.translate(_SAME_WORDS)).translate(_SAME_WORDS)
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+
+
+def _ruled_out(text: str) -> set[str]:
+    """The states (drained, rinsed, cooked) one field's words rule out.
+
+    A negation reaches the next state word in its own clause and the ones
+    joined to that by "or", "and" or "nor": "not rinsed or cooked" rules out
+    both. A comma ends a clause, except before more of the same list ("not
+    rinsed, drained or cooked" rules out all three) and after a negation left
+    hanging ("do not, under any circumstances, drain").
+    """
+    found: set[str] = set()
+    parts = _CLAUSE_END.split(_same_words(text))
+    listing, reach, hanging = False, 0, False
+    for at_clause in range(0, len(parts), 2):
+        words = _WORD.findall(parts[at_clause])
+        listing = (
+            listing
+            and parts[at_clause - 1] == ","
+            and all(_STATE_WORD.fullmatch(word) or word in _LIST_WORDS for word in words)
+        )
+        carried = hanging and parts[at_clause - 1] in (",", "(", ")")
+        reach = reach if carried else 0
+        negation_at = -1 if carried else None  # the word in this clause that opened the reach
+        for at, word in enumerate(words):
+            state = _STATE_WORD.fullmatch(word)
+            if state is not None:
+                attached = state.group("un") or (at > 0 and words[at - 1] in ("un", "non"))
+                if attached or reach > 0 or listing:
+                    found.add(state.lastgroup or "")
+                listing = reach > 0 or listing
+                reach = 0
+                continue
+            if listing and word in _LIST_WORDS:
+                continue
+            listing = False
+            following = words[at + 1] if at + 1 < len(words) else ""
+            before = reach
+            if word == "not" and not following and at > 0 and words[at - 1] == "or":
+                pass  # "drained or not": either way
+            elif word in _NEGATIONS or word.endswith("n't"):
+                reach = _REACH
+            elif following == "t" and word.endswith("n"):  # "don t": the apostrophe was lost
+                reach = _REACH + 1
+            elif word in _POSITIVE_AFTER_NEGATION:
+                reach = 0
+            elif word in _AVOIDANCES:
+                reach = 0 if reach > 0 else _REACH
+            elif (word, following) in (("instead", "of"), ("rather", "than")):
+                reach = _REACH
+            elif word == "no" and (following == "need" or _STATE_WORD.fullmatch(following)):
+                reach = _REACH
+            elif word == "but":
+                reach = 0
+            elif reach > 0 and word != "pre":
+                reach -= 1
+            if reach > before:
+                negation_at = at
+        # "do not, under any circumstances, drain": a negation that ends its clause,
+        # or one carried in and not yet used, still governs what follows the comma.
+        hanging = reach > 0 and negation_at in (-1, len(words) - 1)
+    return found
+
+
+def _record_says(food: Food, state: str) -> bool:
+    """Whether the food's own record is in that state, or its weight was taken drained."""
+    sources = [food.label, food.description]
+    if state != "cooked":  # a cup of drained beans may borrow the cooked beans' weight
+        sources += [food.grams_per_ml_from or "", *food.portions_from.values()]
+    return re.search(rf"\b{state}\b", " ".join(sources).lower()) is not None
+
+
+def _counted_state_ruled_out(name: str, notes: str, base: Food, counted: Food) -> bool:
+    """True when the line rules out the very state of the food about to be counted."""
+    ruled_out = _ruled_out(name) | _ruled_out(notes)
+    undrained = ruled_out & {"drained", "rinsed"}
+    if any(_record_says(counted, state) for state in undrained):
+        return True
+    # "Do not rinse" alone does not say the liquid went in: no whole can on it.
+    if counted.canned and undrained == {"rinsed"}:
+        return True
+    # "Cooked rice, not freshly cooked" is still cooked rice: only a cooked entry
+    # that the line's own words switched to is in question.
+    return "cooked" in ruled_out and counted.key != base.key and _record_says(counted, "cooked")
+
 
 REASON_TEXT = {
     "yield_missing": "no positive whole serving count",
@@ -210,6 +331,8 @@ def _line(
     match, share, problem = _refine(tables, name, said, base, unit)
     if match is None or share is None:
         return None, _skip(problem or "ingredient_unmatched", name)
+    if _counted_state_ruled_out(name, str(ingredient.get("notes") or ""), base.food, match.food):
+        return None, _skip("state_negated", name)
     food = match.food
     if unit.kind == "count" and unit.name == "each":
         # "2 qty Large yellow onions" are two large onions, not two medium ones.

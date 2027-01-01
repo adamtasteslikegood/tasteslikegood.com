@@ -14,6 +14,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
+from services.nutrition import calculator  # noqa: E402
 from services.nutrition.calculator import compute, serving_count  # noqa: E402
 from services.recipe_nutrition import label_amount  # noqa: E402
 
@@ -446,6 +447,360 @@ def test_nutrition_negated_drained_rinsed_or_cooked_emits_nothing_where_it_matte
     assert counted(ing("White rice", 100, "g", "uncooked"))["food"] == "rice_white_dry"
     assert counted(ing("White rice", 100, "g", "cooked"))["food"] == "rice_white_cooked"
     assert counted(ing("Pineapple chunks", 1, "cup", "drained"))["food"] == "pineapple_canned"
+
+
+# KAN-424, the wider reading of a ruled-out state. Each line below, with what
+# Backend dev 7b789d46 counted for it (food, grams; None where it counted
+# nothing) and whether the line is now withheld. The dev column was taken by
+# running that commit over these same lines.
+DEV_7B789D4 = [
+    (("White rice", 100, "g", "dry, not rinsed or cooked"), ("rice_white_cooked", 100.0), True),
+    (
+        ("Chickpeas", 1, "can", "not cooked or drained, include all the liquid"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (("Capers", 2, "tbsp", "not drained, include brine"), ("capers", 17.2), True),
+    (("Drained chickpeas", 1, "cup", "not rinsed"), ("chickpeas_drained", 152.0), True),
+    (("Chickpeas", 1, "can", "don\u2019t drain"), ("chickpeas_drained", 254.0), True),
+    (("Canned pineapple chunks", 1, "cup", "do not drain"), ("pineapple_canned", 181.0), True),
+    (("Black beans", 1, "cup", "cooked, not drained, include all the liquid"), None, False),
+    (("Chickpeas", 1, "can", "neither drained nor rinsed"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "not rinsed or drained"), None, False),
+    (("Chickpeas", 1, "can", "not drained/rinsed"), None, False),
+    (("Chickpeas", 1, "can", "not drained and not rinsed"), None, False),
+    (("Chickpeas", 1, "can", "don't forget to drain"), ("chickpeas_drained", 254.0), False),
+    (("Chickpeas", 1, "can", "not fully drained"), None, False),
+    (("Black beans", 1, "can", "no salt added, drained and rinsed"), None, False),
+    (("Canned black beans", 1, "cup", "no salt added, drained and rinsed"), None, False),
+    (("WH\u0130TE R\u0130CE (not cooked)", 100, "g", None), None, False),
+    (("White rice", 100, "g", "skip pre-cooking"), ("rice_white_dry", 100.0), False),
+    (("Garlic", 2, "cloves", "avoid burning"), ("garlic", 6.0), False),
+    (("White rice", 100, "g", "hasn\u2019t been cooked"), None, False),
+    (("Chickpeas", 1, "can", "haven\u2019t been drained"), None, False),
+    (("Chickpeas (solids only)", 1, "can", "not rinsed"), None, False),
+    (("Chickpeas (liquid discarded)", 1, "can", "not rinsed"), None, False),
+    (("Chickpeas (predrained)", 1, "can", "not rinsed"), None, False),
+    (("Chickpeas (not prerinsed)", 1, "can", "do not drain"), None, False),
+    (
+        ("Chickpeas", 1, "can", "un\u2011drained, keep the liquid"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (("Chickpeas", 1, "can", "don\uff07t drain"), ("chickpeas_drained", 254.0), True),
+    (
+        ("Chickpeas", 1, "can", "avoid the temptation to drain; keep all the liquid"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (
+        ("Garlic", 2, "cloves", "add to a non-stick pan and cook until fragrant"),
+        ("garlic", 6.0),
+        False,
+    ),
+    (("Black beans", 1.5, "cup", "not rinsed or drained"), None, False),
+    (("Chickpeas", 1, "can", "don\u2018t drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "don\u00b4t drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "dont drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "do not\u00a0drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "do\u00a0not drain"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "un-drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "un\u2010drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "un\u2013drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "non-drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "NOT DRA\u0130NED"), ("chickpeas_canned", 448.0), False),
+    (("White rice", 100, "g", "un-cooked"), ("rice_white_cooked", 100.0), True),
+    (("White rice", 100, "g", "un\u2011cooked"), ("rice_white_cooked", 100.0), True),
+    (("White rice", 100, "g", "non-cooked"), ("rice_white_cooked", 100.0), True),
+    (("Chickpeas", 1, "can", "without draining"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "no need to drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "never drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "skip the rinse"), ("chickpeas_drained", 254.0), True),
+    (
+        ("Chickpeas", 1, "can", "do not bother to drain or rinse"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (("Chickpeas", 1, "can", "does not need to be drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "shouldn't be drained"), None, False),
+    (("Chickpeas", 1, "can", "cannot be drained"), ("chickpeas_drained", 254.0), True),
+    (
+        ("Chickpeas", 1, "can", "instead of drained, use the whole can"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (("Chickpeas", 1, "can", "rather than drained"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "drained; no need to rinse"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "drained, do not rinse"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 15, "oz", "don\u2019t drain"), ("chickpeas_drained", 241.113), True),
+    (("Chickpeas", 1, "cup", "don\u2019t drain"), ("chickpeas_drained", 152.0), True),
+    (("Garbanzo beans", 1, "can", "don\u2019t rinse"), ("chickpeas_drained", 254.0), True),
+    (("Canned black beans", 1, "cup", "don\u2019t drain"), ("black_beans_drained", 172.0), True),
+    (
+        ("Canned black beans", 1, "cup", "not cooked or drained"),
+        ("black_beans_drained", 172.0),
+        True,
+    ),
+    (("Cannellini beans", 1, "cup", "don\u2019t drain"), None, False),
+    (("Hearts of palm", 1, "cup", "don\u2019t drain"), None, False),
+    (("White rice", 1, "cup", "neither rinsed nor cooked"), ("rice_white_cooked", 158.0), True),
+    (("White rice", 1, "cup", "cooked rather than dry"), ("rice_white_cooked", 158.0), False),
+    (("White rice", 1, "cup", "dry rather than cooked"), ("rice_white_cooked", 158.0), True),
+    (("White rice", 1, "cup", "dry instead of cooked"), ("rice_white_cooked", 158.0), True),
+    (("Jasmine rice", 1, "cup", "not rinsed/cooked"), ("rice_white_cooked", 158.0), True),
+    (("Lentils", 1, "cup", "not rinsed or cooked"), None, False),
+    (("Brown lentils", 1, "cup", "not rinsed or cooked"), ("lentils_cooked", 198.0), True),
+    (("Spaghetti", 8, "oz", "not rinsed or cooked"), ("pasta_cooked", 226.796), True),
+    (("Capers", 2, "tbsp", "undrained"), ("capers", 17.2), True),
+    (("Capers", 2, "tbsp", "do not drain"), ("capers", 17.2), True),
+    (("Capers", 2, "tbsp", "without draining"), ("capers", 17.2), True),
+    (("Rinsed chickpeas", 1, "cup", "do not drain"), ("chickpeas_drained", 152.0), True),
+    (("Drained chickpeas", 1, "cup", "don\u2019t rinse"), ("chickpeas_drained", 152.0), True),
+    (("Drained black beans", 1, "cup", "unrinsed"), ("black_beans_drained", 172.0), True),
+    (("Canned pineapple chunks", 1, "cup", "undrained"), ("pineapple_canned", 181.0), True),
+    (("Canned pineapple chunks", 1, "cup", "don\u2019t drain"), ("pineapple_canned", 181.0), True),
+    (("Pineapple chunks", 1, "cup", "canned, do not drain"), ("pineapple_canned", 181.0), True),
+    (("Drained pineapple", 1, "cup", "not drained"), ("pineapple_canned", 181.0), True),
+    (
+        ("Sun dried tomatoes packed in oil", 0.5, "cup", "not drained"),
+        ("sun_dried_tomatoes_oil", 55.0),
+        True,
+    ),
+    (
+        ("White rice", 100, "g", "dry, not rinsed, drained or cooked"),
+        ("rice_white_cooked", 100.0),
+        True,
+    ),
+    (("White rice", 100, "g", "not rinsed, cooked"), ("rice_white_cooked", 100.0), True),
+    (
+        ("White rice", 100, "g", "not rinsed, cooked until tender"),
+        ("rice_white_cooked", 100.0),
+        False,
+    ),
+    (("Chickpeas", 1, "can", "do *not* drain"), ("chickpeas_drained", 254.0), True),
+    (("Chickpeas", 1, "can", "don t drain"), ("chickpeas_drained", 254.0), True),
+    (
+        ("Chickpeas", 1, "can", "do not, under any circumstances, drain"),
+        ("chickpeas_drained", 254.0),
+        True,
+    ),
+    (("Chickpeas", 1, "can", "do not rinse"), ("chickpeas_canned", 448.0), True),
+    (("Chickpeas", 1, "can", "don't rinse"), ("chickpeas_canned", 448.0), True),
+    (("Chickpeas", 1, "can", "unrinsed"), ("chickpeas_canned", 448.0), True),
+    (("Chickpeas", 1, "can", "without rinsing"), ("chickpeas_canned", 448.0), True),
+    (("Chickpeas (solids only)", 1, "can", "do not rinse"), ("chickpeas_canned", 448.0), True),
+    (("Cannellini beans", 1, "cup", "do not rinse"), ("white_beans_canned", 262.0), True),
+    (("Hearts of palm", 1, "cup", "unrinsed"), ("hearts_of_palm", 146.0), True),
+    (("Canned black beans", 1, "cup", "no need to rinse"), ("black_beans_drained", 172.0), True),
+    (("Garlic", 2, "cloves", "do not rinse"), ("garlic", 6.0), False),
+    (("Garlic", 2, "cloves", "not cooked"), ("garlic", 6.0), False),
+    (("Chickpeas", 1, "can", None), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "do not drain"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "don't drain"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "do not rinse or drain"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "do not drain or rinse"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 1, "can", "undrained"), ("chickpeas_canned", 448.0), False),
+    (("Chickpeas", 15, "oz", "undrained, with their liquid"), ("chickpeas_canned", 425.243), False),
+    (("Chickpeas", 1, "can", "drained"), ("chickpeas_drained", 254.0), False),
+    (("Chickpeas", 1, "can", "drained and rinsed"), ("chickpeas_drained", 254.0), False),
+    (("Chickpeas", 1, "can", "rinsed and drained well"), ("chickpeas_drained", 254.0), False),
+    (
+        ("Chickpeas", 1, "can", "don't forget to drain and rinse"),
+        ("chickpeas_drained", 254.0),
+        False,
+    ),
+    (("Chickpeas", 1, "can", "do not skip rinsing; drained"), ("chickpeas_drained", 254.0), False),
+    (("Chickpeas", 1, "can", "not only drained but rinsed"), None, False),
+    (("Chickpeas", 1, "can", "drained and rinsed, not dried"), ("chickpeas_drained", 254.0), False),
+    (
+        ("Chickpeas", 1, "can", "drained, not the low-salt kind"),
+        ("chickpeas_drained", 254.0),
+        False,
+    ),
+    (
+        ("Chickpeas", 1, "can", "drained and rinsed, not cooked further"),
+        ("chickpeas_drained", 254.0),
+        False,
+    ),
+    (
+        ("Chickpeas", 1, "can", "add to a non-stick pan, drained"),
+        ("chickpeas_drained", 254.0),
+        False,
+    ),
+    (("Capers", 2, "tbsp", None), ("capers", 17.2), False),
+    (("Capers", 2, "tbsp", "drained"), ("capers", 17.2), False),
+    (("Capers", 2, "tbsp", "drained but not rinsed"), ("capers", 17.2), False),
+    (("Capers", 2, "tbsp", "not chopped"), ("capers", 17.2), False),
+    (("Drained chickpeas", 1, "cup", None), ("chickpeas_drained", 152.0), False),
+    (("Drained chickpeas", 1, "cup", "not dried"), ("chickpeas_drained", 152.0), False),
+    (("Canned pineapple chunks", 1, "cup", "drained"), ("pineapple_canned", 181.0), False),
+    (("Crushed tomatoes", 1, "cup", "undrained"), ("crushed_tomatoes", 242.0), False),
+    (("Crushed tomatoes", 1, "cup", "do not drain"), ("crushed_tomatoes", 242.0), False),
+    (("Canned crushed tomatoes", 1, "cup", "undrained"), ("crushed_tomatoes", 242.0), False),
+    (("Canned green chiles", 0.5, "cup", "undrained"), ("green_chiles_canned", 69.5), False),
+    (("Coconut milk", 1, "cup", "do not drain"), ("coconut_milk", 226.0), False),
+    (("Black olives", 2, "tbsp", "not rinsed"), ("olives_black", 16.8), False),
+    (("White rice", 100, "g", "uncooked"), ("rice_white_dry", 100.0), False),
+    (("White rice", 100, "g", "not rinsed"), ("rice_white_dry", 100.0), False),
+    (("White rice", 100, "g", "do not rinse"), ("rice_white_dry", 100.0), False),
+    (("White rice", 100, "g", "cooked"), ("rice_white_cooked", 100.0), False),
+    (("White rice", 100, "g", "cooked, not rinsed"), ("rice_white_cooked", 100.0), False),
+    (("White rice", 100, "g", "pre-cooked"), ("rice_white_cooked", 100.0), False),
+    (("Cooked rice", 2, "cup", "day-old, not freshly cooked"), ("rice_white_cooked", 316.0), False),
+    (("Cooked rice", 2, "cup", "not rinsed"), ("rice_white_cooked", 316.0), False),
+    (("Cooked lentils", 1, "cup", "not drained"), ("lentils_cooked", 198.0), False),
+    (("Spaghetti", 8, "oz", "uncooked"), ("pasta_dry", 226.796), False),
+    (("Firm tofu", 200, "g", "not drained"), ("tofu_firm", 200.0), False),
+    (("Firm tofu", 200, "g", "drained but not pressed"), ("tofu_firm", 200.0), False),
+    (
+        ("Olive oil", 1, "tbsp", "for the non-stick pan; do not let the cooked garlic burn"),
+        ("olive_oil", 13.5),
+        False,
+    ),
+    (("Yellow onion", 1, "each", "not cooked"), ("onion", 110.0), False),
+]
+
+
+def printed(line):
+    result = compute(recipe(1, a=[line]))
+    if result["status"] != "ok":
+        return None
+    got = result["lines"][0]
+    return got["food"], round(got["grams"], 3)
+
+
+@pytest.mark.parametrize("line, dev, withheld", DEV_7B789D4)
+def test_nutrition_wider_negation_prints_what_dev_printed_or_nothing(line, dev, withheld):
+    now = printed(ing(*line))
+    assert now in (dev, None), "a figure dev 7b789d46 did not print"
+    assert (now is None) == (withheld or dev is None)
+
+
+def test_nutrition_wider_negation_is_one_check_after_the_reading_dev_had(monkeypatch):
+    """With the added check off, every line is counted exactly as dev 7b789d46 counted it."""
+    monkeypatch.setattr(calculator, "_counted_state_ruled_out", lambda *_: False)
+    for line, dev, _ in DEV_7B789D4:
+        assert printed(ing(*line)) == dev, line
+
+
+def test_nutrition_wider_negation_never_prints_a_figure_the_older_reading_did_not(monkeypatch):
+    """Every pairing of a negation, a state and a food: the same figure, or none."""
+    foods = [
+        ("Chickpeas", "can"),
+        ("Chickpeas", "cup"),
+        ("Chickpeas (solids only)", "can"),
+        ("Canned black beans", "cup"),
+        ("Cannellini beans", "cup"),
+        ("Drained chickpeas", "cup"),
+        ("Capers", "tbsp"),
+        ("Canned pineapple chunks", "cup"),
+        ("Pineapple chunks", "cup"),
+        ("White rice", "cup"),
+        ("Cooked rice", "cup"),
+        ("Brown lentils", "cup"),
+        ("Spaghetti", "oz"),
+        ("Crushed tomatoes", "cup"),
+        ("Garlic", "cloves"),
+    ]
+    negations = ["", "not ", "do not ", "don't ", "don\u2019t ", "dont ", "never ", "no need to "]
+    negations += [
+        "without ",
+        "avoid ",
+        "skip ",
+        "un-",
+        "un\u2011",
+        "un",
+        "non-",
+        "hasn\u2019t been ",
+    ]
+    negations += ["instead of ", "rather than ", "neither ", "don't forget to ", "not only "]
+    states = ["drain", "drained", "draining", "rinse", "rinsed", "rinsing", "cooked", "pre-cooked"]
+    states += ["drained or rinsed", "rinsed or cooked", "cooked or drained", "drained nor rinsed"]
+    tails = ["", ", keep the liquid", ", drained", "; cooked"]
+    lines = [
+        ing(name, 1, unit, f"{negation}{state}{tail}")
+        for name, unit in foods
+        for negation in negations
+        for state in states
+        for tail in tails
+    ]
+    now = [printed(line) for line in lines]
+    monkeypatch.setattr(calculator, "_counted_state_ruled_out", lambda *_: False)
+    before = [printed(line) for line in lines]
+    for line, was, is_now in zip(lines, before, now):
+        assert is_now in (was, None), line
+    assert sum(was is not None and is_now is None for was, is_now in zip(before, now)) > 500
+    assert sum(is_now is not None for is_now in now) > 500
+
+
+@pytest.mark.parametrize(
+    "text, ruled_out",
+    [
+        ("dry, not rinsed or cooked", {"rinsed", "cooked"}),
+        ("not cooked or drained, include all the liquid", {"cooked", "drained"}),
+        ("neither drained nor rinsed", {"drained", "rinsed"}),
+        ("not drained/rinsed", {"drained", "rinsed"}),
+        ("not drained, rinsed", {"drained", "rinsed"}),
+        ("not rinsed, drained or cooked", {"rinsed", "drained", "cooked"}),
+        ("not rinsed, cooked until tender", {"rinsed"}),
+        ("not rinsed; cooked", {"rinsed"}),
+        ("do *not* drain", {"drained"}),
+        ("don t drain", {"drained"}),
+        ("do not, under any circumstances, drain", {"drained"}),
+        ("do not (ever) drain", {"drained"}),
+        ("not too salty, drained", set()),
+        ("drained or not, cooked through", set()),
+        ("drained but not rinsed", {"rinsed"}),
+        ("not rinsed but drained", {"rinsed"}),
+        ("don\u2019t drain", {"drained"}),
+        ("don\uff07t drain", {"drained"}),
+        ("dont drain", {"drained"}),
+        ("do not\u00a0drain", {"drained"}),
+        ("hasn\u2019t been cooked", {"cooked"}),
+        ("haven\u2019t been drained", {"drained"}),
+        ("un\u2011drained, keep the liquid", {"drained"}),
+        ("un-cooked", {"cooked"}),
+        ("uncooked", {"cooked"}),
+        ("undrained and unrinsed", {"drained", "rinsed"}),
+        ("NOT DRA\u0130NED", {"drained"}),
+        ("avoid the temptation to drain; keep all the liquid", {"drained"}),
+        ("no need to rinse", {"rinsed"}),
+        ("without draining", {"drained"}),
+        ("dry instead of cooked", {"cooked"}),
+        ("does not need to be drained", {"drained"}),
+        ("not one two three four drained", {"drained"}),
+        # Nothing ruled out.
+        ("drained and rinsed", set()),
+        ("don't forget to drain", set()),
+        ("do not skip rinsing", set()),
+        ("not only drained but rinsed", set()),
+        ("no salt added, drained and rinsed", set()),
+        ("add to a non-stick pan and cook until fragrant", set()),
+        ("not the low-salt kind, drained", set()),
+        ("cooked until tender, do not overcook", set()),
+        ("not one two three four five drained", set()),
+    ],
+)
+def test_nutrition_wider_negation_reads_what_a_line_rules_out(text, ruled_out):
+    assert calculator._ruled_out(text) == ruled_out
+
+
+def test_nutrition_wording_that_rules_out_nothing_about_the_food_counted_still_counts():
+    garlic = counted(ing("Garlic", 2, "cloves", "add to a non-stick pan and cook until fragrant"))
+    assert (garlic["food"], garlic["grams"]) == ("garlic", 6)
+    for line, food in [
+        (ing("Chickpeas", 1, "can", "do not drain"), "chickpeas_canned"),
+        (ing("Chickpeas", 1, "can", "undrained"), "chickpeas_canned"),
+        (ing("Chickpeas", 1, "can", "don't forget to drain and rinse"), "chickpeas_drained"),
+        (ing("Chickpeas", 1, "can", "drained and rinsed, not cooked further"), "chickpeas_drained"),
+        (ing("Crushed tomatoes", 1, "cup", "undrained"), "crushed_tomatoes"),
+        (ing("Capers", 2, "tbsp", "drained but not rinsed"), "capers"),
+        (ing("White rice", 100, "g", "uncooked"), "rice_white_dry"),
+        (ing("White rice", 100, "g", "cooked, not rinsed"), "rice_white_cooked"),
+        (ing("Cooked rice", 2, "cup", "day-old, not freshly cooked"), "rice_white_cooked"),
+        (ing("Firm tofu", 200, "g", "not drained"), "tofu_firm"),
+    ]:
+        assert counted(line)["food"] == food, line
 
 
 def test_nutrition_drained_can_with_no_declared_drained_weight_emits_nothing():
