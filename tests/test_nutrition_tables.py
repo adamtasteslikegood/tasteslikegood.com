@@ -102,13 +102,34 @@ def test_nutrition_pinned_branded_records_carry_id_gtin_date_and_values():
         "2665613",
         "2561120",
         "2271033",
+        "2280188",
+        "2545334",
+        "2570036",
+        "2180075",
+        "2616316",
+        "2635234",
+        "2028225",
+        "1875429",
+        "2441285",
     }
     for fdc_id, record in branded.items():
         assert record["data_type"] == "branded", fdc_id
         assert record["brand"] and record["product"].startswith(record["brand"]), fdc_id
         assert re.fullmatch(r"\d{12,14}", record["gtin"]), fdc_id
         assert re.fullmatch(r"20\d\d-\d\d-\d\d", record["published"]), fdc_id
-        assert (record.get("per_100g") or record["per_100ml"])["kcal"] > 0, fdc_id
+        if fdc_id == "2616316":
+            assert record["per_100g"] == {
+                "kcal": 0,
+                "protein_g": 0,
+                "fat_g": 0,
+                "saturated_fat_g": 0,
+                "carbohydrate_g": 0,
+                "fiber_g": 0,
+                "sugars_g": 0,
+                "sodium_mg": 222,
+            }
+        else:
+            assert (record.get("per_100g") or record["per_100ml"])["kcal"] > 0, fdc_id
     bragg, earth_balance = branded["2486564"], branded["2779028"]
     assert (bragg["brand"], bragg["gtin"], bragg["published"]) == (
         "Bragg",
@@ -246,10 +267,10 @@ def test_nutrition_stand_ins_are_declared_not_silent():
 
     for name, label in [
         ("unsweetened plant milk", "unsweetened soy milk"),
-        ("vegan mayonnaise", "egg-free mayonnaise dressing"),
-        ("liquid smoke", "water"),
+        ("vegan mayonnaise", "tofu-based mayonnaise"),
+        ("liquid smoke", "hickory liquid smoke"),
         ("kala namak (black salt)", "table salt"),
-        ("panko breadcrumbs", "plain dry bread crumbs"),
+        ("panko breadcrumbs", "plain panko bread crumbs"),
     ]:
         match = tables.match(name)
         assert match is not None and match.stand_in, name

@@ -673,8 +673,30 @@ img {
   color: var(--color-accent-body);
 }
 
-/* KAN-424: per-serving nutrition. The plain panel; figures in a wrapping row
-   of label-over-value cells, the source and stand-in notes in small print. */
+.public-recipe-nutrition {
+  scroll-margin-top: var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.public-recipe-ingredients .public-recipe-panel-header,
+.public-recipe-nutrition .public-recipe-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.public-calculation-link,
+.public-recipe-nutrition .public-recipe-panel-header span {
+  font: var(--text-sm) / var(--leading-normal) var(--font-body);
+}
+
+.public-calculation-link {
+  color: var(--green-800);
+  text-underline-offset: 0.2em;
+}
+
 .public-recipe-nutrition .public-recipe-panel-body {
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -685,8 +707,8 @@ img {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-4) var(--space-3);
 }
 
 .public-nutrition-facts li {
@@ -697,13 +719,113 @@ img {
 
 .public-nutrition-facts span {
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  color: var(--stone-700);
 }
 
 .public-nutrition-facts strong {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-variant-numeric: tabular-nums;
+}
+
+.public-nutrition-assumptions {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-left: 3px solid var(--green-800);
+  background: var(--stone-50);
+}
+
+.public-nutrition-assumptions h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.public-nutrition-assumptions p {
+  margin: var(--space-1) 0 0;
+}
+
+.public-nutrition-comparison {
+  margin-top: var(--space-3);
+}
+
+.public-nutrition-comparison summary {
+  cursor: pointer;
+  padding: var(--space-3) 0;
+  color: var(--green-800);
+  font-weight: var(--fw-bold);
+}
+
+.public-nutrition-comparison summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.public-nutrition-comparison summary:focus-visible,
+.public-calculation-link:focus-visible {
+  outline: 2px solid var(--ar-black);
+  outline-offset: 2px;
+}
+
+.public-nutrition-comparison table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-nutrition-comparison caption {
+  text-align: left;
+  padding-bottom: var(--space-3);
+  color: var(--stone-700);
+}
+
+.public-nutrition-comparison th,
+.public-nutrition-comparison td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--stone-200);
+}
+
+.public-nutrition-comparison th[scope="col"] {
+  border-block: var(--ar-border);
+}
+
+.public-nutrition-comparison th[scope="rowgroup"] {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  background: var(--bg-muted);
+}
+
+.public-nutrition-comparison th[scope="row"] {
+  font-weight: var(--fw-regular);
+}
+
+.public-nutrition-comparison td {
+  border-left: 1px solid var(--stone-200);
+}
+
+.public-nutrition-comparison td small {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--stone-700);
+}
+
+@media (max-width: 40rem) {
+  .public-nutrition-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-nutrition-assumptions {
+    padding: var(--space-3);
+  }
+
+  .public-nutrition-comparison th,
+  .public-nutrition-comparison td {
+    padding: var(--space-3) var(--space-1);
+  }
 }
 
 .public-nutrition-source,
@@ -718,7 +840,7 @@ img {
 }
 
 .public-nutrition-notes {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0;
   padding-left: var(--space-4);
 }
 
