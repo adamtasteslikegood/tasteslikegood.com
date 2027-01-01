@@ -67,6 +67,9 @@
         <div id="public-toast" class="public-toast" hidden></div>
 
         <script defer src="{{ url_for('static', filename='js/public.js') }}"></script>
+        {% if request.endpoint in ('public.show_public_recipe', 'public.browse_public_recipes') %}
+        <script defer src="{{ url_for('static', filename='js/webmcp.js') }}"></script>
+        {% endif %}
         {# KAN-292: analytics consent gate + Datadog RUM loader. Served same-origin by the
            Express frontend (cookbook repo public/rum/consent.js), the SAME file the SPA
            loads, so SSR pages and the SPA share one consent choice. It loads nothing from
